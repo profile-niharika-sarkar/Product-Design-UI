@@ -16,6 +16,7 @@ Running log for Agent 8: prompt, output, decision. All entries are from 2026-12-
 | 7a | Agent 7 Critic, round 1 | Agent 7 prompt in a fresh subagent (saw only brief + PNGs) | REVISE, 18 fixes (LinkedIn lost the idea, coaster off-system, hero safe area) | Applied all 18 |
 | 7b | Agent 7 Critic, round 2 | Same prompt, fresh subagent, plus the round-1 list | REVISE: 12 resolved, 6 partial. LinkedIn must-fixes | Applied the must-fixes and most should-fixes. Declined 5 with reasons |
 | 8 | Agent 8 Producer | Agent 8 prompt over this log | Checklist, Loom script, file captions (`04_Loom/`) | Gaps listed in the checklist |
+| 9 | Owner review | Uploaded the brand kit zips (identical to the kit already used) and chose "Redo it minimalist" | Hero, LinkedIn and coaster rebuilt with one trace and two timestamps. v1 archived as `02_Explorations/v1_*_dense_discarded.png` | Shipped v2 |
 
 ## Tools actually used
 - **Claude Code (Claude, an LLM agent):** ran agents 1-8, wrote the copy, the code layouts and the SVG generator. Agent 7 ran as separate fresh-context subagents.
@@ -23,4 +24,3 @@ Running log for Agent 8: prompt, output, decision. All entries are from 2026-12-
 - **Playwright + Chromium:** HTML to PNG export and the 600 px legibility check.
 - **opentype.js:** converted the coaster text to outlines.
 - **Not yet used (prompts are ready):** an image tool for the hero background and mockup photo, and a video tool for the LinkedIn clips. Add them to this log if you run them.
-| 9 | Owner review | Uploaded the brand kit zips (identical to the kit already used) and chose "Redo it minimalist" | Hero, LinkedIn and coaster rebuilt with one trace and two timestamps. v1 archived as `02_Explorations/v1_*_dense_discarded.png` | Shipped v2 |
