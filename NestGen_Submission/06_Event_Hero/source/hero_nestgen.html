@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NestGen event hero</title>
+<style>
+  /* NestGen event hero, 16:9. Palette from nestgen.org CSS (brand orange / violet / blue on desk black).
+     Type: Instrument Serif (OFL stand-in for Reckless), Geist, Geist Mono. */
+  @font-face { font-family: "Instrument Serif"; src: url("../../01_Final_Visuals/source/assets/fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Instrument Serif"; font-style: italic; src: url("../../01_Final_Visuals/source/assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Geist"; font-weight: 400; src: url("../../01_Final_Visuals/source/assets/fonts/geist-sans-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Geist"; font-weight: 500; src: url("../../01_Final_Visuals/source/assets/fonts/geist-sans-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Geist Mono"; font-weight: 500; src: url("../../01_Final_Visuals/source/assets/fonts/geist-mono-latin-500-normal.woff2") format("woff2"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .canvas { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #050505; color: #FFFFFF; font-family: "Geist", sans-serif; }
+  .grid { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,0.10) 1px, transparent 1.2px); background-size: 24px 24px;
+    -webkit-mask-image: radial-gradient(ellipse at 72% 50%, #000 0%, transparent 70%); mask-image: radial-gradient(ellipse at 72% 50%, #000 0%, transparent 70%); }
+  canvas#flock { position: absolute; inset: 0; }
+  .halo { position: absolute; left: 1380px; top: 540px; width: 900px; height: 900px; transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(162,28,240,0.22) 0%, rgba(30,69,236,0.12) 30%, rgba(243,149,13,0.05) 50%, transparent 68%); }
+  .mark { position: absolute; left: 1380px; top: 540px; width: 190px; transform: translate(-50%, -50%); }
+  .mark img { width: 100%; display: block; }
+
+  .top { position: absolute; left: 96px; right: 96px; top: 64px; display: flex; justify-content: space-between; align-items: center; }
+  .wordmark { display: flex; align-items: center; gap: 14px; font-family: "Geist"; font-weight: 500; font-size: 30px; letter-spacing: -0.01em; }
+  .wordmark img { height: 40px; }
+  .nav { display: flex; gap: 36px; font-family: "Geist Mono"; font-weight: 500; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; color: #B3B3B3; }
+
+  .copy { position: absolute; left: 96px; top: 250px; width: 820px; }
+  .eyebrow { display: flex; align-items: center; gap: 12px; font-family: "Geist Mono"; font-weight: 500; font-size: 16px; letter-spacing: 0.12em; text-transform: uppercase; color: #B3B3B3; }
+  .dots { display: inline-flex; gap: 4px; } .dots i { width: 8px; height: 8px; display: block; }
+  h1 { margin-top: 28px; font-family: "Instrument Serif"; font-weight: 400; font-size: 168px; line-height: 0.9; letter-spacing: -0.01em; }
+  h1 em { background: linear-gradient(90deg, #F3950D 0%, #A21CF0 55%, #1E83EC 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 8px; }
+  p.lede { margin-top: 36px; width: 640px; font-size: 26px; line-height: 1.45; color: #D6D6D6; }
+  .ctas { display: flex; gap: 16px; margin-top: 44px; }
+  .btn { display: inline-flex; align-items: center; height: 64px; padding: 0 30px; font-family: "Geist Mono"; font-weight: 500; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; border-radius: 999px; }
+  .btn.primary { background: #FFFFFF; color: #050505; }
+  .btn.ghost { border: 1px solid #404040; color: #FFFFFF; }
+
+  .stats { position: absolute; left: 96px; right: 96px; bottom: 64px; display: flex; gap: 72px; border-top: 1px solid #2B2B2B; padding-top: 24px; }
+  .stat { font-family: "Geist Mono"; font-weight: 500; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: #8A8A8A; }
+  .stat b { display: block; font-family: "Instrument Serif"; font-weight: 400; font-size: 44px; letter-spacing: 0; text-transform: none; color: #FFFFFF; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="grid"></div>
+  <div class="halo"></div>
+  <canvas id="flock" width="1920" height="1080"></canvas>
+  <div class="mark"><img src="../../01_Final_Visuals/source/assets/logo/nestgen-mark.svg" alt="NestGen"></div>
+
+  <div class="top">
+    <div class="wordmark"><img src="../../01_Final_Visuals/source/assets/logo/nestgen-mark.svg" alt="">NestGen</div>
+    <div class="nav"><span>Summit</span><span>Events</span><span>Community</span><span>Video library</span></div>
+  </div>
+
+  <div class="copy">
+    <div class="eyebrow"><span class="dots"><i style="background:#F3950D"></i><i style="background:#A21CF0"></i><i style="background:#1E45EC"></i></span>The community for drone autonomy and physical AI</div>
+    <h1>Nobody flies <em>alone</em></h1>
+    <p class="lede">Summits, retreats and honest conversations with the pioneers putting drones, robots and AI to work, so no one has to figure it all out alone.</p>
+    <div class="ctas"><span class="btn primary">Get the next invitation</span><span class="btn ghost">Watch the library</span></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>Since 2022</b>Summits, forums, retreats</div>
+    <div class="stat"><b>12 events</b>Online and in person</div>
+    <div class="stat"><b>196 sessions</b>In the video library</div>
+  </div>
+</div>
+<script>
+  // The flock: drones on three spiral arms (one per face colour of the mark) converging on the nest.
+  // Seeded, so every render is identical.
+  const cv = document.getElementById('flock'), g = cv.getContext('2d');
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const CX = 1380, CY = 540, COLORS = ['#F3950D', '#A21CF0', '#1E83EC'];
+  function drone(x, y, s, rot, col, alpha) {
+    g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = alpha; g.strokeStyle = col; g.lineWidth = Math.max(1, s * 0.13);
+    g.beginPath(); g.moveTo(-s * 0.55, -s * 0.55); g.lineTo(s * 0.55, s * 0.55); g.moveTo(s * 0.55, -s * 0.55); g.lineTo(-s * 0.55, s * 0.55); g.stroke();
+    for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.beginPath(); g.arc(dx * s * 0.6, dy * s * 0.6, s * 0.32, 0, Math.PI * 2); g.stroke(); }
+    g.fillStyle = col; g.fillRect(-s * 0.16, -s * 0.16, s * 0.32, s * 0.32); g.restore();
+  }
+  const pts = [];
+  for (let i = 0; i < 4000 && pts.length < 300; i++) {
+    const arm = i % 3, t = Math.pow(rnd(), 0.9);                 // t: 0 at the nest, 1 far out
+    const r = 160 + t * 640 + (rnd() - 0.5) * 140 * (0.3 + t);
+    const th = arm * (2 * Math.PI / 3) - 0.6 + t * 2.1 + (rnd() - 0.5) * 0.5;
+    const x = CX + r * Math.cos(th) * 1.05, y = CY + r * Math.sin(th) * 0.7;
+    if (x < 900 || x > 1860 || y < 150 || y > 860) continue;     // clear of copy, nav, stats and edges
+    const s = 10 + (1 - t) * 12 + rnd() * 4;
+    if (pts.some(p => Math.hypot(p.x - x, p.y - y) < (p.s + s) * 0.95)) continue;   // no overlaps: every drone reads
+    if (Math.hypot(x - CX, y - CY) < 150) continue;              // leave the nest clear
+    const tang = th + Math.PI / 2 + 0.35;
+    pts.push({ x, y, s, rot: tang, col: COLORS[arm], a: 0.3 + 0.7 * (1 - t) });
+  }
+  pts.sort((p, q) => p.a - q.a).forEach(p => drone(p.x, p.y, p.s, p.rot, p.col, p.a));
+</script>
+</body>
+</html>
