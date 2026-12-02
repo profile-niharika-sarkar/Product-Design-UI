@@ -34,7 +34,7 @@ function dockDrone(cx, cy, s, line, accent) {
   const P = pts => pts.map(([x, y]) => `${x},${y}`).join(' ');
   const rotor = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="50" ry="14" fill="none" stroke="${accent}" stroke-width="7"/><circle cx="${x}" cy="${y}" r="7" fill="${line}"/>`;
   return `<g transform="translate(${cx} ${cy}) scale(${s})" stroke-linejoin="round" stroke-linecap="round">
-    <line x1="0" y1="-128" x2="0" y2="118" stroke="${accent}" stroke-width="8" stroke-dasharray="2 20"/>
+    <line x1="0" y1="-78" x2="0" y2="118" stroke="${accent}" stroke-width="8" stroke-dasharray="2 20"/>
     <polygon points="${P([[-180, 150], [0, 240], [0, 312], [-180, 222]])}" fill="none" stroke="${line}" stroke-width="9"/>
     <polygon points="${P([[0, 240], [180, 150], [180, 222], [0, 312]])}" fill="none" stroke="${line}" stroke-width="9"/>
     <g stroke="${line}" stroke-width="7"><line x1="40" y1="246" x2="40" y2="276"/><line x1="70" y1="231" x2="70" y2="261"/><line x1="100" y1="216" x2="100" y2="246"/></g>
@@ -45,6 +45,7 @@ function dockDrone(cx, cy, s, line, accent) {
     <g stroke="${accent}" stroke-width="10"><line x1="-26" y1="133" x2="-26" y2="167"/><line x1="26" y1="133" x2="26" y2="167"/><line x1="-26" y1="150" x2="26" y2="150"/></g>
     <g stroke="${line}" stroke-width="8"><line x1="150" y1="165" x2="150" y2="10"/><line x1="128" y1="34" x2="172" y2="34"/></g>
     <circle cx="150" cy="6" r="11" fill="${line}"/>
+    <g transform="translate(0 50)"><!-- drone, lowered toward the dock -->
     <g stroke="${line}" stroke-width="9" fill="none">
       <line x1="-42" y1="-189" x2="-112" y2="-168"/><line x1="42" y1="-189" x2="112" y2="-168"/>
       <line x1="-30" y1="-211" x2="-74" y2="-228"/><line x1="30" y1="-211" x2="74" y2="-228"/>
@@ -52,6 +53,7 @@ function dockDrone(cx, cy, s, line, accent) {
     ${rotor(-74, -232)}${rotor(74, -232)}${rotor(-112, -172)}${rotor(112, -172)}
     <ellipse cx="0" cy="-196" rx="44" ry="22" fill="none" stroke="${line}" stroke-width="9"/>
     <circle cx="0" cy="-160" r="14" fill="${line}"/>
+    </g>
   </g>`;
 }
 
@@ -62,13 +64,16 @@ const wrap = (w, h, title, note, inner) => `<svg xmlns="http://www.w3.org/2000/s
 </svg>`;
 
 function back(mono) {
+  // v2: illustration and wordmark set to the same visual width (about 800 px of the 1200 px artboard).
   const acc = mono ? C.ink : C.orange;
-  const word = text(SANS, 'SECURITY', 172, 600, 860, C.ink, 'middle', 12);
-  const rule = `<rect x="${(600 - word.width / 2).toFixed(1)}" y="904" width="${word.width.toFixed(1)}" height="10" fill="${acc}"/>`;
-  const shift = text(MONO, 'DRONE SHIFT  ·  24/7', 58, 600, 1010, acc, 'middle', 10);
+  const word = text(SANS, 'SECURITY', 146, 600, 1010, C.ink, 'middle', 10);
+  const rule = `<rect x="${(600 - word.width / 2).toFixed(1)}" y="1046" width="${word.width.toFixed(1)}" height="10" fill="${acc}"/>`;
+  const shift = text(MONO, 'DRONE SHIFT  \u00B7  24/7', 50, 600, 1140, acc, 'middle', 8);
+  // dockDrone spans x -295..295 at scale 1, so scale = word width / 590 matches the two widths.
+  const sc = +(word.width / 590).toFixed(3);
   return wrap(1200, 1600, 'FlytBase crew tee back: SECURITY / Drone shift 24/7',
     '1200x1600 artboard = 12 x 16 in. Transparent, prints on a charcoal tee. Text outlined.',
-    dockDrone(600, 400, 0.9, C.ink, acc) + word.svg + rule + shift.svg);
+    dockDrone(600, 470 - 40 * sc, sc, C.ink, acc) + word.svg + rule + shift.svg);
 }
 
 function sleeve() {
