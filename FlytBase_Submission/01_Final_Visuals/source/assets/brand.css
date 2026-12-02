@@ -1,0 +1,51 @@
+/* FlytBase brand tokens for the Site Security campaign.
+   Source: FlytBase Brand system v1, Edition 2026.04 (flytbase.com/brand-guidelines).
+   Fonts are self-hosted (OFL) per the kit: never loaded from fonts.googleapis.com. */
+
+@font-face { font-family: "Lora"; font-weight: 400; font-style: normal; src: url("fonts/lora-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Lora"; font-weight: 400; font-style: italic; src: url("fonts/lora-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Lora"; font-weight: 500; font-style: normal; src: url("fonts/lora-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Lora"; font-weight: 500; font-style: italic; src: url("fonts/lora-latin-500-italic.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 400; src: url("fonts/geist-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 500; src: url("fonts/geist-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 600; src: url("fonts/geist-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 400; src: url("fonts/geist-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 500; src: url("fonts/geist-mono-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 600; src: url("fonts/geist-mono-latin-600-normal.woff2") format("woff2"); }
+
+:root {
+  /* Charcoal (dark base) */
+  --dbg: #1A1A1A; --ds: #242424; --de: #2E2E2E; --db: #3D3D3D;
+  --dm: #8A8A8A; --dsc: #999999; --dbd: #D6D6D6; --dh: #F0F0F0;
+  /* Signal Orange: the only brand accent */
+  --o200: #EC7D42; --o400: #D95B28; --o600: #A33D14; --o800: #7A2B0E; --o900: #4A1808;
+  /* Status layer: functional, never brand */
+  --error: #F43F5E; --success: #3A7A65; --warning: #D9A441;
+  --thermal: linear-gradient(135deg, #FE5C0C 0%, #A90901 35%, #5C1A0A 55%, #2E1510 70%, #1A1A1A 100%);
+
+  --font-display: "Lora", Georgia, serif;
+  --font-sans: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0; }
+html, body { background: var(--dbg); color: var(--dbd); }
+body { font-family: var(--font-sans); font-feature-settings: "ss01", "cv11"; -webkit-font-smoothing: antialiased; }
+
+.canvas { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--dbg); }
+.bg-grid { background-image:
+  linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 32px 32px; }
+
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.eyebrow { display: inline-flex; align-items: center; gap: 16px; font-family: var(--font-mono); font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.12em; color: var(--dsc); }
+.eyebrow::before { content: ""; width: 8px; height: 8px; background: var(--o400); flex: none; }
+.display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; color: var(--dh); }
+.display em { font-style: italic; }
+
+.btn { display: inline-flex; align-items: center; height: 64px; padding: 0 32px; font-family: var(--font-mono);
+  font-weight: 600; font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase; }
+.btn-primary { background: var(--o400); color: #FFFFFF; }
+.btn-ghost { border: 1px dotted var(--db); color: var(--dh); }

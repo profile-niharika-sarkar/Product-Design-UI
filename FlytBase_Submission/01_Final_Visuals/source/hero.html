@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FlytBase Site Security hero</title>
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+  /* SWAP THE BACKGROUND: set --hero-image to your generated key visual (16:9, empty left third).
+     Example: --hero-image: url("assets/hero-bg.jpg"); Leave as none for the vector-only version. */
+  :root { --hero-image: none; }
+
+  .photo { position: absolute; inset: 0; background: var(--hero-image) center / cover no-repeat; }
+  .photo::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, var(--dbg) 0%, rgba(26,26,26,0.92) 34%, rgba(26,26,26,0.35) 62%, rgba(26,26,26,0.15) 100%); }
+  .glow { position: absolute; left: 1726px; top: 190px; width: 1100px; height: 1100px; transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(254,92,12,0.22) 0%, rgba(169,9,1,0.12) 22%, rgba(92,26,10,0.06) 40%, transparent 62%); }
+  .grid { position: absolute; inset: 0; }
+  svg.plan { position: absolute; inset: 0; }
+
+  .logo-slot { position: absolute; left: 96px; top: 80px; width: 176px; height: 42px; }
+  .logo-slot img { width: 100%; height: auto; display: block; }
+
+  .copy { position: absolute; left: 96px; top: 224px; width: 760px; }
+  .copy .eyebrow { font-size: 16px; }
+  .copy h1 { margin-top: 32px; font-size: 100px; line-height: 1.02; }
+  .copy p { margin-top: 32px; width: 600px; font-size: 26px; line-height: 1.45; color: var(--dbd); }
+  .ctas { display: flex; gap: 16px; margin-top: 48px; }
+
+  .feed { position: absolute; left: 1520px; top: 456px; width: 304px; background: var(--ds); border: 1px dotted var(--db); }
+  .feed header, .feed footer { display: flex; justify-content: space-between; align-items: center; height: 48px; padding: 0 16px;
+    font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dbd); }
+  .feed header .live { display: inline-flex; align-items: center; gap: 8px; color: var(--dh); }
+  .feed header .live::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 4px rgba(58,122,101,0.3); }
+  .feed footer { color: var(--dsc); font-size: 13px; border-top: 1px dotted var(--db); }
+  .feed .view { position: relative; height: 184px; overflow: hidden; background: #111111;
+    background-image: radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px); background-size: 12px 12px; }
+  .feed .heat { position: absolute; filter: blur(9px); }
+
+  .timeline { position: absolute; left: 96px; right: 96px; top: 872px; height: 120px; }
+  .timeline .track { position: absolute; left: 0; right: 0; top: 65px; height: 1px; background: var(--dm); }
+  .timeline .fill { position: absolute; left: 0; right: 0; top: 63px; height: 4px;
+    background: repeating-linear-gradient(90deg, var(--o400) 0 4px, transparent 4px 8px); }
+  .node { position: absolute; top: 0; }
+  .node .t { font-family: var(--font-mono); font-weight: 500; font-size: 40px; color: var(--dh); line-height: 48px; }
+  .node .l { margin-top: 32px; font-family: var(--font-mono); font-size: 16px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsc); white-space: nowrap; }
+  .node .m { position: absolute; top: 56px; width: 18px; height: 18px; }
+  .n0 { left: 0; } .n0 .m { left: 0; border: 3px solid var(--error); border-radius: 50%; background: var(--dbg); }
+  .n1 { left: 50%; transform: translateX(-50%); text-align: center; } .n1 .m { left: 50%; margin-left: -9px; background: var(--o400); }
+  .n2 { right: 0; text-align: right; } .n2 .m { right: 0; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 6px rgba(58,122,101,0.3); }
+  .node .note { margin-left: 24px; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dm); vertical-align: middle; line-height: 1; display: inline-block; }
+  .n0 .l b { color: var(--error); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="photo"></div>
+  <div class="glow"></div>
+  <div class="grid bg-grid"></div>
+
+  <!-- Site plan + the trace (campaign motif). viewBox matches the 1920x1080 canvas. -->
+  <svg class="plan" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
+    <defs>
+      <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+        <line x1="0" y1="0" x2="0" y2="10" stroke="#3D3D3D" stroke-width="1"/>
+      </pattern>
+    </defs>
+    <!-- perimeter fence -->
+    <polygon points="944,136 1672,136 1808,264 1808,808 944,808" fill="rgba(36,36,36,0.55)" stroke="#8A8A8A" stroke-width="1.5" stroke-opacity="0.7"/>
+    <!-- roads -->
+    <path d="M 944 624 L 1520 624" stroke="#2E2E2E" stroke-width="28" fill="none"/>
+    <path d="M 1260 136 L 1260 808" stroke="#2E2E2E" stroke-width="24" fill="none"/>
+    <path d="M 1270 806 L 1282 1000" stroke="#2E2E2E" stroke-width="24" fill="none" opacity="0"/>
+    <!-- buildings -->
+    <rect x="996" y="196" width="220" height="176" fill="url(#hatch)" stroke="#5C5C5C"/>
+    <rect x="996" y="412" width="220" height="176" fill="#242424" stroke="#5C5C5C"/>
+    <rect x="1308" y="420" width="196" height="132" fill="url(#hatch)" stroke="#5C5C5C"/>
+    <!-- tanks -->
+    <g fill="#242424" stroke="#5C5C5C">
+      <circle cx="1352" cy="236" r="44"/><circle cx="1464" cy="236" r="44"/><circle cx="1352" cy="340" r="36"/>
+    </g>
+    <g fill="none" stroke="#3D3D3D"><circle cx="1352" cy="236" r="24"/><circle cx="1464" cy="236" r="24"/><circle cx="1352" cy="340" r="18"/></g>
+    <!-- container yard -->
+    <g fill="#2E2E2E" stroke="#5C5C5C" stroke-width="1">
+      <rect x="1312" y="660" width="64" height="20"/><rect x="1384" y="660" width="64" height="20"/><rect x="1456" y="660" width="40" height="20"/>
+      <rect x="1312" y="696" width="64" height="20"/><rect x="1384" y="696" width="64" height="20"/><rect x="1456" y="696" width="40" height="20"/>
+      <rect x="1312" y="732" width="64" height="20"/><rect x="1384" y="732" width="64" height="20"/><rect x="1456" y="732" width="40" height="20"/>
+    </g>
+
+    <!-- THE TRACE: dock -> alarm -->
+    <path id="trace" d="M 1096 724 C 1120 540, 1420 380, 1672 262" fill="none" stroke="#D95B28" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 12"/>
+
+    <!-- dock -->
+    <rect x="1080" y="708" width="32" height="32" fill="#1A1A1A" stroke="#D95B28" stroke-width="2"/>
+    <rect x="1090" y="718" width="12" height="12" fill="#D95B28"/>
+    <text x="1128" y="744" font-family="Geist Mono" font-size="15" letter-spacing="1.8" fill="#D6D6D6">DOCK 02</text>
+
+    <!-- alarm at fence (status: error + icon + label) -->
+    <circle cx="1740" cy="200" r="46" fill="none" stroke="#F43F5E" stroke-opacity="0.35" stroke-width="1.5"/>
+    <circle cx="1740" cy="200" r="22" fill="rgba(244,63,94,0.12)" stroke="#F43F5E" stroke-width="2.5"/>
+    <circle cx="1740" cy="200" r="5" fill="#F43F5E"/>
+    <g transform="translate(1440 96)">
+      <path d="M 10 2 L 19 18 L 1 18 Z" fill="none" stroke="#F43F5E" stroke-width="1.5" stroke-linejoin="round"/>
+      <line x1="10" y1="8" x2="10" y2="12.5" stroke="#F43F5E" stroke-width="1.5"/><circle cx="10" cy="15" r="0.9" fill="#F43F5E"/>
+      <text x="30" y="16" font-family="Geist Mono" font-size="15" letter-spacing="1.8" fill="#F0F0F0"><tspan fill="#F43F5E">ALARM</tspan>  FENCE ZONE 4</text>
+    </g>
+    <line x1="1700" y1="120" x2="1726" y2="180" stroke="#F43F5E" stroke-opacity="0.6" stroke-width="1"/>
+
+    <!-- drone on scene (top-down, thin strokes) -->
+    <g transform="translate(1672 262)">
+      <g stroke="#F0F0F0" stroke-width="2" fill="none">
+        <line x1="-13" y1="-13" x2="13" y2="13"/><line x1="13" y1="-13" x2="-13" y2="13"/>
+        <circle cx="-15" cy="-15" r="8"/><circle cx="15" cy="-15" r="8"/><circle cx="-15" cy="15" r="8"/><circle cx="15" cy="15" r="8"/>
+      </g>
+      <rect x="-5" y="-5" width="10" height="10" fill="#D95B28"/>
+    </g>
+
+    <!-- leader from drone to feed -->
+    <path d="M 1672 288 L 1672 456" stroke="#F0F0F0" stroke-opacity="0.5" stroke-width="1"/>
+  </svg>
+
+  <!-- Logo slot: official FlytBase logo from the brand logo kit, placed by hand (never AI-drawn). -->
+  <div class="logo-slot"><img src="assets/logo/flytbase-white.svg" alt="FlytBase"></div>
+
+  <div class="copy">
+    <div class="eyebrow">Site security  ·  Alarm response</div>
+    <h1 class="display">From alarm to drone flight in 90&nbsp;<em>seconds</em></h1>
+    <p>A sensor trips. A docked drone launches on its own, flies to the alarm and puts live video in front of your operators.</p>
+    <div class="ctas"><span class="btn btn-primary">Book a demo</span><span class="btn btn-ghost">See how it works</span></div>
+  </div>
+
+  <!-- Live feed (swap .view background for a real thermal still if available) -->
+  <div class="feed">
+    <header><span class="live">Live</span><span>Thermal</span><span class="mono">T+01:30</span></header>
+    <div class="view">
+      <div class="heat" style="left:141px; top:40px; width:22px; height:22px; border-radius:50%; background:radial-gradient(circle,#FFFFFF,#D6D6D6 60%,#8A8A8A); filter:blur(2px);"></div>
+      <div class="heat" style="left:134px; top:62px; width:36px; height:58px; border-radius:14px 14px 6px 6px; background:linear-gradient(#F0F0F0,#999999); filter:blur(2.5px);"></div>
+      <div class="heat" style="left:137px; top:116px; width:12px; height:40px; background:#8A8A8A; filter:blur(2px);"></div>
+      <div class="heat" style="left:155px; top:116px; width:12px; height:40px; background:#8A8A8A; filter:blur(2px);"></div>
+      <div class="heat" style="left:0; top:150px; width:304px; height:34px; background:#2E2E2E; filter:none;"></div>
+      <div class="heat" style="left:0; top:148px; width:304px; height:2px; background:repeating-linear-gradient(90deg,#5C5C5C 0 2px,transparent 2px 10px); filter:none;"></div>
+      <svg width="304" height="184" style="position:absolute;inset:0" aria-hidden="true">
+        <circle cx="152" cy="92" r="52" fill="none" stroke="#F0F0F0" stroke-opacity="0.7" stroke-width="1"/>
+        <line x1="152" y1="24" x2="152" y2="52" stroke="#F0F0F0" stroke-opacity="0.7"/><line x1="152" y1="132" x2="152" y2="160" stroke="#F0F0F0" stroke-opacity="0.7"/>
+        <line x1="84" y1="92" x2="112" y2="92" stroke="#F0F0F0" stroke-opacity="0.7"/><line x1="192" y1="92" x2="220" y2="92" stroke="#F0F0F0" stroke-opacity="0.7"/>
+      </svg>
+    </div>
+    <footer><span>Rec  ·  Streaming to VMS</span></footer>
+  </div>
+
+  <!-- The 90-second timeline (illustrative sequence; launch sits inside the sourced 10-45 s window) -->
+  <div class="timeline">
+    <div class="track"></div>
+    <div class="node n0"><div class="t">00:00<span class="note">Illustrative sequence</span></div><span class="m"></span><div class="l"><b>Alarm</b>  Fence sensor trips</div></div>
+    <div class="node n1"><div class="t">00:45</div><span class="m"></span><div class="l">Drone airborne</div></div>
+    <div class="node n2"><div class="t">01:30</div><span class="m"></span><div class="l">Live feed</div></div>
+  </div>
+</div>
+</body>
+</html>
