@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FlytBase Site Security LinkedIn post</title>
+<link rel="stylesheet" href="../../01_Final_Visuals/source/assets/brand.css">
+<style>
+  /* 16:9 LinkedIn post. Mobile rule: every text >= 48px at 1920 wide (>= 15px at 600 wide).
+     ?t=<seconds> renders a single frame (static export uses the end state); no query = plays the 6 s loop. */
+  .glow { position: absolute; left: 1420px; top: 430px; width: 1200px; height: 1200px; transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(254,92,12,0.22) 0%, rgba(169,9,1,0.11) 24%, rgba(92,26,10,0.05) 42%, transparent 64%); }
+  .grid { position: absolute; inset: 0; }
+  .copy { position: absolute; left: 96px; top: 150px; width: 900px; }
+  .copy h2 { font-size: 128px; line-height: 1.0; }
+  svg.art { position: absolute; left: 1000px; top: 60px; width: 860px; height: 700px; }
+  .logo { position: absolute; left: 96px; top: 642px; width: 280px; } .logo img { width: 100%; display: block; }
+  .tl { position: absolute; left: 96px; right: 96px; top: 800px; height: 200px; }
+  .tl svg { position: absolute; left: 0; top: 96px; width: 1728px; height: 70px; overflow: visible; }
+  .tl .lbl { position: absolute; top: 0; font-family: var(--font-mono); font-weight: 500; font-size: 52px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dh); white-space: nowrap; }
+  .tl .lbl b { font-weight: 500; margin-right: 20px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="glow"></div>
+  <div class="grid bg-grid"></div>
+
+  <svg class="art" viewBox="0 0 860 700" aria-hidden="true">
+    <!-- fence + alarm -->
+    <g stroke="#5C5C5C" stroke-width="2"><line x1="520" y1="30" x2="820" y2="189"/></g>
+    <g stroke="#8A8A8A" stroke-width="2"><line x1="580" y1="38" x2="580" y2="72"/><line x1="660" y1="80" x2="660" y2="114"/><line x1="740" y1="122" x2="740" y2="156"/></g>
+    <circle id="ring" cx="700" cy="125" r="60" fill="none" stroke="#F43F5E" stroke-opacity="0.35" stroke-width="2.5"/>
+    <circle cx="700" cy="125" r="28" fill="rgba(244,63,94,0.15)" stroke="#F43F5E" stroke-width="4"/>
+    <circle cx="700" cy="125" r="7" fill="#F43F5E"/>
+    <path id="route" d="M 440 230 C 520 170, 590 140, 662 132" fill="none" stroke="#D95B28" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 16"/>
+
+    <g transform="translate(400 360)" stroke-linejoin="round" stroke-linecap="round">
+      <line id="lift" x1="0" y1="-78" x2="0" y2="118" stroke="#D95B28" stroke-width="6" stroke-dasharray="2 16"/>
+      <polygon points="-180,150 0,240 0,312 -180,222" fill="#242424" stroke="#F0F0F0" stroke-width="5"/>
+      <polygon points="0,240 180,150 180,222 0,312" fill="#2E2E2E" stroke="#F0F0F0" stroke-width="5"/>
+      <g stroke="#F0F0F0" stroke-width="4"><line x1="40" y1="246" x2="40" y2="276"/><line x1="70" y1="231" x2="70" y2="261"/><line x1="100" y1="216" x2="100" y2="246"/></g>
+      <polygon id="lidL" points="-180,150 -90,105 -205,48 -295,93" fill="#242424" stroke="#F0F0F0" stroke-width="5"/>
+      <polygon id="lidR" points="180,150 90,105 205,48 295,93" fill="#2E2E2E" stroke="#F0F0F0" stroke-width="5"/>
+      <polygon points="-180,150 0,60 180,150 0,240" fill="#1A1A1A" stroke="#F0F0F0" stroke-width="5"/>
+      <ellipse cx="0" cy="150" rx="92" ry="46" fill="none" stroke="#D95B28" stroke-width="5"/>
+      <g stroke="#D95B28" stroke-width="7"><line x1="-26" y1="133" x2="-26" y2="167"/><line x1="26" y1="133" x2="26" y2="167"/><line x1="-26" y1="150" x2="26" y2="150"/></g>
+      <g stroke="#F0F0F0" stroke-width="5"><line x1="150" y1="165" x2="150" y2="10"/><line x1="128" y1="34" x2="172" y2="34"/></g>
+      <circle cx="150" cy="6" r="8" fill="#F0F0F0"/>
+      <g id="drone">
+        <g stroke="#F0F0F0" stroke-width="5" fill="none">
+          <line x1="-42" y1="-189" x2="-112" y2="-168"/><line x1="42" y1="-189" x2="112" y2="-168"/>
+          <line x1="-30" y1="-211" x2="-74" y2="-228"/><line x1="30" y1="-211" x2="74" y2="-228"/>
+        </g>
+        <g fill="none" stroke="#D95B28" stroke-width="5" class="rotors">
+          <ellipse cx="-74" cy="-232" rx="50" ry="14"/><ellipse cx="74" cy="-232" rx="50" ry="14"/>
+          <ellipse cx="-112" cy="-172" rx="50" ry="14"/><ellipse cx="112" cy="-172" rx="50" ry="14"/>
+        </g>
+        <g fill="#F0F0F0"><circle cx="-74" cy="-232" r="5"/><circle cx="74" cy="-232" r="5"/><circle cx="-112" cy="-172" r="5"/><circle cx="112" cy="-172" r="5"/></g>
+        <ellipse cx="0" cy="-196" rx="44" ry="22" fill="#2E2E2E" stroke="#F0F0F0" stroke-width="5"/>
+        <circle cx="0" cy="-160" r="10" fill="#F0F0F0"/>
+      </g>
+    </g>
+  </svg>
+
+  <div class="copy"><h2 class="display">Night shift.<br>Day shift.<br><em>Drone</em> shift</h2></div>
+  <div class="logo"><img src="../../01_Final_Visuals/source/assets/logo/flytbase-white.svg" alt="FlytBase"></div>
+
+  <div class="tl">
+    <div class="lbl" style="left:0;"><b style="color:#F43F5E">00:00</b>Alarm</div>
+    <div class="lbl" id="clock" style="right:0; text-align:right;"><b style="color:var(--o200)">01:30</b>Airborne</div>
+    <svg id="ticks" viewBox="0 0 1728 70"></svg>
+  </div>
+</div>
+<script>
+  // ---- timeline ticks (one per second, 0..90)
+  const svg = document.getElementById('ticks'); const ticks = [];
+  for (let i = 0; i <= 90; i++) {
+    const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    const x = i / 90 * 1722 + 3, major = i % 15 === 0, end = i === 0 || i === 90;
+    const h = end ? 70 : major ? 46 : 28;
+    l.setAttribute('x1', x); l.setAttribute('x2', x); l.setAttribute('y1', 70 - h); l.setAttribute('y2', 70);
+    l.setAttribute('stroke-width', end ? 6 : 3); svg.appendChild(l); ticks.push(l);
+  }
+  const base = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  base.setAttribute('x1', 0); base.setAttribute('x2', 1728); base.setAttribute('y1', 70); base.setAttribute('y2', 70); base.setAttribute('stroke', '#3D3D3D'); svg.appendChild(base);
+
+  const $ = id => document.getElementById(id);
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const ease = v => 1 - Math.pow(1 - v, 3);
+  const L = 6.0;                                   // loop length, seconds
+
+  // ---- one frame at time t (s). Beats: 0-0.8 alarm · 0.8-3.6 count 0->90 · 2.2-3.6 lids open + drone lifts · 3.6-6 hold
+  function render(t) {
+    const pulse = t < 0.9 ? 0.5 + 0.5 * Math.sin(t * Math.PI * 4.5) : 0.35;
+    $('ring').setAttribute('r', 50 + 18 * (t < 0.9 ? (t * 2.2) % 1 : 0.55)); $('ring').setAttribute('stroke-opacity', pulse);
+    const p = clamp((t - 0.8) / 2.8), secs = Math.round(p * 90);
+    ticks.forEach((l, i) => l.setAttribute('stroke', i === 0 ? '#F43F5E' : i <= secs ? (i === 90 ? '#D95B28' : '#D95B28') : (i % 15 === 0 ? '#5C5C5C' : '#3D3D3D')));
+    const mm = String(Math.floor(secs / 60)).padStart(2, '0'), ss = String(secs % 60).padStart(2, '0');
+    $('clock').innerHTML = `<b style="color:var(--o200)">${mm}:${ss}</b>${secs >= 90 ? 'Airborne' : 'Launching'}`;
+    const lid = ease(clamp((t - 2.0) / 0.6));
+    $('lidL').setAttribute('transform', `translate(${(1 - lid) * 110} ${(1 - lid) * 50})`);
+    $('lidR').setAttribute('transform', `translate(${(1 - lid) * -110} ${(1 - lid) * 50})`);
+    const up = ease(clamp((t - 2.4) / 1.2));
+    $('drone').setAttribute('transform', `translate(0 ${(1 - up) * 300 + 50})`);
+    $('drone').setAttribute('opacity', clamp((t - 2.25) / 0.25));   // inside the dock until the lids open
+    $('lift').setAttribute('opacity', up);
+    $('route').setAttribute('opacity', clamp((t - 3.6) / 0.4));
+    document.querySelectorAll('.rotors ellipse').forEach((e, k) => e.setAttribute('rx', t > 2.2 ? 50 * (0.75 + 0.25 * Math.abs(Math.sin(t * 40 + k))) : 50));
+  }
+
+  const q = new URLSearchParams(location.search);
+  if (q.has('t')) render(parseFloat(q.get('t')));
+  else { const t0 = performance.now(); (function loop(now) { render(((now - t0) / 1000) % L); requestAnimationFrame(loop); })(t0); }
+</script>
+</body>
+</html>
