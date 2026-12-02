@@ -105,3 +105,4 @@ Never:
 - 2026-12-02 | Agent 7 | Round 1: REVISE, 18 fixes. All applied | See 03_AI_Screenshots/critic_round1.md
 - 2026-12-02 | Agent 7 | Round 2: REVISE, LinkedIn pass. Must-fixes applied, 5 items declined with reasons | See 03_AI_Screenshots/critic_round2.md
 - 2026-12-02 | Agent 7 | Coaster alarm is mono (icon + label), not red | 3-colour print limit. Needs brand sign-off, as does the one-colour cork trace
+- 2026-12-02 | Owner review | v2 minimalist rebuild of all three assets: one trace, two timestamps (00:00 Alarm, 01:30 Airborne), no site plan, feed card, timeline or disclaimer. Coaster: ring, one line, trace only. Mockup: front + back only | Owner asked for neat and minimalist (same direction as NestGen). 01:30 Airborne states exactly the brief's '90 seconds to drone flight' and nothing more. v1 kept in 02_Explorations

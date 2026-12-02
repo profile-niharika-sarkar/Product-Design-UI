@@ -44,28 +44,22 @@ function ticks(color, accent) {
 }
 
 // The trace motif: dock (bottom-left) -> alarm (top-right on the fence), dotted, inside a site fence.
-function plan(line, accent, ring) {
-  const tracePath = 'M 452 760 C 450 610, 560 490, 680 466';
+const copyTop = 'DRONE\u2019S UP. COFFEE\u2019S STILL HOT';
+
+// Minimal v2: one trace from dock to alarm, a short fence line, the drone arriving. Nothing else.
+function plan(line, accent, onePrint) {
   return `
-  <polygon points="372,404 712,348 836,470 818,820 388,846" fill="none" stroke="${line}" stroke-width="8" stroke-linejoin="miter"/>
-  <rect x="452" y="452" width="132" height="92" fill="none" stroke="${line}" stroke-width="6"/>
-  <rect x="640" y="604" width="132" height="132" fill="none" stroke="${line}" stroke-width="6"/>
-  <path d="${tracePath}" fill="none" stroke="${accent}" stroke-width="18" stroke-linecap="round" stroke-dasharray="0 36"/>
-  <rect x="420" y="764" width="64" height="64" fill="${accent}"/>
-  <rect x="440" y="784" width="24" height="24" fill="${ring === 'knock' ? 'none' : C.charcoal}"/>
-  <circle cx="796" cy="431" r="40" fill="none" stroke="${line}" stroke-width="8"/>
-  <circle cx="796" cy="431" r="12" fill="${line}"/>
-  <!-- alarm icon: status needs icon + label; the 3-colour print has no status red, so it is carried by the icon -->
-  <g transform="translate(762 478)"><path d="M 24 0 L 48 42 L 0 42 Z" fill="none" stroke="${line}" stroke-width="6" stroke-linejoin="miter"/>
-  <line x1="24" y1="14" x2="24" y2="28" stroke="${line}" stroke-width="6"/><rect x="21" y="32" width="6" height="6" fill="${line}"/></g>
-  <g transform="translate(688 466) rotate(20) scale(0.8)" stroke="${line}" stroke-width="8" fill="none">
+  <line x1="700" y1="300" x2="900" y2="500" stroke="${line}" stroke-width="6"/>
+  <path d="M 430 790 C 420 600, 540 480, 700 456" fill="none" stroke="${accent}" stroke-width="20" stroke-linecap="round" stroke-dasharray="0 40"/>
+  <rect x="398" y="790" width="64" height="64" fill="${accent}"/>
+  <rect x="418" y="810" width="24" height="24" fill="${onePrint ? 'none' : C.charcoal}"/>
+  <circle cx="800" cy="400" r="44" fill="none" stroke="${line}" stroke-width="8"/>
+  <circle cx="800" cy="400" r="12" fill="${line}"/>
+  <g transform="translate(704 462) rotate(14) scale(0.8)" stroke="${line}" stroke-width="8" fill="none">
     <line x1="-26" y1="-26" x2="26" y2="26"/><line x1="26" y1="-26" x2="-26" y2="26"/>
     <circle cx="-30" cy="-30" r="16"/><circle cx="30" cy="-30" r="16"/><circle cx="-30" cy="30" r="16"/><circle cx="30" cy="30" r="16"/>
   </g>`;
 }
-
-const copyTop = 'DRONE’S UP. COFFEE’S STILL HOT';
-const labelBottom = '00:00 ALARM  ·  01:30 LIVE FEED';
 
 function front({ bg, line, accent, onePrint }) {
   const disc = bg ? `<circle cx="${CX}" cy="${CY}" r="${BLEED}" fill="${bg}"/>` : '';
@@ -74,10 +68,9 @@ function front({ bg, line, accent, onePrint }) {
   <!-- 1200 px = 101.6 mm at 300 dpi. Trim circle r=${TRIM}, bleed r=${BLEED}, safe area r=504. -->
   ${disc}
   <circle cx="${CX}" cy="${CY}" r="530" fill="none" stroke="${line}" stroke-width="6"/>
-  ${ticks(line, onePrint ? line : accent)}
-  ${arcText(copyTop, 46, 396, 0, 7, line)}
-  ${arcText(labelBottom, 32, 424, 180, 4, line, true)}
-  ${plan(line, onePrint ? line : accent, onePrint ? 'knock' : 'fill')}
+  ${arcText(copyTop, 40, 448, 0, 8, line)}
+  ${arcText('90 SECONDS', 30, 470, 180, 10, line, true)}
+  ${plan(line, onePrint ? line : accent, onePrint)}
 </svg>`;
 }
 

@@ -5,70 +5,40 @@
 <title>FlytBase Site Security LinkedIn post</title>
 <link rel="stylesheet" href="assets/brand.css">
 <style>
-  /* Mobile rule: every text >= 48px at 1920 (>= 15px at 600 wide). Headline 140px. */
-  .glow { position: absolute; left: 1752px; top: 184px; width: 1300px; height: 1300px; transform: translate(-50%, -50%);
-    background: radial-gradient(circle, rgba(254,92,12,0.24) 0%, rgba(169,9,1,0.12) 22%, rgba(92,26,10,0.06) 42%, transparent 62%); }
+  /* v2, minimal. Mobile rule: all text >= 48px at 1920 (>= 15px at 600 wide). */
+  .glow { position: absolute; left: 1640px; top: 300px; width: 1300px; height: 1300px; transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(254,92,12,0.22) 0%, rgba(169,9,1,0.11) 22%, rgba(92,26,10,0.05) 42%, transparent 62%); }
   .grid { position: absolute; inset: 0; }
-  svg.plan { position: absolute; inset: 0; }
-  .copy { position: absolute; left: 96px; top: 152px; width: 860px; }
-  .copy .eyebrow { font-size: 48px; gap: 24px; letter-spacing: 0.1em; }
-  .copy .eyebrow::before { width: 20px; height: 20px; }
-  .copy h2 { margin-top: 48px; font-size: 140px; line-height: 1.0; }
-  .logo { position: absolute; left: 96px; bottom: 96px; width: 260px; }
-  .logo img { width: 100%; display: block; }
-  .tag { position: absolute; font-family: var(--font-mono); font-weight: 500; font-size: 48px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dh); white-space: nowrap; line-height: 64px; }
+  svg.trace { position: absolute; inset: 0; }
+  .copy { position: absolute; left: 96px; top: 200px; width: 900px; }
+  .copy h2 { font-size: 150px; line-height: 0.98; }
+  .logo { position: absolute; left: 96px; bottom: 96px; width: 260px; } .logo img { width: 100%; display: block; }
+  .tag { position: absolute; font-family: var(--font-mono); font-weight: 500; font-size: 48px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dh); white-space: nowrap; }
   .tag .k { color: var(--dsc); margin-right: 20px; }
-  .cta { position: absolute; right: 96px; bottom: 96px; font-family: var(--font-mono); font-weight: 600; font-size: 48px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--o200); line-height: 1; }
 </style>
 </head>
 <body>
 <div class="canvas">
   <div class="glow"></div>
   <div class="grid bg-grid"></div>
-
-  <svg class="plan" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
-    <!-- site plan, cropped from the hero (2px so it survives at 600 px) -->
-    <defs><pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="12" stroke="#3D3D3D" stroke-width="2"/></pattern></defs>
-    <g fill="none" stroke="#5C5C5C" stroke-width="2">
-      <polygon points="1000,120 1680,120 1824,248 1824,880 1000,880"/>
-      <rect x="1056" y="176" width="200" height="144" fill="url(#hatch)"/>
-      <circle cx="1112" cy="440" r="40"/><circle cx="1112" cy="440" r="20"/><circle cx="1208" cy="440" r="40"/><circle cx="1208" cy="440" r="20"/>
-      <rect x="1056" y="560" width="168" height="120"/>
-      <line x1="1296" y1="232" x2="1296" y2="880"/>
-      <line x1="1000" y1="736" x2="1824" y2="736"/>
-    </g>
-    <!-- THE TRACE: dock -> alarm -->
-    <path d="M 1100 800 C 1110 560, 1340 340, 1636 254" fill="none" stroke="#D95B28" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 20"/>
-    <!-- dock -->
-    <rect x="1072" y="772" width="56" height="56" fill="#1A1A1A" stroke="#D95B28" stroke-width="3"/>
-    <rect x="1088" y="788" width="24" height="24" fill="#D95B28"/>
-    <!-- alarm on the fence (status: error + label) -->
-    <circle cx="1752" cy="184" r="80" fill="none" stroke="#F43F5E" stroke-opacity="0.35" stroke-width="2"/>
-    <circle cx="1752" cy="184" r="40" fill="rgba(244,63,94,0.14)" stroke="#F43F5E" stroke-width="4"/>
-    <circle cx="1752" cy="184" r="9" fill="#F43F5E"/>
-    <!-- drone on scene -->
-    <g transform="translate(1636 254)">
-      <g stroke="#F0F0F0" stroke-width="3.5" fill="none">
-        <line x1="-20" y1="-20" x2="20" y2="20"/><line x1="20" y1="-20" x2="-20" y2="20"/>
-        <circle cx="-23" cy="-23" r="12"/><circle cx="23" cy="-23" r="12"/><circle cx="-23" cy="23" r="12"/><circle cx="23" cy="23" r="12"/>
-      </g>
-      <rect x="-8" y="-8" width="16" height="16" fill="#D95B28"/>
-    </g>
+  <svg class="trace" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
+    <line x1="1400" y1="96" x2="1790" y2="430" stroke="#8A8A8A" stroke-width="2"/>
+    <path d="M 1180 880 C 1170 620, 1330 420, 1556 362" fill="none" stroke="#D95B28" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 24"/>
+    <rect x="1150" y="880" width="60" height="60" fill="#1A1A1A" stroke="#D95B28" stroke-width="3.5"/>
+    <rect x="1168" y="898" width="24" height="24" fill="#D95B28"/>
+    <circle cx="1640" cy="330" r="88" fill="none" stroke="#F43F5E" stroke-opacity="0.3" stroke-width="2"/>
+    <circle cx="1640" cy="330" r="42" fill="rgba(244,63,94,0.14)" stroke="#F43F5E" stroke-width="4"/>
+    <circle cx="1640" cy="330" r="9" fill="#F43F5E"/>
+    <g transform="translate(1556 362)"><g stroke="#F0F0F0" stroke-width="3.5" fill="none">
+      <line x1="-20" y1="-20" x2="20" y2="20"/><line x1="20" y1="-20" x2="-20" y2="20"/>
+      <circle cx="-23" cy="-23" r="12"/><circle cx="23" cy="-23" r="12"/><circle cx="-23" cy="23" r="12"/><circle cx="23" cy="23" r="12"/></g>
+      <rect x="-8" y="-8" width="16" height="16" fill="#D95B28"/></g>
   </svg>
+  <div class="tag" style="right:96px; top:470px;"><span class="k">00:00</span><span style="color:var(--error)">Alarm</span></div>
+  <div class="tag" style="left:1250px; top:878px;"><span class="k">01:30</span>Airborne</div>
 
-  <div class="copy">
-    <div class="eyebrow">Site security</div>
-    <h2 class="display">The alarm is the launch <em>button</em></h2>
-  </div>
-
-  <div class="tag" style="right:256px; top:152px; text-align:right;"><svg width="44" height="40" viewBox="0 0 22 20" style="vertical-align:-4px;margin-right:16px" aria-hidden="true"><path d="M 11 2 L 20 18 L 2 18 Z" fill="none" stroke="#F43F5E" stroke-width="1.6" stroke-linejoin="round"/><line x1="11" y1="8" x2="11" y2="12.5" stroke="#F43F5E" stroke-width="1.6"/><circle cx="11" cy="15" r="1" fill="#F43F5E"/></svg><span class="k">00:00</span><span style="color:var(--error)">Alarm</span></div>
-  <div class="tag" style="right:96px; top:488px; text-align:right;"><span class="k">01:30</span><span style="color:var(--success)">&#9679;</span> Live feed</div>
-  <svg style="position:absolute;left:0;top:0" width="1920" height="1080" aria-hidden="true"><line x1="1636" y1="290" x2="1636" y2="480" stroke="#F0F0F0" stroke-opacity="0.5" stroke-width="1.5"/></svg>
-  <div class="note" style="position:absolute; left:440px; bottom:96px; font-family:var(--font-mono); font-size:48px; line-height:1; letter-spacing:0.04em; text-transform:uppercase; color:var(--dm);">Illustrative sequence</div>
-  <div class="tag" style="left:1160px; top:768px;"><span class="k">00:45</span>Airborne</div>
-
+  <div class="copy"><h2 class="display">The alarm is the launch <em>button</em></h2></div>
   <div class="logo"><img src="assets/logo/flytbase-white.svg" alt="FlytBase"></div>
-  <div class="cta">Book a demo</div>
 </div>
 </body>
 </html>

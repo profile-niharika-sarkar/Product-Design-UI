@@ -23,3 +23,4 @@ Running log for Agent 8: prompt, output, decision. All entries are from 2026-12-
 - **Playwright + Chromium:** HTML to PNG export and the 600 px legibility check.
 - **opentype.js:** converted the coaster text to outlines.
 - **Not yet used (prompts are ready):** an image tool for the hero background and mockup photo, and a video tool for the LinkedIn clips. Add them to this log if you run them.
+| 9 | Owner review | Uploaded the brand kit zips (identical to the kit already used) and chose "Redo it minimalist" | Hero, LinkedIn and coaster rebuilt with one trace and two timestamps. v1 archived as `02_Explorations/v1_*_dense_discarded.png` | Shipped v2 |

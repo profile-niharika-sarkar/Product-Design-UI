@@ -2,10 +2,10 @@
 
 | File | What it is |
 |---|---|
-| `hero_1920x1080.png` | Landing page hero, 16:9. Vector site plan with the trace, 90-second timeline and the real logo |
-| `linkedin_1920x1080.png` | LinkedIn post, 16:9. "The alarm is the launch button" |
+| `hero_1920x1080.png` | Landing page hero, 16:9 (v2, minimal). Headline, one trace from dock to alarm, 00:00 Alarm and 01:30 Airborne, one CTA |
+| `linkedin_1920x1080.png` | LinkedIn post, 16:9 (v2, minimal). "The alarm is the launch button", the same trace and two timestamps |
 | `linkedin_mobile_600.png` | The same post at 600 px wide, as a legibility check |
-| `merch_coaster_mockup_1920x1080.png` | Coaster mockup: the front (3 colours), the back (logo) and a one-colour print on cork |
+| `merch_coaster_mockup_1920x1080.png` | Coaster mockup (v2, minimal): front (ring, one line, trace) and back (logo) |
 | `merch/coaster_front_3color.svg` | Print-ready coaster front. Text outlined, charcoal base disc, 3 colours |
 | `merch/coaster_front_transparent.svg` | The same artwork on a transparent background |
 | `merch/coaster_front_1color.svg` | One-colour version (charcoal ink), transparent background |
