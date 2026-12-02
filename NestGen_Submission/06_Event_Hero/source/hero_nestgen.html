@@ -16,9 +16,10 @@
   .grid { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,0.10) 1px, transparent 1.2px); background-size: 24px 24px;
     -webkit-mask-image: radial-gradient(ellipse at 72% 50%, #000 0%, transparent 70%); mask-image: radial-gradient(ellipse at 72% 50%, #000 0%, transparent 70%); }
   canvas#flock { position: absolute; inset: 0; }
-  .halo { position: absolute; left: 1380px; top: 540px; width: 900px; height: 900px; transform: translate(-50%, -50%);
+  .halo { position: absolute; left: 1400px; top: 490px; width: 900px; height: 900px; transform: translate(-50%, -50%);
     background: radial-gradient(circle, rgba(162,28,240,0.22) 0%, rgba(30,69,236,0.12) 30%, rgba(243,149,13,0.05) 50%, transparent 68%); }
-  .mark { position: absolute; left: 1380px; top: 540px; width: 190px; transform: translate(-50%, -50%); }
+  .bigdrone { position: absolute; left: 1400px; top: 490px; width: 780px; height: 780px; transform: translate(-50%, -50%); }
+  .mark { position: absolute; left: 1400px; top: 490px; width: 132px; transform: translate(-50%, -50%); }
   .mark img { width: 100%; display: block; }
 
   .top { position: absolute; left: 96px; right: 96px; top: 64px; display: flex; justify-content: space-between; align-items: center; }
@@ -46,7 +47,23 @@
 <div class="canvas">
   <div class="grid"></div>
   <div class="halo"></div>
-  <canvas id="flock" width="1920" height="1080"></canvas>
+  <svg class="bigdrone" viewBox="-500 -500 1000 1000" aria-hidden="true">
+    <g transform="rotate(-14)">
+      <!-- arms -->
+      <g stroke="#FFFFFF" stroke-width="34" stroke-linecap="round">
+        <line x1="-250" y1="-250" x2="250" y2="250"/><line x1="250" y1="-250" x2="-250" y2="250"/>
+      </g>
+      <!-- rotors: the three face colours of the NestGen mark + white -->
+      <circle cx="-270" cy="-270" r="150" fill="none" stroke="#F3950D" stroke-width="44"/>
+      <circle cx="270" cy="-270" r="150" fill="none" stroke="#A21CF0" stroke-width="44"/>
+      <circle cx="270" cy="270" r="150" fill="none" stroke="#1E45EC" stroke-width="44"/>
+      <circle cx="-270" cy="270" r="150" fill="none" stroke="#FFFFFF" stroke-width="44"/>
+      <g fill="#050505"><circle cx="-270" cy="-270" r="26"/><circle cx="270" cy="-270" r="26"/><circle cx="270" cy="270" r="26"/><circle cx="-270" cy="270" r="26"/></g>
+      <g fill="#FFFFFF"><circle cx="-270" cy="-270" r="14"/><circle cx="270" cy="-270" r="14"/><circle cx="270" cy="270" r="14"/><circle cx="-270" cy="270" r="14"/></g>
+      <!-- body -->
+      <rect x="-130" y="-130" width="260" height="260" rx="56" fill="#050505" stroke="#FFFFFF" stroke-width="20"/>
+    </g>
+  </svg>
   <div class="mark"><img src="../../01_Final_Visuals/source/assets/logo/nestgen-mark.svg" alt="NestGen"></div>
 
   <div class="top">
@@ -67,32 +84,6 @@
     <div class="stat"><b>196 sessions</b>In the video library</div>
   </div>
 </div>
-<script>
-  // The flock: drones on three spiral arms (one per face colour of the mark) converging on the nest.
-  // Seeded, so every render is identical.
-  const cv = document.getElementById('flock'), g = cv.getContext('2d');
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const CX = 1380, CY = 540, COLORS = ['#F3950D', '#A21CF0', '#1E83EC'];
-  function drone(x, y, s, rot, col, alpha) {
-    g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = alpha; g.strokeStyle = col; g.lineWidth = Math.max(1, s * 0.13);
-    g.beginPath(); g.moveTo(-s * 0.55, -s * 0.55); g.lineTo(s * 0.55, s * 0.55); g.moveTo(s * 0.55, -s * 0.55); g.lineTo(-s * 0.55, s * 0.55); g.stroke();
-    for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.beginPath(); g.arc(dx * s * 0.6, dy * s * 0.6, s * 0.32, 0, Math.PI * 2); g.stroke(); }
-    g.fillStyle = col; g.fillRect(-s * 0.16, -s * 0.16, s * 0.32, s * 0.32); g.restore();
-  }
-  const pts = [];
-  for (let i = 0; i < 4000 && pts.length < 300; i++) {
-    const arm = i % 3, t = Math.pow(rnd(), 0.9);                 // t: 0 at the nest, 1 far out
-    const r = 160 + t * 640 + (rnd() - 0.5) * 140 * (0.3 + t);
-    const th = arm * (2 * Math.PI / 3) - 0.6 + t * 2.1 + (rnd() - 0.5) * 0.5;
-    const x = CX + r * Math.cos(th) * 1.05, y = CY + r * Math.sin(th) * 0.7;
-    if (x < 900 || x > 1860 || y < 150 || y > 860) continue;     // clear of copy, nav, stats and edges
-    const s = 10 + (1 - t) * 12 + rnd() * 4;
-    if (pts.some(p => Math.hypot(p.x - x, p.y - y) < (p.s + s) * 0.95)) continue;   // no overlaps: every drone reads
-    if (Math.hypot(x - CX, y - CY) < 150) continue;              // leave the nest clear
-    const tang = th + Math.PI / 2 + 0.35;
-    pts.push({ x, y, s, rot: tang, col: COLORS[arm], a: 0.3 + 0.7 * (1 - t) });
-  }
-  pts.sort((p, q) => p.a - q.a).forEach(p => drone(p.x, p.y, p.s, p.rot, p.col, p.a));
-</script>
+
 </body>
 </html>
