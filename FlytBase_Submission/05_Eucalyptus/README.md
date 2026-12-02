@@ -3,19 +3,21 @@
 An alternate Track A campaign, fully redesigned in FlytBase's **Eucalyptus / Success** scale. English only.
 
 ## Idea
-The 90 seconds become **90 ticks, one per second**, arranged in a ring around a huge "90".
-- Tick 0 is the alarm, in the brand's red status colour.
-- The ticks then step through three eucalyptus tones, one per 30 seconds, from deep e400 to bright e50.
-- The ring closes at 90: the drone is airborne.
+**The product, timed.** Inside a ring of 90 ticks (one per second) sits what FlytBase actually runs: a **drone dock** (drone-in-a-box) with its lids open, a landing pad and an antenna mast, and the **drone lifting off** from it. Tick 0 is the alarm, in status red. The ring closes at 90, when the drone is airborne.
 
-It is a stopwatch, not a map. Green carries its brand meaning of success, and the count brightens toward the good outcome.
+Revised after owner review ("doesn't give clarity to drone business"). The first version showed only a "90" numeral, which said nothing about drones. It is kept as `02_Explorations/eucalyptus_v2_count90_dial_only_discarded.png`. Now:
+- The visual shows the hardware: dock, helipad "H", side-opening lids, mast and drone.
+- The copy names the service: "Autonomous drone security", and "Docked drones that launch themselves when your site alarm trips".
+- The hero explains the workflow in three steps: sensor alarm trips → drone lifts off from its dock → live video in your control room.
 
 | Asset | File | Copy |
 |---|---|---|
-| Hero 16:9 | `hero_count90_1920x1080.png` | "From alarm to drone flight in 90 *seconds*", with labels 00:00 Alarm and 01:30 Airborne at the top of the ring, and one CTA |
-| LinkedIn 16:9 | `linkedin_count90_1920x1080.png` | "Alarm at 0. Airborne by *90*", next to the dial (all text 48px or larger) |
-| Merch mockup | `tote_count90_mockup_1920x1080.png` | An e800 canvas tote with the dial and "Alarm at 0. Airborne by 90" |
-| Print files | `merch/tote_print.svg` (4 inks), `merch/tote_print_1color.svg`, `merch/dial_ticks.svg` | Text outlined. 12 x 14 in print area |
+| Hero 16:9 | `hero_count90_1920x1080.png` | Eyebrow "Autonomous drone security" · "From alarm to drone flight in 90 *seconds*" · one line explaining the docks · the 3-step strip · Book a demo |
+| LinkedIn 16:9 | `linkedin_count90_1920x1080.png` | "Alarm at 0. Airborne by *90*" · "Docked drones that launch themselves when your site alarm trips" (48px) |
+| Merch mockup | `tote_count90_mockup_1920x1080.png` | Tote: dock and drone in the dial · "Alarm at 0. Airborne by 90" · "Autonomous drone security" · logo |
+| Print files | `merch/tote_print.svg` (4 inks), `merch/tote_print_1color.svg`, `merch/dial_product.svg` | Text outlined. 12 x 14 in |
+
+The dock is a generic illustration, not a specific vendor's hardware. The copy says "docked drones", not "FlytBase docks", because FlytBase is the autonomy software running on partner docks (DJI Dock 2/3/4 per the site).
 
 ## Palette (FlytBase Eucalyptus / Success scale only)
 | Role | Token | Hex |

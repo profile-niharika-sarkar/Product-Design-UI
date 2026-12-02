@@ -19,6 +19,7 @@ Running log for Agent 8: prompt, output, decision. All entries are from 2026-12-
 | 9 | Owner review | Uploaded the brand kit zips (identical to the kit already used) and chose "Redo it minimalist" | Hero, LinkedIn and coaster rebuilt with one trace and two timestamps. v1 archived as `02_Explorations/v1_*_dense_discarded.png` | Shipped v2 |
 | 10 | Owner request | "One more design idea in Eucalyptus / Success, resonating with the local audience" (India, all three assets) | "Jaagte Raho" route: bilingual hero, Devanagari LinkedIn, Hinglish chai coaster + mockup. Tiro Devanagari Hindi added (OFL) | Shipped as alternate route; brand flags listed in its README |
 | 11 | Owner review | "Design change completely, not the same in green, no Hindi" | Jaagte Raho moved to `02_Explorations/eucalyptus_v1_jaagte_raho/`. New "Count to 90" route: dial generator, hero, LinkedIn, tote mockup + print SVGs | Shipped |
+| 12 | Owner review | "Doesn't give clarity to drone business... revise" | Dock (helipad, lids, mast) + drone illustration added to the dial and tote; product-naming copy; 3-step strip on the hero. Numeral-only version archived | Shipped |
 
 ## Tools actually used
 - **Claude Code (Claude, an LLM agent):** ran agents 1-8, wrote the copy, the code layouts and the SVG generator. Agent 7 ran as separate fresh-context subagents.
