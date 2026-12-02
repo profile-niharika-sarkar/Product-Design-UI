@@ -44,48 +44,68 @@ const EVENTS = [
 ];
 const groupColor = i => (i < 4 ? C.orange : i < 8 ? C.violet : C.blue);
 
-function backPrint() {
+// Each print is built from named layers so the same source drives the SVG and the layered PSD (make_psd.js).
+const wrap = (w, h, title, note, inner) => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+  <title>${title}</title>
+  <!-- ${note} -->
+  ${inner}
+</svg>`;
+
+function backLayers() {
   // Minimal back: one flight path in the mark's three face colours, landing on the nest. Then the line.
   const CX = 600, MY = 560, MW = 210;                     // mark centre and width
   const P = [[250, 150], [250, 400], [470, 380], [596, MY - 40]];   // cubic: from top-left down into the mark's top face
   const bez = t => { const u = 1 - t; return [0, 1].map(k => u*u*u*P[0][k] + 3*u*u*t*P[1][k] + 3*u*t*t*P[2][k] + t*t*t*P[3][k]); };
   const seg = (t0, t1, col, w, gap) => { const pts = []; for (let t = t0; t <= t1 + 1e-9; t += 0.01) pts.push(bez(Math.min(t, 1)));
     return `<polyline points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="0 ${gap}"/>`; };
-  let art = seg(0, 0.34, C.orange, 13, 30) + seg(0.34, 0.68, C.violet, 11, 25) + seg(0.68, 0.93, C.blue, 9, 20);
-  art += `<circle cx="${P[0][0]}" cy="${P[0][1]}" r="15" fill="none" stroke="${C.orange}" stroke-width="6"/>`;   // takeoff
-  art += logo(CX, MY, MW);
-
   const size = 136;
-  const l1 = text(SERIF, 'Low battery.', size, CX, 930, C.white, 'middle');
   const a = text(SERIF, 'Returning to ', size, 0, 0, C.white).width, b = text(SERIF_I, 'nest', size, 0, 0, C.white).width;
   const x0 = CX - (a + b) / 2;
-  const l2a = text(SERIF, 'Returning to ', size, x0, 1060, C.white);
-  const l2b = text(SERIF_I, 'nest', size, x0 + a, 1060, C.orange);
-  const sign = text(MONO, 'NESTGEN  ·  SINCE 2022', 26, CX, 1190, C.white, 'middle', 6);
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 1600" width="1200" height="1600">
-  <title>NestGen tee back: Low battery. Returning to nest</title>
-  <!-- 1200x1600 px artboard = 12 x 16 in print area at 100 ppi (scale to 3600x4800 for 300 dpi). Transparent: prints on a black tee. -->
-  ${art}${l1.svg}${l2a.svg}${l2b.svg}${sign.svg}
-</svg>`;
+  return [
+    ['Flight path', 'Path orange', seg(0, 0.34, C.orange, 13, 30)],
+    ['Flight path', 'Path violet', seg(0.34, 0.68, C.violet, 11, 25)],
+    ['Flight path', 'Path blue', seg(0.68, 0.93, C.blue, 9, 20)],
+    ['Flight path', 'Takeoff ring', `<circle cx="${P[0][0]}" cy="${P[0][1]}" r="15" fill="none" stroke="${C.orange}" stroke-width="6"/>`],
+    ['Logo', 'NestGen mark (official, do not edit)', logo(CX, MY, MW)],
+    ['Type (outlined)', 'Low battery.', text(SERIF, 'Low battery.', size, CX, 930, C.white, 'middle').svg],
+    ['Type (outlined)', 'Returning to', text(SERIF, 'Returning to ', size, x0, 1060, C.white).svg],
+    ['Type (outlined)', 'nest (orange italic)', text(SERIF_I, 'nest', size, x0 + a, 1060, C.orange).svg],
+    ['Type (outlined)', 'NESTGEN SINCE 2022', text(MONO, 'NESTGEN  ·  SINCE 2022', 26, CX, 1190, C.white, 'middle', 6).svg],
+  ];
 }
 
-function frontPrint() {
-  const t1 = text(MONO, 'RETURN TO NEST', 44, 300, 470, C.white, 'middle', 4);
-  const t2 = text(MONO, 'SINCE 2022', 30, 300, 524, C.orange, 'middle', 4);
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 600" width="600" height="600">
-  <title>NestGen tee front: left chest</title>
-  <!-- 600x600 px = 4 x 4 in left-chest print at 150 ppi. Official NestGen mark (nestgen.org favicon.svg), unmodified. -->
-  ${logo(300, 220, 220)}${t1.svg}${t2.svg}
-</svg>`;
+function frontLayers() {
+  return [
+    ['Logo', 'NestGen mark (official, do not edit)', logo(300, 220, 220)],
+    ['Type (outlined)', 'RETURN TO NEST', text(MONO, 'RETURN TO NEST', 44, 300, 470, C.white, 'middle', 4).svg],
+    ['Type (outlined)', 'SINCE 2022 (orange)', text(MONO, 'SINCE 2022', 30, 300, 524, C.orange, 'middle', 4).svg],
+  ];
 }
 
-function sleevePrint() {
-  const t = text(MONO, 'RAN OUT OF TIME TALKING', 36, 400, 60, C.white, 'middle', 3);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 90" width="800" height="90"><title>NestGen tee sleeve</title>${t.svg}</svg>`;
+function sleeveLayers() {
+  return [['Type (outlined)', 'RAN OUT OF TIME TALKING', text(MONO, 'RAN OUT OF TIME TALKING', 36, 400, 60, C.white, 'middle', 3).svg]];
 }
+
+const PRINTS = [
+  { key: 'back', file: 'tee_back_print.svg', w: 1200, h: 1600, inches: [12, 16], layers: backLayers(),
+    title: 'NestGen tee back: Low battery. Returning to nest', note: '1200x1600 artboard = 12 x 16 in print area. Transparent: prints on a black tee.' },
+  { key: 'front', file: 'tee_front_chest_print.svg', w: 600, h: 600, inches: [4, 4], layers: frontLayers(),
+    title: 'NestGen tee front: left chest', note: '600x600 artboard = 4 x 4 in left-chest print. Official NestGen mark (nestgen.org favicon.svg), unmodified.' },
+  { key: 'sleeve', file: 'tee_sleeve_print.svg', w: 800, h: 90, inches: [4, 0.45], layers: sleeveLayers(),
+    title: 'NestGen tee sleeve', note: '800x90 artboard = 4 x 0.45 in sleeve print.' },
+];
 
 fs.mkdirSync(outDir, { recursive: true });
-fs.writeFileSync(path.join(outDir, 'tee_back_print.svg'), backPrint());
-fs.writeFileSync(path.join(outDir, 'tee_front_chest_print.svg'), frontPrint());
-fs.writeFileSync(path.join(outDir, 'tee_sleeve_print.svg'), sleevePrint());
-console.log('Wrote tee prints to', outDir);
+const layerDir = path.join(outDir, 'layers');
+fs.mkdirSync(layerDir, { recursive: true });
+for (const pr of PRINTS) {
+  fs.writeFileSync(path.join(outDir, pr.file), wrap(pr.w, pr.h, pr.title, pr.note, pr.layers.map(l => l[2]).join('\n  ')));
+  // Manifest for make_psd.js: one standalone SVG per layer, bottom-to-top order.
+  const manifest = { key: pr.key, w: pr.w, h: pr.h, inches: pr.inches, layers: pr.layers.map(([group, name, svg], i) => {
+    const f = `${pr.key}_${String(i).padStart(2, '0')}.svg`;
+    fs.writeFileSync(path.join(layerDir, f), wrap(pr.w, pr.h, name, 'single layer', svg));
+    return { group, name, file: f };
+  }) };
+  fs.writeFileSync(path.join(layerDir, `${pr.key}.json`), JSON.stringify(manifest, null, 2));
+}
+console.log('Wrote tee prints and layer manifests to', outDir);

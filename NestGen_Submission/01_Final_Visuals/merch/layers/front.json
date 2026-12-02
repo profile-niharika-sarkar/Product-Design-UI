@@ -1,0 +1,26 @@
+{
+  "key": "front",
+  "w": 600,
+  "h": 600,
+  "inches": [
+    4,
+    4
+  ],
+  "layers": [
+    {
+      "group": "Logo",
+      "name": "NestGen mark (official, do not edit)",
+      "file": "front_00.svg"
+    },
+    {
+      "group": "Type (outlined)",
+      "name": "RETURN TO NEST",
+      "file": "front_01.svg"
+    },
+    {
+      "group": "Type (outlined)",
+      "name": "SINCE 2022 (orange)",
+      "file": "front_02.svg"
+    }
+  ]
+}

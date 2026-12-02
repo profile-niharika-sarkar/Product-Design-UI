@@ -1,0 +1,16 @@
+{
+  "key": "sleeve",
+  "w": 800,
+  "h": 90,
+  "inches": [
+    4,
+    0.45
+  ],
+  "layers": [
+    {
+      "group": "Type (outlined)",
+      "name": "RAN OUT OF TIME TALKING",
+      "file": "sleeve_00.svg"
+    }
+  ]
+}

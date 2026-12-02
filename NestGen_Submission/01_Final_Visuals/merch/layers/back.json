@@ -1,0 +1,56 @@
+{
+  "key": "back",
+  "w": 1200,
+  "h": 1600,
+  "inches": [
+    12,
+    16
+  ],
+  "layers": [
+    {
+      "group": "Flight path",
+      "name": "Path orange",
+      "file": "back_00.svg"
+    },
+    {
+      "group": "Flight path",
+      "name": "Path violet",
+      "file": "back_01.svg"
+    },
+    {
+      "group": "Flight path",
+      "name": "Path blue",
+      "file": "back_02.svg"
+    },
+    {
+      "group": "Flight path",
+      "name": "Takeoff ring",
+      "file": "back_03.svg"
+    },
+    {
+      "group": "Logo",
+      "name": "NestGen mark (official, do not edit)",
+      "file": "back_04.svg"
+    },
+    {
+      "group": "Type (outlined)",
+      "name": "Low battery.",
+      "file": "back_05.svg"
+    },
+    {
+      "group": "Type (outlined)",
+      "name": "Returning to",
+      "file": "back_06.svg"
+    },
+    {
+      "group": "Type (outlined)",
+      "name": "nest (orange italic)",
+      "file": "back_07.svg"
+    },
+    {
+      "group": "Type (outlined)",
+      "name": "NESTGEN SINCE 2022",
+      "file": "back_08.svg"
+    }
+  ]
+}
