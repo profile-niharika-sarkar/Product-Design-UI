@@ -3,12 +3,15 @@
 `hero_nestgen_1920x1080.png`, 16:9.
 
 ## What it says
-One giant drone, seen from above, with the NestGen mark as its body. Its four rotors are thick rings in the mark's three face colours (orange, violet, blue) plus white. It's minimalist (one shape, flat colour, no texture) and loud (it fills half the frame at 780 px, tilted -14 degrees for motion). NestGen is the drone community; the drone carries the nest.
+A single drone, seen from above, drawn in fine lines: thin rotor rings in the mark's colours (orange, violet, blue, plus soft white), light arms, and the NestGen mark as its body. It sits at a balanced size (540 px) with generous space and a soft glow, so the headline leads and the drone supports it. NestGen is the drone community; the drone carries the nest.
 
-Revised at owner review: the first version, a 300-drone flock spiralling into the mark, read as busy and was replaced. It is kept as `02_Explorations/event_hero_v1_flock_discarded.png`.
+Review history:
+- v1, a 300-drone flock, was too busy (`02_Explorations/event_hero_v1_flock_discarded.png`).
+- v2, one giant thick-stroke drone, was too big and too loud (`02_Explorations/event_hero_v2_bigdrone_discarded.png`).
+- v3 keeps the single-drone idea in a refined, fine-line style.
 
 ## The creative world
-- **The big drone** is the recurring device. It scales from stage backdrops and lanyards to app icons. The four rotor colours can each own a track or a day.
+- **The fine-line drone** is the recurring device. It scales from stage backdrops and lanyards to app icons. The four rotor colours can each own a track or a day.
 - **The headline** is "Nobody flies *alone*", with the italic word in the mark's orange-violet-blue gradient. It comes from the site's promise "so no one has to figure it all out alone", and matches the "Nobody flies alone" sticker in `05_Stickers/`.
 - **The tone** is warm and peer-to-peer: Instrument Serif display type (an OFL stand-in for the site's Reckless), Geist and Geist Mono, and pill buttons as on nestgen.org.
 

@@ -16,10 +16,10 @@
   .grid { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,0.10) 1px, transparent 1.2px); background-size: 24px 24px;
     -webkit-mask-image: radial-gradient(ellipse at 72% 50%, #000 0%, transparent 70%); mask-image: radial-gradient(ellipse at 72% 50%, #000 0%, transparent 70%); }
   canvas#flock { position: absolute; inset: 0; }
-  .halo { position: absolute; left: 1400px; top: 490px; width: 900px; height: 900px; transform: translate(-50%, -50%);
+  .halo { position: absolute; left: 1400px; top: 480px; width: 760px; height: 760px; opacity: 0.55; transform: translate(-50%, -50%);
     background: radial-gradient(circle, rgba(162,28,240,0.22) 0%, rgba(30,69,236,0.12) 30%, rgba(243,149,13,0.05) 50%, transparent 68%); }
-  .bigdrone { position: absolute; left: 1400px; top: 490px; width: 780px; height: 780px; transform: translate(-50%, -50%); }
-  .mark { position: absolute; left: 1400px; top: 490px; width: 132px; transform: translate(-50%, -50%); }
+  .bigdrone { position: absolute; left: 1400px; top: 480px; width: 540px; height: 540px; transform: translate(-50%, -50%); }
+  .mark { position: absolute; left: 1400px; top: 480px; width: 84px; transform: translate(-50%, -50%); }
   .mark img { width: 100%; display: block; }
 
   .top { position: absolute; left: 96px; right: 96px; top: 64px; display: flex; justify-content: space-between; align-items: center; }
@@ -48,20 +48,18 @@
   <div class="grid"></div>
   <div class="halo"></div>
   <svg class="bigdrone" viewBox="-500 -500 1000 1000" aria-hidden="true">
-    <g transform="rotate(-14)">
-      <!-- arms -->
-      <g stroke="#FFFFFF" stroke-width="34" stroke-linecap="round">
+    <!-- quiet orbit -->
+    <circle cx="0" cy="0" r="470" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="2" stroke-dasharray="2 14"/>
+    <g transform="rotate(-10)">
+      <g stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="10" stroke-linecap="round">
         <line x1="-250" y1="-250" x2="250" y2="250"/><line x1="250" y1="-250" x2="-250" y2="250"/>
       </g>
-      <!-- rotors: the three face colours of the NestGen mark + white -->
-      <circle cx="-270" cy="-270" r="150" fill="none" stroke="#F3950D" stroke-width="44"/>
-      <circle cx="270" cy="-270" r="150" fill="none" stroke="#A21CF0" stroke-width="44"/>
-      <circle cx="270" cy="270" r="150" fill="none" stroke="#1E45EC" stroke-width="44"/>
-      <circle cx="-270" cy="270" r="150" fill="none" stroke="#FFFFFF" stroke-width="44"/>
-      <g fill="#050505"><circle cx="-270" cy="-270" r="26"/><circle cx="270" cy="-270" r="26"/><circle cx="270" cy="270" r="26"/><circle cx="-270" cy="270" r="26"/></g>
-      <g fill="#FFFFFF"><circle cx="-270" cy="-270" r="14"/><circle cx="270" cy="-270" r="14"/><circle cx="270" cy="270" r="14"/><circle cx="-270" cy="270" r="14"/></g>
-      <!-- body -->
-      <rect x="-130" y="-130" width="260" height="260" rx="56" fill="#050505" stroke="#FFFFFF" stroke-width="20"/>
+      <circle cx="-270" cy="-270" r="140" fill="none" stroke="#F3950D" stroke-width="12"/>
+      <circle cx="270" cy="-270" r="140" fill="none" stroke="#A21CF0" stroke-width="12"/>
+      <circle cx="270" cy="270" r="140" fill="none" stroke="#1E83EC" stroke-width="12"/>
+      <circle cx="-270" cy="270" r="140" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="12"/>
+      <g fill="#FFFFFF"><circle cx="-270" cy="-270" r="10"/><circle cx="270" cy="-270" r="10"/><circle cx="270" cy="270" r="10"/><circle cx="-270" cy="270" r="10"/></g>
+      <rect x="-120" y="-120" width="240" height="240" rx="48" fill="#050505" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="8"/>
     </g>
   </svg>
   <div class="mark"><img src="../../01_Final_Visuals/source/assets/logo/nestgen-mark.svg" alt="NestGen"></div>
