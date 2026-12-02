@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NestGen tee mockup</title>
+<style>
+  @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Instrument Serif"; font-style: italic; src: url("assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Geist"; font-weight: 400; src: url("assets/fonts/geist-sans-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Geist Mono"; font-weight: 400; src: url("assets/fonts/geist-mono-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Geist Mono"; font-weight: 500; src: url("assets/fonts/geist-mono-latin-500-normal.woff2") format("woff2"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #F5F5F5; }
+  .canvas { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #F5F5F5; }
+  .canvas::before { content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(0,0,0,0.06) 1px, transparent 1.2px); background-size: 6px 6px; }
+  .tee { position: absolute; filter: drop-shadow(0 18px 24px rgba(0,0,0,0.22)) drop-shadow(0 2px 3px rgba(0,0,0,0.25)); }
+  .eyebrow { font-family: "Geist Mono"; font-weight: 500; font-size: 16px; letter-spacing: 0.12em; text-transform: uppercase; color: #737373; display: flex; align-items: center; gap: 12px; }
+  .dots { display: inline-flex; gap: 4px; } .dots i { width: 8px; height: 8px; display: block; }
+  h1 { font-family: "Instrument Serif"; font-weight: 400; font-size: 96px; line-height: 0.95; color: #141414; margin-top: 24px; letter-spacing: -0.01em; }
+  h1 em { color: #C96A00; }
+  p.lede { font-family: "Geist"; font-size: 22px; line-height: 1.5; color: #404040; margin-top: 24px; width: 640px; }
+  .label { position: absolute; font-family: "Geist Mono"; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: #737373; }
+  .label b { color: #141414; font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#1c1c1c"/><stop offset="0.55" stop-color="#121212"/><stop offset="1" stop-color="#0b0b0b"/>
+      </linearGradient>
+      <radialGradient id="fold" cx="0.3" cy="0.75" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="0.05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <filter id="knit" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.07 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <path id="body" d="M 360 40 L 200 85 C 140 105 95 140 65 190 L 0 330 L 140 400 L 200 300 L 195 1110 Q 500 1126 805 1110 L 800 300 L 860 400 L 1000 330 L 935 190 C 905 140 860 105 800 85 L 640 40 Z"/>
+    </defs>
+  </svg>
+
+  <!-- BACK (hero) -->
+  <svg class="tee" style="left:90px; top:40px;" width="860" height="989" viewBox="0 0 1000 1150">
+    <use href="#body" fill="url(#cloth)"/><use href="#body" fill="url(#fold)"/><use href="#body" fill="#fff" filter="url(#knit)"/>
+    <path d="M 360 40 C 420 66 580 66 640 40" fill="none" stroke="#262626" stroke-width="16"/>
+    <path d="M 200 300 L 205 1100 M 800 300 L 795 1100" stroke="#000" stroke-opacity="0.35" stroke-width="2"/>
+    <path d="M 0 330 L 140 400 M 1000 330 L 860 400" stroke="#262626" stroke-width="10"/>
+    <image href="../merch/tee_back_print.svg" x="270" y="150" width="460" height="613"/>
+    <image href="../merch/tee_sleeve_print.svg" x="2" y="318" width="150" height="17" transform="rotate(26.6 77 326)"/>
+  </svg>
+
+  <!-- FRONT -->
+  <svg class="tee" style="left:1310px; top:440px;" width="500" height="575" viewBox="0 0 1000 1150">
+    <use href="#body" fill="url(#cloth)"/><use href="#body" fill="url(#fold)"/><use href="#body" fill="#fff" filter="url(#knit)"/>
+    <path d="M 360 40 C 420 140 580 140 640 40" fill="none" stroke="#262626" stroke-width="18"/>
+    <path d="M 0 330 L 140 400 M 1000 330 L 860 400" stroke="#262626" stroke-width="10"/>
+    <image href="../merch/tee_front_chest_print.svg" x="575" y="180" width="170" height="170"/>
+  </svg>
+
+  <div style="position:absolute; left:1040px; top:96px;">
+    <div class="eyebrow"><span class="dots"><i style="background:#F3950D"></i><i style="background:#A21CF0"></i><i style="background:#1E45EC"></i></span>NestGen merch  ·  Black tee</div>
+    <h1>Low battery.<br>Returning to <em>nest</em></h1>
+    <p class="lede">Every pilot knows return-to-home. The back is a flight log of all 12 NestGen landings, 2022 to 2026, spiralling into the nest. Find yours.</p>
+  </div>
+
+  <div class="label" style="left:90px; top:1040px;"><b>Back</b>  DTG  ·  12 x 16 in</div>
+  <div class="label" style="left:1310px; top:1040px;"><b>Front</b>  4 in chest  ·  <b>Sleeve</b>  ran out of time talking</div>
+</div>
+</body>
+</html>

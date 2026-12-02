@@ -1,0 +1,13 @@
+# Process log: NestGen merch
+
+All entries are from 2026-12-02. The prompts are the Agent prompts from the Track A pack with the Track B swaps applied.
+
+| # | Agent | Prompt / tool | Output | Decision |
+|---|---|---|---|---|
+| 1 | Research | Agent 1 (Track B swap). curl of nestgen.org after adding it to the environment allowlist | `00_research/insight_sheet.md`: positioning, audience, tone, 12 events, colours and fonts from the CSS, the logo mark | The mark's 3 faces become the palette |
+| 2 | Concept | Agent 2 (Track B swap), merch only | 6 ideas scored. "Return to nest" 20/20, checklist stickers 15 | Tee. Stickers built as the discarded direction |
+| 3 | Direction | Agent 3 (Track B swap) | Palette, type (Instrument Serif in place of the commercial Reckless), motif, print spec in `brief.md` | |
+| 6 | Merch | Agent 6 prompt | `make_tee.js` → back, front and sleeve SVGs. Coded mockup | v1 spiral had colliding labels and read as a circle; v2 fixed both |
+| 7 | Critic | Agent 7 prompt, fresh subagent | REVISE, 12 points | Fixed 8, partly fixed 1, declined 3 with reasons (`03_AI_Screenshots/critic_round1.md`) |
+
+Tools: Claude Code (agents and subagent critic), curl, Playwright + Chromium (exports), opentype.js (text to outlines). No image or video model was used; the prompts are ready in `03_AI_Screenshots/`.
