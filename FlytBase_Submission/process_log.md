@@ -17,6 +17,7 @@ Running log for Agent 8: prompt, output, decision. All entries are from 2026-12-
 | 7b | Agent 7 Critic, round 2 | Same prompt, fresh subagent, plus the round-1 list | REVISE: 12 resolved, 6 partial. LinkedIn must-fixes | Applied the must-fixes and most should-fixes. Declined 5 with reasons |
 | 8 | Agent 8 Producer | Agent 8 prompt over this log | Checklist, Loom script, file captions (`04_Loom/`) | Gaps listed in the checklist |
 | 9 | Owner review | Uploaded the brand kit zips (identical to the kit already used) and chose "Redo it minimalist" | Hero, LinkedIn and coaster rebuilt with one trace and two timestamps. v1 archived as `02_Explorations/v1_*_dense_discarded.png` | Shipped v2 |
+| 10 | Owner request | "One more design idea in Eucalyptus / Success, resonating with the local audience" (India, all three assets) | "Jaagte Raho" route: bilingual hero, Devanagari LinkedIn, Hinglish chai coaster + mockup. Tiro Devanagari Hindi added (OFL) | Shipped as alternate route; brand flags listed in its README |
 
 ## Tools actually used
 - **Claude Code (Claude, an LLM agent):** ran agents 1-8, wrote the copy, the code layouts and the SVG generator. Agent 7 ran as separate fresh-context subagents.
