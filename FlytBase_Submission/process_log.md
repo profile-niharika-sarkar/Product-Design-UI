@@ -22,6 +22,7 @@ Running log for Agent 8: prompt, output, decision. All entries are from 2026-12-
 | 12 | Owner review | "Doesn't give clarity to drone business... revise" | Dock (helipad, lids, mast) + drone illustration added to the dial and tote; product-naming copy; 3-step strip on the hero. Numeral-only version archived | Shipped |
 | 13 | Owner request | Track A merch for the Security Service Providers page | "Drone Shift" crew tee: SECURITY back print with drone + dock, DRONE SHIFT 24/7, sleeve PATROL LOG: AUTOMATED, logo front. Mockup + print SVGs (`06_SSP_Merch/`) | Shipped |
 | 14 | Owner review | "Text and image should be proportionate; give 2 designs: flat vector and 3D T-shirt mockup" | Back print rebalanced (art width = SECURITY width). Flat vector mockup + 3D mockup (height-map lighting and print displacement, hangers) | Shipped both |
+| 15 | Owner request | Landing page hero for the SSP page ("From Alarm to Drone Flight in 90 Seconds") | `07_SSP_Hero/`: headline, drone + dock + alarm illustration (matches the crew tee), full-width 90-tick timeline, copy from the page's auto-launch claim | Shipped |
 
 ## Tools actually used
 - **Claude Code (Claude, an LLM agent):** ran agents 1-8, wrote the copy, the code layouts and the SVG generator. Agent 7 ran as separate fresh-context subagents.
