@@ -39,30 +39,30 @@
 
   <!-- BACK (hero) -->
   <svg class="tee" style="left:90px; top:40px;" width="860" height="989" viewBox="0 0 1000 1150">
-    <use href="#body" fill="url(#cloth)"/><use href="#body" fill="url(#fold)"/><use href="#body" fill="#fff" filter="url(#knit)"/>
+    <g data-layer="back-tee"><use href="#body" fill="url(#cloth)"/><use href="#body" fill="url(#fold)"/><use href="#body" fill="#fff" filter="url(#knit)"/>
     <path d="M 360 40 C 420 66 580 66 640 40" fill="none" stroke="#262626" stroke-width="16"/>
     <path d="M 200 300 L 205 1100 M 800 300 L 795 1100" stroke="#000" stroke-opacity="0.35" stroke-width="2"/>
-    <path d="M 0 330 L 140 400 M 1000 330 L 860 400" stroke="#262626" stroke-width="10"/>
-    <image href="../merch/tee_back_print.svg" x="270" y="150" width="460" height="613"/>
-    <image href="../merch/tee_sleeve_print.svg" x="2" y="318" width="150" height="17" transform="rotate(26.6 77 326)"/>
+    <path d="M 0 330 L 140 400 M 1000 330 L 860 400" stroke="#262626" stroke-width="10"/></g>
+    <image data-layer="back-print" href="../merch/tee_back_print.svg" x="270" y="150" width="460" height="613"/>
+    <image data-layer="sleeve-print" href="../merch/tee_sleeve_print.svg" x="2" y="318" width="150" height="17" transform="rotate(26.6 77 326)"/>
   </svg>
 
   <!-- FRONT -->
   <svg class="tee" style="left:1310px; top:440px;" width="500" height="575" viewBox="0 0 1000 1150">
-    <use href="#body" fill="url(#cloth)"/><use href="#body" fill="url(#fold)"/><use href="#body" fill="#fff" filter="url(#knit)"/>
+    <g data-layer="front-tee"><use href="#body" fill="url(#cloth)"/><use href="#body" fill="url(#fold)"/><use href="#body" fill="#fff" filter="url(#knit)"/>
     <path d="M 360 40 C 420 140 580 140 640 40" fill="none" stroke="#262626" stroke-width="18"/>
-    <path d="M 0 330 L 140 400 M 1000 330 L 860 400" stroke="#262626" stroke-width="10"/>
-    <image href="../merch/tee_front_chest_print.svg" x="575" y="180" width="170" height="170"/>
+    <path d="M 0 330 L 140 400 M 1000 330 L 860 400" stroke="#262626" stroke-width="10"/></g>
+    <image data-layer="chest-print" href="../merch/tee_front_chest_print.svg" x="575" y="180" width="170" height="170"/>
   </svg>
 
-  <div style="position:absolute; left:1040px; top:96px;">
+  <div data-layer="copy" style="position:absolute; left:1040px; top:96px;">
     <div class="eyebrow"><span class="dots"><i style="background:#F3950D"></i><i style="background:#A21CF0"></i><i style="background:#1E45EC"></i></span>NestGen merch  ·  Black tee</div>
     <h1>Low battery.<br>Returning to <em>nest</em></h1>
     <p class="lede">Every pilot knows return-to-home. When the battery runs low, the drone flies itself back to its dock. NestGen is where the community comes back to, every year.</p>
   </div>
 
-  <div class="label" style="left:90px; top:1040px;"><b>Back</b>  DTG  ·  12 x 16 in</div>
-  <div class="label" style="left:1310px; top:1040px;"><b>Front</b>  4 in chest  ·  <b>Sleeve</b>  ran out of time talking</div>
+  <div data-layer="labels" class="label" style="left:90px; top:1040px;"><b>Back</b>  DTG  ·  12 x 16 in</div>
+  <div data-layer="labels" class="label" style="left:1310px; top:1040px;"><b>Front</b>  4 in chest  ·  <b>Sleeve</b>  ran out of time talking</div>
 </div>
 </body>
 </html>

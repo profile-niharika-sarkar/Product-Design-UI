@@ -7,6 +7,8 @@
 | `merch/tee_back_print_preview.png` | The back print at full size on black, for review |
 | `merch/tee_front_chest_print.svg` | Front left-chest print, 4 in |
 | `merch/tee_sleeve_print.svg` | Sleeve line "Ran out of time talking" |
+| `mockup_psd/NestGen_tee_mockup_3840x2160.psd` | **Layered Photoshop mockup** (2x of 1920x1080). Groups: Background paper / Back tee (body + shadow, back print, sleeve print) / Front tee (body + shadow, chest print) / Copy |
+| `source/make_mockup_psd.js` | Renders each `data-layer` element of `tee_mockup.html` alone and writes the mockup PSD |
 | `print_ready/*.psd` | **Photoshop print files**: 300 dpi, transparent, layered and grouped. Back 12x16 in, front 4x4 in, sleeve 4x0.45 in. See `print_ready/PRINT_SPEC.md` |
 | `print_ready/*.png` | Flattened transparent 300 dpi versions of the same files |
 | `source/make_tee.js` | Generates the print SVGs and per-layer SVGs (`merch/layers/`). opentype.js outlines the text |
