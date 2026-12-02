@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FlytBase tote mockup, Count to 90</title>
+<link rel="stylesheet" href="../../01_Final_Visuals/source/assets/brand.css">
+<style>
+  :root { --e50:#EAF0EE; --e100:#BACDD0; --e200:#72A899; --e400:#3A7A65; --e600:#2B5A4A; --e800:#1B3A30; --e900:#0F2219; }
+  html, body, .canvas { background: var(--e50); }
+  .canvas::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(15,34,25,0.08) 1px, transparent 1px); background-size: 20px 20px; }
+  .tote { position: absolute; filter: drop-shadow(0 24px 30px rgba(15,34,25,0.28)) drop-shadow(0 2px 3px rgba(15,34,25,0.25)); }
+  .head { position: absolute; left: 1180px; top: 300px; width: 640px; }
+  .head .eyebrow { font-size: 16px; color: var(--e600); } .head .eyebrow::before { background: var(--e400); }
+  .head h1 { margin-top: 24px; font-family: var(--font-display); font-weight: 400; font-size: 76px; line-height: 1.02; letter-spacing: -0.02em; color: var(--e900); }
+  .head h1 em { color: var(--e400); }
+  .head p { margin-top: 28px; font-size: 22px; line-height: 1.5; color: var(--e600); }
+  .label { position: absolute; font-family: var(--font-mono); font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--e600); }
+  .label b { color: var(--e900); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <svg class="tote" style="left:220px; top:40px;" width="760" height="1000" viewBox="0 0 760 1000">
+    <defs>
+      <linearGradient id="canvasG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#21463A"/><stop offset="0.6" stop-color="#1B3A30"/><stop offset="1" stop-color="#15302A"/></linearGradient>
+      <filter id="weave" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.06 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <path id="bag" d="M 60 250 L 700 250 L 712 980 L 48 980 Z"/>
+    </defs>
+    <!-- handles -->
+    <path d="M 200 262 C 200 20, 330 20, 330 262" fill="none" stroke="#1B3A30" stroke-width="34"/>
+    <path d="M 430 262 C 430 20, 560 20, 560 262" fill="none" stroke="#1B3A30" stroke-width="34"/>
+    <path d="M 200 262 C 200 20, 330 20, 330 262 M 430 262 C 430 20, 560 20, 560 262" fill="none" stroke="#0F2219" stroke-opacity="0.35" stroke-width="2"/>
+    <use href="#bag" fill="url(#canvasG)"/><use href="#bag" fill="#fff" filter="url(#weave)"/>
+    <path d="M 60 274 L 700 274" stroke="#0F2219" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 6"/>
+    <image href="../merch/tote_print.svg" x="160" y="320" width="440" height="513"/>
+    <image href="../../01_Final_Visuals/source/assets/logo/flytbase-white.svg" x="320" y="912" width="120" height="28.5"/>
+  </svg>
+
+  <div class="head">
+    <div class="eyebrow">Merch  ·  Canvas tote</div>
+    <h1>Alarm at 0.<br>Airborne by <em>90</em></h1>
+    <p>Ninety ticks, one per second. The first is the alarm. Carry the count to every site walk and security review.</p>
+  </div>
+  <div class="label" style="left:220px; top:1048px;"><b>Print</b>  12 x 14 in  ·  4 inks: e400, e200, e50 + alarm red</div>
+</div>
+</body>
+</html>

@@ -1,4 +1,7 @@
-# Alternate route: "Jaagte Raho" (Eucalyptus palette, India)
+# Discarded: "Jaagte Raho" (Eucalyptus, India, bilingual)
+
+Replaced at owner review: "I want design change completely. Not the same in eucalyptus green. Also I don't want Hindi version." It reused the orange route's trace layout and added Hindi. The final green route is in `05_Eucalyptus/`.
+
 
 A second campaign route for Track A, in FlytBase's **Eucalyptus / Success** scale, written for Indian site security teams.
 
