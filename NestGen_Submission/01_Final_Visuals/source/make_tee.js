@@ -45,49 +45,27 @@ const EVENTS = [
 const groupColor = i => (i < 4 ? C.orange : i < 8 ? C.violet : C.blue);
 
 function backPrint() {
-  const CX = 600, CY = 700, SX = 0.86, SY = 1.08;          // slightly tall ellipse to use the print height
-  const A0 = -70, STEP = 32, R0 = 430, DR = 26;           // clockwise from 12 o'clock: one turn inward, arms never share an angle
-  const pos = t => { const a = (A0 + t * STEP) * Math.PI / 180, r = R0 - t * DR; return [CX + SX * r * Math.sin(a), CY - SY * r * Math.cos(a), a, r]; };
+  // Minimal back: one flight path in the mark's three face colours, landing on the nest. Then the line.
+  const CX = 600, MY = 560, MW = 210;                     // mark centre and width
+  const P = [[250, 150], [250, 400], [470, 380], [596, MY - 40]];   // cubic: from top-left down into the mark's top face
+  const bez = t => { const u = 1 - t; return [0, 1].map(k => u*u*u*P[0][k] + 3*u*u*t*P[1][k] + 3*u*t*t*P[2][k] + t*t*t*P[3][k]); };
+  const seg = (t0, t1, col, w, gap) => { const pts = []; for (let t = t0; t <= t1 + 1e-9; t += 0.01) pts.push(bez(Math.min(t, 1)));
+    return `<polyline points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="0 ${gap}"/>`; };
+  let art = seg(0, 0.34, C.orange, 13, 30) + seg(0.34, 0.68, C.violet, 11, 25) + seg(0.68, 0.93, C.blue, 9, 20);
+  art += `<circle cx="${P[0][0]}" cy="${P[0][1]}" r="15" fill="none" stroke="${C.orange}" stroke-width="6"/>`;   // takeoff
+  art += logo(CX, MY, MW);
 
-  let out = '';
-  // flight path, one colour group per 4 landings
-  for (let g = 0; g < 3; g++) {
-    const pts = [];
-    for (let t = g * 4; t <= Math.min(g * 4 + 4, 11); t += 0.05) pts.push(pos(t));
-    out += `<polyline points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="${groupColor(g * 4)}" stroke-width="${[13, 10, 8][g]}" stroke-linecap="round" stroke-dasharray="0 ${[28, 22, 17][g]}"/>`;
-  }
-  // final approach: last landing -> top face of the nest mark
-  const [lx, ly] = pos(11);
-  out += `<path d="M ${lx.toFixed(1)} ${ly.toFixed(1)} Q ${CX - 60} ${CY - 120} ${CX - 6} ${CY - 34}" fill="none" stroke="${C.blue}" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 17"/>`;
-
-  // landings + labels
-  EVENTS.forEach(([l1, l2], i) => {
-    const [x, y, a, r] = pos(i);
-    const col = groupColor(i), labelCol = i >= 4 && i < 8 ? '#B84DF5' : col;   // #A21CF0 drops out on black at small sizes
-    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="#000" stroke="${col}" stroke-width="7"/>`;
-    // outer arm labels go inward, inner arm labels go outward
-    const lr = r + 40;                                      // every label sits just outside its landing
-    const tx = CX + SX * lr * Math.sin(a), ty = CY - SY * lr * Math.cos(a) + (Math.cos(a) < -0.3 ? 30 : Math.cos(a) > 0.3 ? -24 : 8);
-    const s = Math.sin(a);
-    const anchor = Math.abs(s) < 0.3 ? 'middle' : (s > 0 ? 'start' : 'end');
-    out += text(MONO, l1, 28, tx, ty, labelCol, anchor, 1.5).svg;
-    out += text(MONO, l2, 22, tx, ty + 28, C.white, anchor, 1.5).svg;
-  });
-
-  out += logo(CX, CY, 150);
-
-  // headline + header
-  const head = text(MONO, 'RTH  ·  BATT 08%  ·  12 LANDINGS  ·  2022-2026', 30, 624, 104, C.white, 'middle', 2);
-  const batt = `<g transform="translate(${(624 - head.width / 2 - 74).toFixed(1)} 78)"><rect x="0" y="0" width="50" height="26" fill="none" stroke="${C.white}" stroke-width="3"/><rect x="50" y="8" width="5" height="10" fill="${C.white}"/><rect x="5" y="5" width="6" height="16" fill="${C.orange}"/></g>`;
-  const l1 = text(SERIF, 'Low battery.', 156, 600, 1372, C.white, 'middle');
-  const a = text(SERIF, 'Returning to ', 156, 0, 0, C.white).width, b = text(SERIF_I, 'nest', 156, 0, 0, C.white).width;
-  const x0 = 600 - (a + b) / 2;
-  const l2a = text(SERIF, 'Returning to ', 156, x0, 1520, C.white);
-  const l2b = text(SERIF_I, 'nest', 156, x0 + a, 1520, C.orange);
+  const size = 136;
+  const l1 = text(SERIF, 'Low battery.', size, CX, 930, C.white, 'middle');
+  const a = text(SERIF, 'Returning to ', size, 0, 0, C.white).width, b = text(SERIF_I, 'nest', size, 0, 0, C.white).width;
+  const x0 = CX - (a + b) / 2;
+  const l2a = text(SERIF, 'Returning to ', size, x0, 1060, C.white);
+  const l2b = text(SERIF_I, 'nest', size, x0 + a, 1060, C.orange);
+  const sign = text(MONO, 'NESTGEN  ·  SINCE 2022', 26, CX, 1190, C.white, 'middle', 6);
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 1600" width="1200" height="1600">
   <title>NestGen tee back: Low battery. Returning to nest</title>
   <!-- 1200x1600 px artboard = 12 x 16 in print area at 100 ppi (scale to 3600x4800 for 300 dpi). Transparent: prints on a black tee. -->
-  ${batt}${head.svg}${out}${l1.svg}${l2a.svg}${l2b.svg}
+  ${art}${l1.svg}${l2a.svg}${l2b.svg}${sign.svg}
 </svg>`;
 }
 

@@ -18,3 +18,5 @@ Fresh subagent context: it saw brief.md, the mockup PNG and the back-print PNG o
 | 10 | "SHOW FLOOR" reads as filler | Declined. It is the site's own wording, and no venue is given |
 | 11 | The mockup looks like vector clip-art | Partly done: added a knit texture. Close-up insets were not added; the full-size print is shipped as `merch/tee_back_print_preview.png` |
 | 12 | Make it a band-tour-dates block instead of an orbit | Declined. The spiral into the nest *is* the return-to-home idea, and a list would lose it |
+
+**Superseded:** after this review the owner asked for a minimalist back, so the spiral (and fixes 1-3 and 6-8) now live in the discarded direction `02_Explorations/B_flight_log_back_discarded.png`.
