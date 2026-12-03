@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NestGen: The future, in flight</title>
+<style>
+  /* Minimal 16:9 social creative. ?theme=light (warm white, default) | dark (midnight navy).
+     Photo: a FlytBase drone in flight (flytbase.com), graded navy -> violet -> lavender -> warm white. */
+  @font-face { font-family: "Sora"; font-weight: 300; src: url("../../../../_source/assets/fonts/sora-latin-300-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Sora"; font-weight: 400; src: url("../../../../_source/assets/fonts/sora-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Sora"; font-weight: 600; src: url("../../../../_source/assets/fonts/sora-latin-600-normal.woff2") format("woff2"); }
+  .canvas { --bg: #F7F6F3; --ink: #10152B; --soft: rgba(16,21,43,0.62); --faint: rgba(16,21,43,0.38); --rule: rgba(16,21,43,0.14); --accent: #5424A8; --blue: #4263EB; }
+  .canvas.dark { --bg: #10152B; --ink: #F7F6F3; --soft: rgba(247,246,243,0.66); --faint: rgba(247,246,243,0.4); --rule: rgba(247,246,243,0.14); --accent: #B9A2E8; --blue: #7C93F5; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .canvas { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: "Sora", sans-serif; }
+  .abs { position: absolute; }
+  .cap { font-weight: 400; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; }
+
+  .brand { left: 96px; top: 92px; font-weight: 600; font-size: 22px; letter-spacing: 0.34em; }
+  .brand i { display: inline-block; width: 8px; height: 8px; background: var(--accent); margin-left: 4px; vertical-align: 3px; }
+  .desc { left: 96px; top: 132px; color: var(--faint); }
+
+  .panel { left: 744px; top: 96px; width: 1080px; height: 520px; overflow: hidden; }
+  .panel .sky { position: absolute; inset: 0; background: rgb(180,221,254); filter: url(#grade); }
+  .panel img { position: absolute; left: 0; top: 66px; width: 1080px; filter: url(#grade);
+    -webkit-mask-image: linear-gradient(transparent, #000 70px); mask-image: linear-gradient(transparent, #000 70px); }
+  .panel .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(28,10,70,0.22) 0%, transparent 30%, transparent 58%, rgba(40,14,96,0.62) 100%); }
+  .panel .grain { position: absolute; inset: 0; mix-blend-mode: soft-light; opacity: 0.5; }
+  .dark .panel { box-shadow: 0 0 0 1px rgba(185,162,232,0.22); }
+
+  h1 { position: absolute; left: 90px; top: 676px; font-weight: 600; font-size: 146px; line-height: 0.94; letter-spacing: -0.045em; text-transform: uppercase; }
+  h1 span { display: block; } h1 .b { color: var(--accent); }
+  .sub { left: 1264px; top: 742px; width: 520px; font-weight: 300; font-size: 27px; line-height: 1.45; color: var(--soft); letter-spacing: -0.005em; }
+  .cta { left: 1264px; top: 880px; font-weight: 600; font-size: 17px; letter-spacing: 0.2em; color: var(--blue); padding-bottom: 10px; border-bottom: 2px solid var(--blue); }
+  .rule { left: 1264px; top: 720px; width: 560px; height: 1px; background: var(--rule); }
+  .data { color: var(--faint); font-size: 11.5px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <!-- grey from 2R - B: blue sky goes deep, the grey drone stays light, dark motors stay dark; then map navy > violet > lavender > warm white -->
+  <filter id="grade" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values="1.45 0 -0.72 0 0.12  1.45 0 -0.72 0 0.12  1.45 0 -0.72 0 0.12  0 0 0 1 0"/>
+    <feComponentTransfer><feFuncR type="table" tableValues="0.063 0.20 0.329 0.725 0.969"/><feFuncG type="table" tableValues="0.082 0.10 0.141 0.635 0.965"/><feFuncB type="table" tableValues="0.169 0.40 0.659 0.910 0.953"/></feComponentTransfer>
+  </filter>
+  <filter id="noise" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+</defs></svg>
+<div class="canvas" id="c">
+  <div class="abs brand">NESTGEN<i></i></div>
+  <div class="abs cap desc">AI · Drones · Robotics · Autonomy</div>
+
+  <div class="abs panel"><div class="sky"></div><img src="../../../../_source/assets/photos/flytbase_drone_sky_wide.webp" alt=""><div class="shade"></div><svg class="grain" width="1080" height="520"><rect width="1080" height="520" filter="url(#noise)"/></svg></div>
+
+  <!-- delicate technical linework: tracking corners, a planned path, waypoints -->
+  <svg class="abs" style="left:0;top:0" width="1920" height="1080" fill="none">
+    <g stroke="#F7F6F3" stroke-width="1.2" opacity="0.85">
+      <path d="M958 356 v-22 h22 M1604 356 v-22 h-22 M958 590 v22 h22 M1604 590 v22 h-22"/>
+    </g>
+    <path d="M960 470 C 900 420, 820 300, 700 250 S 520 196, 452 214" stroke="var(--blue)" stroke-width="1.4" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <circle cx="452" cy="214" r="5" fill="var(--bg)" stroke="var(--blue)" stroke-width="1.4"/>
+    <circle cx="700" cy="250" r="3.5" fill="var(--blue)"/>
+    <text x="466" y="200" fill="var(--blue)" font-family="Sora" font-size="11.5" letter-spacing="2.4">WP 04 · NEXT</text>
+    <text x="1604" y="330" fill="#F7F6F3" font-family="Sora" font-size="11.5" letter-spacing="2.4" text-anchor="end" opacity="0.9">AUTONOMOUS · TRACKING</text>
+  </svg>
+  <div class="abs cap data" style="left:744px;top:636px">Fig. 01 · Autonomous flight</div>
+  <div class="abs cap data" style="right:96px;top:636px">Alt 120 m · Hdg 274° · Link stable</div>
+
+  <h1><span>The future,</span><span class="b">in flight.</span></h1>
+  <div class="abs rule"></div>
+  <div class="abs sub">Where AI, drones and autonomous intelligence converge.</div>
+  <div class="abs cta">EXPLORE THE FUTURE &rarr;</div>
+</div>
+<script>
+  if (new URLSearchParams(location.search).get('theme') === 'dark') document.getElementById('c').classList.add('dark');
+</script>
+</body>
+</html>
