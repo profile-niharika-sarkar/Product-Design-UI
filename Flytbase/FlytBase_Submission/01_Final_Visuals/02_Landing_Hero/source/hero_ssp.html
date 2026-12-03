@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FlytBase Site Security hero</title>
+<link rel="stylesheet" href="../../../_source/assets/brand.css">
+<style>
+  /* Hero for the Security Service Providers page. Core brand: charcoal, Signal Orange, Lora / Geist / Geist Mono. */
+  .glow { position: absolute; left: 1390px; top: 470px; width: 1200px; height: 1200px; transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(254,92,12,0.20) 0%, rgba(169,9,1,0.10) 24%, rgba(92,26,10,0.05) 42%, transparent 64%); }
+  .grid { position: absolute; inset: 0; }
+  .logo { position: absolute; left: 96px; top: 72px; width: 176px; } .logo img { width: 100%; display: block; }
+  .nav-cta { position: absolute; right: 96px; top: 64px; height: 48px; padding: 0 24px; font-size: 14px; }
+
+  .copy { position: absolute; left: 96px; top: 236px; width: 820px; }
+  .copy .eyebrow { font-size: 16px; }
+  .copy h1 { margin-top: 28px; font-size: 104px; line-height: 1.0; }
+  .copy p { margin-top: 32px; width: 600px; font-size: 24px; line-height: 1.5; color: var(--dbd); }
+  .ctas { display: flex; gap: 16px; margin-top: 44px; }
+
+  svg.art { position: absolute; left: 960px; top: 150px; width: 860px; height: 640px; }
+
+  /* 90-second timeline: one tick per second */
+  .tl { position: absolute; left: 96px; right: 96px; top: 876px; height: 140px; }
+  .tl svg { position: absolute; left: 0; top: 40px; width: 1728px; height: 56px; overflow: visible; }
+  .tl .lbl { position: absolute; top: 0; font-family: var(--font-mono); font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dbd); white-space: nowrap; }
+  .tl .lbl b { color: var(--dh); font-weight: 500; margin-right: 12px; }
+  .tl .sec { white-space: nowrap; position: absolute; top: 108px; font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.12em; color: var(--dm); transform: translateX(-50%); }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="glow"></div>
+  <div class="grid bg-grid"></div>
+
+  <!-- Product: drone lifting off its dock; the alarm it is answering sits on the fence line -->
+  <svg class="art" viewBox="0 0 860 640" aria-hidden="true">
+    <!-- fence line + alarm (status = error, with icon and label) -->
+    <g stroke="#5C5C5C" stroke-width="2"><line x1="560" y1="40" x2="860" y2="200"/></g>
+    <g stroke="#8A8A8A" stroke-width="2"><line x1="600" y1="40" x2="600" y2="70"/><line x1="660" y1="72" x2="660" y2="102"/><line x1="720" y1="104" x2="720" y2="134"/><line x1="780" y1="136" x2="780" y2="166"/></g>
+    <circle cx="712" cy="121" r="54" fill="none" stroke="#F43F5E" stroke-opacity="0.3" stroke-width="2"/>
+    <circle cx="712" cy="121" r="24" fill="rgba(244,63,94,0.14)" stroke="#F43F5E" stroke-width="3"/>
+    <circle cx="712" cy="121" r="6" fill="#F43F5E"/>
+    <!-- flight path from the drone toward the alarm -->
+    <path d="M 430 170 C 520 120, 600 110, 676 118" fill="none" stroke="#D95B28" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 14"/>
+
+    <g transform="translate(400 300) scale(1.0)" stroke-linejoin="round" stroke-linecap="round">
+      <line x1="0" y1="-78" x2="0" y2="118" stroke="#D95B28" stroke-width="6" stroke-dasharray="2 16"/>
+      <!-- dock -->
+      <polygon points="-180,150 0,240 0,312 -180,222" fill="#242424" stroke="#F0F0F0" stroke-width="5"/>
+      <polygon points="0,240 180,150 180,222 0,312" fill="#2E2E2E" stroke="#F0F0F0" stroke-width="5"/>
+      <g stroke="#F0F0F0" stroke-width="4"><line x1="40" y1="246" x2="40" y2="276"/><line x1="70" y1="231" x2="70" y2="261"/><line x1="100" y1="216" x2="100" y2="246"/></g>
+      <polygon points="-180,150 -90,105 -205,48 -295,93" fill="#242424" stroke="#F0F0F0" stroke-width="5"/>
+      <polygon points="180,150 90,105 205,48 295,93" fill="#2E2E2E" stroke="#F0F0F0" stroke-width="5"/>
+      <polygon points="-180,150 0,60 180,150 0,240" fill="#1A1A1A" stroke="#F0F0F0" stroke-width="5"/>
+      <ellipse cx="0" cy="150" rx="92" ry="46" fill="none" stroke="#D95B28" stroke-width="5"/>
+      <g stroke="#D95B28" stroke-width="7"><line x1="-26" y1="133" x2="-26" y2="167"/><line x1="26" y1="133" x2="26" y2="167"/><line x1="-26" y1="150" x2="26" y2="150"/></g>
+      <g stroke="#F0F0F0" stroke-width="5"><line x1="150" y1="165" x2="150" y2="10"/><line x1="128" y1="34" x2="172" y2="34"/></g>
+      <circle cx="150" cy="6" r="8" fill="#F0F0F0"/>
+      <!-- drone -->
+      <g transform="translate(0 50)">
+        <g stroke="#F0F0F0" stroke-width="5" fill="none">
+          <line x1="-42" y1="-189" x2="-112" y2="-168"/><line x1="42" y1="-189" x2="112" y2="-168"/>
+          <line x1="-30" y1="-211" x2="-74" y2="-228"/><line x1="30" y1="-211" x2="74" y2="-228"/>
+        </g>
+        <g fill="none" stroke="#D95B28" stroke-width="5">
+          <ellipse cx="-74" cy="-232" rx="50" ry="14"/><ellipse cx="74" cy="-232" rx="50" ry="14"/>
+          <ellipse cx="-112" cy="-172" rx="50" ry="14"/><ellipse cx="112" cy="-172" rx="50" ry="14"/>
+        </g>
+        <g fill="#F0F0F0"><circle cx="-74" cy="-232" r="5"/><circle cx="74" cy="-232" r="5"/><circle cx="-112" cy="-172" r="5"/><circle cx="112" cy="-172" r="5"/></g>
+        <ellipse cx="0" cy="-196" rx="44" ry="22" fill="#2E2E2E" stroke="#F0F0F0" stroke-width="5"/>
+        <circle cx="0" cy="-160" r="10" fill="#F0F0F0"/>
+      </g>
+    </g>
+  </svg>
+  <div style="position:absolute; left:1600px; top:148px; font-family:var(--font-mono); font-size:16px; letter-spacing:0.12em; color:var(--dbd);">
+    <span style="color:#F43F5E">&#9650; ALARM</span><br><span style="color:var(--dm)">FENCE ZONE 4</span></div>
+
+  <div class="logo"><img src="../../../_source/assets/logo/flytbase-white.svg" alt="FlytBase"></div>
+
+  <div class="copy">
+    <div class="eyebrow">Site security  ·  Security service providers</div>
+    <h1 class="display">From alarm to drone flight in 90&nbsp;<em>seconds</em></h1>
+    <p>Connect your client sensors once. When an alarm trips, a docked drone launches on its own and streams live video to your operations center.</p>
+    <div class="ctas"><span class="btn btn-primary">Book a demo</span><span class="btn btn-ghost">See how it works</span></div>
+  </div>
+
+  <div class="tl">
+    <div class="lbl" style="left:0;"><b style="color:#F43F5E">00:00</b>Alarm trips</div>
+    <div class="lbl" style="right:0; text-align:right;"><b style="color:var(--o200)">01:30</b>Drone airborne</div>
+    <svg id="ticks" viewBox="0 0 1728 56"></svg>
+    <div class="sec" style="left:0%; transform:none;">0 s</div>
+    <div class="sec" style="left:33.33%;">30 s</div>
+    <div class="sec" style="left:66.67%;">60 s</div>
+    <div class="sec" style="left:100%; transform:translateX(-100%);">90 s</div>
+  </div>
+</div>
+<script>
+  // 91 ticks: seconds 0..90. 0 = alarm (status red), 90 = airborne (Signal Orange), every 15 s taller.
+  const svg = document.getElementById('ticks'); let s = '';
+  for (let i = 0; i <= 90; i++) {
+    const x = (i / 90 * 1724 + 2).toFixed(1), major = i % 15 === 0;
+    const col = i === 0 ? '#F43F5E' : i === 90 ? '#D95B28' : (major ? '#999999' : '#5C5C5C');
+    const h = i === 0 || i === 90 ? 56 : major ? 36 : 20;
+    s += `<line x1="${x}" y1="${56 - h}" x2="${x}" y2="56" stroke="${col}" stroke-width="${i === 0 || i === 90 ? 4 : 2}"/>`;
+  }
+  s += '<line x1="0" y1="56" x2="1728" y2="56" stroke="#3D3D3D" stroke-width="1"/>';
+  svg.innerHTML = s;
+</script>
+</body>
+</html>

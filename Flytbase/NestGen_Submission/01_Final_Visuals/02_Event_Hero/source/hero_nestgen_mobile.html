@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NestGen event hero, mobile</title>
+<style>
+  /* Mobile (390 x 844) version of the v5 hero. Same tokens, same copy, stacked. ?theme=dark for dark. */
+  @font-face { font-family: "Instrument Serif"; src: url("../../../_source/assets/fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Instrument Serif"; font-style: italic; src: url("../../../_source/assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Geist"; font-weight: 400; src: url("../../../_source/assets/fonts/geist-sans-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Geist"; font-weight: 500; src: url("../../../_source/assets/fonts/geist-sans-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Geist Mono"; font-weight: 500; src: url("../../../_source/assets/fonts/geist-mono-latin-500-normal.woff2") format("woff2"); }
+  .canvas { --bg: #FAFAFA; --ink: #141414; --soft: #575757; --faint: #999999; --rule: #EBEBEB; --surface: #FFFFFF; --line: #D6D6D6;
+    --inv-bg: #141414; --inv-ink: #FFFFFF; --inv-soft: #B3B3B3; --inv-faint: #737373; --em: #A21CF0;
+    --orange: #F3950D; --violet: #A21CF0; --blue: #1E45EC; }
+  .canvas[data-theme="dark"] { --bg: #0B0B0C; --ink: #F5F5F5; --soft: #A1A1A1; --faint: #6B6B6B; --rule: #232325; --surface: #141416; --line: #343437;
+    --inv-bg: #F5F5F5; --inv-ink: #141414; --inv-soft: #575757; --inv-faint: #8A8A8A; --em: #BE5BF7; --blue: #4A6BF2; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .canvas { position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: "Geist", sans-serif; padding: 0 20px; }
+  .canvas[data-theme="dark"]::before { content: ""; position: absolute; left: -100px; top: 380px; width: 600px; height: 600px; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(162,28,240,0.12), rgba(30,69,236,0.05) 55%, transparent); }
+  .status { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 0 14px; font-size: 15px; font-weight: 500; }
+  .status .r { display: flex; gap: 6px; align-items: center; }
+  .top { display: flex; justify-content: space-between; align-items: center; height: 52px; }
+  .wordmark { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 19px; letter-spacing: -0.01em; }
+  .wordmark img { height: 26px; }
+  .acts { display: flex; gap: 8px; }
+  .ib { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; color: var(--ink); }
+  .ib svg { width: 18px; height: 18px; }
+  .sun { display: none; } .canvas[data-theme="dark"] .sun { display: block; } .canvas[data-theme="dark"] .moon { display: none; }
+  .eyebrow { margin-top: 28px; display: flex; align-items: center; gap: 8px; font-family: "Geist Mono"; font-weight: 500; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
+  .dots { display: inline-flex; gap: 3px; } .dots i { width: 6px; height: 6px; border-radius: 50%; display: block; }
+  h1 { margin-top: 16px; font-family: "Instrument Serif"; font-weight: 400; font-size: 46px; line-height: 1.0; letter-spacing: -0.015em; }
+  h1 em { color: var(--em); }
+  p.lede { margin-top: 16px; font-size: 15.5px; line-height: 1.5; color: var(--soft); }
+  .ctas { display: flex; gap: 8px; margin-top: 22px; }
+  .pill { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 18px; border-radius: 999px; font-size: 14.5px; font-weight: 500; white-space: nowrap; }
+  .pill.dark { background: var(--ink); color: var(--bg); flex: 1; }
+  .pill.line { border: 1px solid var(--line); color: var(--ink); background: var(--surface); }
+  .bento { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { position: relative; height: 118px; background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 14px; overflow: hidden; }
+  .card .num { font-family: "Geist Mono"; font-weight: 500; font-size: 9.5px; letter-spacing: 0.1em; color: var(--faint); text-transform: uppercase; }
+  .card svg { color: var(--ink); position: absolute; right: 12px; top: 10px; width: 26px; height: 26px; }
+  .card h3 { position: absolute; left: 14px; bottom: 16px; font-family: "Instrument Serif"; font-weight: 400; font-size: 23px; line-height: 1; letter-spacing: -0.01em; }
+  .card .bar { position: absolute; left: 14px; right: 14px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; }
+  .card.feature { background: var(--inv-bg); border-color: var(--inv-bg); color: var(--inv-ink); }
+  .card.feature svg { color: var(--inv-ink); } .card.feature .num { color: var(--inv-faint); }
+  .home { position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; border-radius: 3px; background: var(--ink); transform: translateX(-50%); }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="status"><span>9:41</span><span class="r">
+    <svg width="18" height="11" viewBox="0 0 18 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="2.5" width="3" height="8.5" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1"/></svg>
+    <svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor"><rect x="0.5" y="0.5" width="22" height="11" rx="3" opacity="0.4"/><rect x="2.5" y="2.5" width="16" height="7" rx="1.5" fill="currentColor" stroke="none"/><path d="M24.5 4v4" opacity="0.4"/></svg></span></div>
+  <div class="top">
+    <div class="wordmark"><img src="../../../_source/assets/logo/nestgen-mark.svg" alt="">NestGen</div>
+    <div class="acts">
+      <span class="ib"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></span>
+      <span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></span>
+    </div>
+  </div>
+
+  <div class="eyebrow"><span class="dots"><i style="background:var(--orange)"></i><i style="background:var(--violet)"></i><i style="background:var(--blue)"></i></span>Drone autonomy + physical AI</div>
+  <h1>Writing the playbooks for drone autonomy, <em>together</em></h1>
+  <p class="lede">NestGen brings together the pioneers tackling the toughest challenges in autonomous drone operations, so no one has to figure it all out alone.</p>
+  <div class="ctas"><span class="pill dark">Get the next invitation</span><span class="pill line">Library</span></div>
+
+  <div class="bento">
+    <div class="card feature"><div class="num">01 · Summit</div>
+      <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="28" cy="28" r="22"/><ellipse cx="28" cy="28" rx="9" ry="22"/><line x1="6" y1="28" x2="50" y2="28"/></svg>
+      <h3>The Summit</h3><div class="bar" style="background:var(--orange)"></div></div>
+    <div class="card"><div class="num">02 · In person</div>
+      <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M28 50 C 18 36, 12 29, 12 21 a 16 16 0 0 1 32 0 c 0 8, -6 15, -16 29 Z"/><circle cx="28" cy="21" r="6"/></svg>
+      <h3>Forums &amp; retreats</h3><div class="bar" style="background:var(--violet)"></div></div>
+    <div class="card"><div class="num">03 · Community</div>
+      <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="28" cy="18" r="7"/><circle cx="13" cy="26" r="5.5"/><circle cx="43" cy="26" r="5.5"/><path d="M16 48 c 0 -9, 5 -15, 12 -15 s 12 6, 12 15"/></svg>
+      <h3>The community</h3><div class="bar" style="background:var(--blue)"></div></div>
+    <div class="card"><div class="num">04 · Library</div>
+      <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="5" y="11" width="46" height="34" rx="6"/><path d="M24 21 L 35 28 L 24 35 Z" fill="currentColor"/></svg>
+      <h3>196 sessions</h3><div class="bar" style="background:var(--ink)"></div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<script>if (new URLSearchParams(location.search).get("theme") === "dark") document.querySelector(".canvas").dataset.theme = "dark";</script>
+</body>
+</html>
