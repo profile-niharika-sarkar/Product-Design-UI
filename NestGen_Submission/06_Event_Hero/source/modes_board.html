@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NestGen hero, light and dark</title>
+<style>
+  /* Presentation boards for the v5 hero. ?board=side (default) | split. Uses the exported PNGs in ../modes/. */
+  @font-face { font-family: "Instrument Serif"; src: url("../../01_Final_Visuals/source/assets/fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Instrument Serif"; font-style: italic; src: url("../../01_Final_Visuals/source/assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Geist"; font-weight: 500; src: url("../../01_Final_Visuals/source/assets/fonts/geist-sans-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Geist Mono"; font-weight: 500; src: url("../../01_Final_Visuals/source/assets/fonts/geist-mono-latin-500-normal.woff2") format("woff2"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .canvas { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: "Geist", sans-serif; }
+  .half { position: absolute; top: 0; bottom: 0; }
+  .lt { background: #ECECEA; color: #141414; } .dk { background: #050506; color: #F5F5F5; }
+
+  /* browser window */
+  .win { position: absolute; border-radius: 14px; overflow: hidden; }
+  .win .bar { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 16px; position: relative; }
+  .win .bar i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .win .url { position: absolute; left: 50%; transform: translateX(-50%); height: 28px; width: 38%; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; }
+  .win img { display: block; width: 100%; }
+  .win.l { background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.04), 0 30px 80px -20px rgba(20,20,20,0.28), 0 0 0 1px rgba(0,0,0,0.06); }
+  .win.l .bar { background: #F3F3F2; border-bottom: 1px solid #E4E4E2; } .win.l .bar i { background: #D9D9D6; } .win.l .url { background: #FFFFFF; color: #575757; border: 1px solid #E4E4E2; }
+  .win.d { background: #141416; box-shadow: 0 30px 90px -20px rgba(0,0,0,0.9), 0 0 0 1px #2A2A2D; }
+  .win.d .bar { background: #18181A; border-bottom: 1px solid #262628; } .win.d .bar i { background: #3A3A3D; } .win.d .url { background: #0E0E10; color: #A1A1A1; border: 1px solid #2A2A2D; }
+
+  /* phone */
+  .phone { position: absolute; width: 258px; height: 546px; border-radius: 44px; padding: 10px; }
+  .phone img { width: 100%; height: 100%; border-radius: 34px; display: block; }
+  .phone.l { background: #1C1C1E; box-shadow: 0 30px 70px -18px rgba(20,20,20,0.45), inset 0 0 0 1.5px #3A3A3C; }
+  .phone.d { background: #2A2A2D; box-shadow: 0 30px 80px -10px rgba(0,0,0,0.95), inset 0 0 0 1.5px #48484B; }
+  .phone::after { content: ""; position: absolute; left: 50%; top: 20px; width: 74px; height: 22px; border-radius: 12px; background: #000; transform: translateX(-50%); }
+
+  .lbl { position: absolute; font-family: "Geist Mono"; font-weight: 500; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+  .lbl > svg { width: 22px; height: 22px; flex: none; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: 0.06em; opacity: 0.8; }
+  .chip b { width: 16px; height: 16px; border-radius: 50%; display: block; }
+  .title { position: absolute; font-family: "Instrument Serif"; font-size: 56px; line-height: 1; letter-spacing: -0.015em; }
+  .title em { font-style: italic; }
+  .foot { position: absolute; bottom: 44px; font-family: "Geist Mono"; font-weight: 500; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.6; }
+
+  /* split board */
+  .seam { position: absolute; width: 2px; background: linear-gradient(#141414, #F5F5F5); }
+  .knob { position: absolute; width: 112px; height: 56px; border-radius: 999px; background: #141414; box-shadow: 0 0 0 1px #343437, 0 18px 40px -10px rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
+  .knob span { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+  .knob span svg { width: 22px; height: 22px; }
+  .knob .on { background: #F5F5F5; color: #141414; } .knob .off { color: #A1A1A1; }
+</style>
+</head>
+<body>
+<div class="canvas" id="c"></div>
+<script>
+  const IMG = '../modes/';
+  const win = (theme, x, y, w) => `<div class="win ${theme}" style="left:${x}px;top:${y}px;width:${w}px">
+      <div class="bar"><i></i><i></i><i></i><div class="url"><svg width="11" height="12" viewBox="0 0 11 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="5.5" width="9" height="6" rx="1.5"/><path d="M3 5.5V4a2.5 2.5 0 0 1 5 0v1.5"/></svg>nestgen.org</div></div>
+      <img src="${IMG}hero_nestgen_${theme === 'l' ? 'light' : 'dark'}_desktop.png"></div>`;
+  const phone = (theme, x, y) => `<div class="phone ${theme}" style="left:${x}px;top:${y}px"><img src="${IMG}hero_nestgen_${theme === 'l' ? 'light' : 'dark'}_mobile.png"></div>`;
+  const moon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>';
+  const sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+  const c = document.getElementById('c');
+  const board = new URLSearchParams(location.search).get('board') || 'side';
+
+  if (board === 'side') {
+    c.innerHTML = `
+      <div class="half lt" style="left:0;width:960px">
+        <div class="lbl" style="left:72px;top:72px">${sun}<span>Light mode</span></div>
+        <div class="title" style="left:72px;top:118px">Paper and <em>ink</em></div>
+        <div class="lbl" style="left:72px;top:198px;gap:20px"><span class="chip"><b style="background:#FAFAFA;box-shadow:0 0 0 1px #CFCFCF"></b>#FAFAFA</span><span class="chip"><b style="background:#141414"></b>#141414</span><span class="chip"><b style="background:#A21CF0"></b>#A21CF0</span></div>
+        ${win('l', 72, 290, 760)}
+        ${phone('l', 650, 446)}
+        <div class="foot" style="left:72px">Desktop 1920 · Mobile 390</div>
+      </div>
+      <div class="half dk" style="left:960px;width:960px">
+        <div class="lbl" style="left:72px;top:72px">${moon}<span>Dark mode</span></div>
+        <div class="title" style="left:72px;top:118px">Night <em>forum</em></div>
+        <div class="lbl" style="left:72px;top:198px;gap:20px"><span class="chip"><b style="background:#0B0B0C;box-shadow:0 0 0 1px #3A3A3D"></b>#0B0B0C</span><span class="chip"><b style="background:#F5F5F5"></b>#F5F5F5</span><span class="chip"><b style="background:#BE5BF7"></b>#BE5BF7</span></div>
+        ${win('d', 72, 290, 760)}
+        ${phone('d', 650, 446)}
+        <div class="foot" style="left:72px">One token set · Same copy · Both themes</div>
+      </div>`;
+  } else {
+    // one window, diagonal wipe between themes, toggle on the seam
+    const X = 210, Y = 96, W = 1500;          // window
+    const top = 58, bot = 42;                 // seam at top / bottom of canvas, in %
+    c.innerHTML = `
+      <div class="half lt" style="left:0;right:0"></div>
+      <div class="half dk" style="left:0;right:0;clip-path:polygon(${top}% 0,100% 0,100% 100%,${bot}% 100%)"></div>
+      <div style="position:absolute;inset:0">${win('l', X, Y, W)}</div>
+      <div style="position:absolute;inset:0;clip-path:polygon(${top}% 0,100% 0,100% 100%,${bot}% 100%)">${win('d', X, Y, W)}</div>
+      <svg style="position:absolute;inset:0" width="1920" height="1080"><line x1="${1920*top/100}" y1="0" x2="${1920*bot/100}" y2="1080" stroke="#8A8A8A" stroke-opacity="0.55" stroke-width="1.5"/></svg>
+      <div class="knob" style="left:${960-56}px;top:${540-28}px"><span class="off">${sun}</span><span class="on">${moon}</span></div>
+      <div class="lbl" style="left:72px;top:${Y + 890 + 34}px;color:#141414">${sun}<span>Light</span></div>
+      <div class="lbl" style="right:72px;top:${Y + 890 + 34}px;color:#F5F5F5"><span>Dark</span>${moon}</div>`;
+  }
+</script>
+</body>
+</html>

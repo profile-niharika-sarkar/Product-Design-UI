@@ -37,3 +37,17 @@ Run from this folder:
 ```bash
 NODE_PATH=$(npm root -g) node ../../FlytBase_Submission/01_Final_Visuals/source/export.js source/hero_nestgen.html hero_nestgen_1920x1080.png
 ```
+
+## v5: light and dark mode (`modes/`)
+One token set drives both themes: `source/hero_nestgen.html?theme=dark`. A sun/moon toggle sits in the nav.
+- **Dark:** near-black paper `#0B0B0C`, raised cards `#141416`, text `#F5F5F5`. The feature card flips to paper. Violet is lifted to `#BE5BF7` for contrast on black, with a faint violet-blue glow behind the cards.
+- **Mobile (390):** `source/hero_nestgen_mobile.html`, the same copy and tokens, stacked, with compact offering cards.
+
+| File | What it shows |
+|---|---|
+| `modes/hero_modes_side_by_side_1920x1080.png` | Light and dark halves: browser + phone in each, with the theme tokens |
+| `modes/hero_modes_toggle_split_1920x1080.png` | One browser window, diagonal wipe from light to dark, toggle on the seam |
+| `modes/hero_nestgen_{light,dark}_desktop.png` | Full hero, 3840x2160 |
+| `modes/hero_nestgen_{light,dark}_mobile.png` | Mobile hero, 1170x2532 |
+
+Boards are exported at 2x (3840x2160). Rebuild everything with `NODE_PATH=$(npm root -g) node source/export_modes.js`.
