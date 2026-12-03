@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NestGen: Collect the crew</title>
+<style>
+  /* 16:9 social campaign. The six Field Badges stickers are the original SVGs from 01_Merch_Field_Badges/merch, unaltered;
+     the scene adds only perspective, vinyl edge, sheen and studio shadows. */
+  @font-face { font-family: "Instrument Serif"; src: url("../../../../_source/assets/fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Instrument Serif"; font-style: italic; src: url("../../../../_source/assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Geist"; font-weight: 400; src: url("../../../../_source/assets/fonts/geist-sans-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Geist"; font-weight: 500; src: url("../../../../_source/assets/fonts/geist-sans-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Geist Mono"; font-weight: 500; src: url("../../../../_source/assets/fonts/geist-mono-latin-500-normal.woff2") format("woff2"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .canvas { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: #141414; font-family: "Geist", sans-serif;
+    background: radial-gradient(1400px 1000px at 22% 18%, #FBFAF7 0%, #F3F1EC 45%, #E7E3DC 100%); }
+  .abs { position: absolute; }
+
+  .brand { left: 120px; top: 96px; display: flex; align-items: center; gap: 14px; font-weight: 500; font-size: 26px; letter-spacing: -0.01em; }
+  .brand img { height: 38px; }
+  h1 { position: absolute; left: 112px; top: 318px; font-family: "Instrument Serif"; font-weight: 400; font-size: 168px; line-height: 0.92; letter-spacing: -0.025em; }
+  h1 em { color: #D97706; }
+  .sub { left: 120px; top: 680px; width: 640px; font-size: 28px; line-height: 1.45; color: #4A4A4A; }
+  .rule { left: 120px; top: 900px; width: 600px; height: 1px; background: rgba(20,20,20,0.14); }
+  .sec { left: 120px; top: 930px; display: flex; align-items: center; gap: 16px; font-family: "Geist Mono"; font-weight: 500; font-size: 15px; letter-spacing: 0.16em; color: #141414; text-transform: uppercase; }
+  .sec .px { display: inline-flex; gap: 4px; } .sec .px i { width: 10px; height: 10px; display: block; }
+
+  /* studio scene */
+  .scene { position: absolute; left: 700px; top: 0; width: 1220px; height: 1080px; perspective: 2200px; perspective-origin: 50% 0%; }
+  .plane { position: absolute; left: 90px; top: 230px; width: 980px; height: 720px; transform-style: preserve-3d; transform: rotateX(50deg) rotateZ(-8deg); }
+  .st { position: absolute; width: 236px; height: 236px; border-radius: 12.66%; transform-style: preserve-3d;
+    box-shadow: 0 2px 0 #D5D0C7, 0 3px 2px rgba(40,30,20,0.22), 6px 22px 30px -10px rgba(40,30,20,0.28), 16px 40px 60px -20px rgba(40,30,20,0.18); }
+  .st img { width: 100%; height: 100%; display: block; border-radius: 12.66%; }
+  .st::after { content: ""; position: absolute; inset: 0; border-radius: 12.66%; pointer-events: none;
+    background: linear-gradient(125deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 32%, transparent 55%, rgba(0,0,0,0.05) 100%); mix-blend-mode: soft-light; }
+  .lift { box-shadow: 0 2px 0 #D5D0C7; }
+  .liftshadow { position: absolute; width: 236px; height: 236px; border-radius: 12.66%; background: rgba(40,30,20,0.30); filter: blur(22px); }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="abs brand"><img src="../../../../_source/assets/logo/nestgen-mark.svg" alt="">NestGen</div>
+  <h1>Collect<br>the <em>crew</em>.</h1>
+  <div class="abs sub">For the people building the future of autonomy.</div>
+  <div class="abs rule"></div>
+  <div class="abs sec"><span class="px"><i style="background:#F3950D"></i><i style="background:#A21CF0"></i><i style="background:#1E45EC"></i></span>AI. Drones. Robotics. Physical AI.</div>
+
+  <div class="scene"><div class="plane" id="plane"></div></div>
+</div>
+<script>
+  const M = '../../../01_Merch_Field_Badges/merch/';
+  // [file, x, y, rotation]: two loose rows; the NestGen badge is lifted off the surface
+  const flat = [['bvlos', 40, 70, -8], ['dock', 380, -90, 5], ['talk', 700, 60, -6], ['physical', 90, 430, 7], ['alone', 680, 400, -5]];
+  let h = flat.map(([f, x, y, r]) => `<div class="st" style="left:${x}px;top:${y}px;transform:rotate(${r}deg)"><img src="${M}sticker_${f}.svg"></div>`).join('');
+  const L = [376, 318, -3];
+  h += `<div class="liftshadow" style="left:${L[0] + 34}px;top:${L[1] + 46}px;transform:rotate(${L[2]}deg)"></div>`;
+  h += `<div class="st lift" style="left:${L[0]}px;top:${L[1]}px;transform:translateZ(110px) rotateX(-10deg) rotate(${L[2]}deg)"><img src="${M}sticker_nestgen.svg"></div>`;
+  document.getElementById('plane').innerHTML = h;
+</script>
+</body>
+</html>
