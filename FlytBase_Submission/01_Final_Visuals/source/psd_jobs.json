@@ -1,0 +1,128 @@
+[
+  {
+    "name": "ssp_crew_tee_flat",
+    "html": "FlytBase_Submission/06_SSP_Merch/source/crew_tee_mockup_flat.html",
+    "out": "FlytBase_Submission/06_SSP_Merch/psd/FlytBase_crew_tee_mockup_flat_vector.psd",
+    "layers": [
+      { "name": "Background", "bg": true, "show": [".canvas > div[style*='ECECEF']"] },
+      { "group": "Back tee", "name": "Tee body", "show": ["svg.tee@0"], "hide": ["svg.tee@0 image"] },
+      { "group": "Back tee", "name": "Back + sleeve print (artwork: merch/crew_tee_back.svg)", "show": ["svg.tee@0 image"] },
+      { "group": "Front tee", "name": "Tee body", "show": ["svg.tee@1"], "hide": ["svg.tee@1 image"] },
+      { "group": "Front tee", "name": "Chest logo (official FlytBase logo)", "show": ["svg.tee@1 image"] },
+      { "group": "Copy", "name": "Eyebrow, headline, spec", "show": [".top"] },
+      { "group": "Copy", "name": "Labels", "show": [".label"] }
+    ]
+  },
+  {
+    "name": "ssp_crew_tee_3d",
+    "html": "FlytBase_Submission/06_SSP_Merch/source/crew_tee_mockup_3d.html",
+    "out": "FlytBase_Submission/06_SSP_Merch/psd/FlytBase_crew_tee_mockup_3d.psd",
+    "layers": [
+      { "name": "Wall", "bg": true, "show": [".wall"] },
+      { "name": "Rail + hangers", "show": [".rail", "svg.hanger"] },
+      { "group": "Back tee", "name": "Tee body (lit fabric)", "show": ["svg.tee@0"], "hide": ["svg.tee@0 image"] },
+      { "group": "Back tee", "name": "Back + sleeve print (displaced)", "show": ["svg.tee@0 image"] },
+      { "group": "Front tee", "name": "Tee body (lit fabric)", "show": ["svg.tee@1"], "hide": ["svg.tee@1 image"] },
+      { "group": "Front tee", "name": "Chest logo (displaced)", "show": ["svg.tee@1 image"] },
+      { "group": "Copy", "name": "Eyebrow, headline, spec", "show": [".top"] },
+      { "group": "Copy", "name": "Labels", "show": [".label"] }
+    ]
+  },
+  {
+    "name": "ssp_hero",
+    "html": "FlytBase_Submission/07_SSP_Hero/source/hero_ssp.html",
+    "out": "FlytBase_Submission/07_SSP_Hero/psd/FlytBase_SSP_hero.psd",
+    "layers": [
+      { "name": "Background (charcoal + grid)", "bg": true, "show": [".grid"] },
+      { "name": "Thermal glow", "show": [".glow"] },
+      { "group": "Illustration", "name": "Drone, dock, fence + alarm", "show": ["svg.art"] },
+      { "group": "Illustration", "name": "Alarm label", "show": [".canvas > div[style*='left:1600px']"] },
+      { "group": "Copy", "name": "Logo (official FlytBase logo)", "show": [".logo"] },
+      { "group": "Copy", "name": "Eyebrow, headline, body", "show": [".copy"], "hide": [".ctas"] },
+      { "group": "Copy", "name": "CTAs", "show": [".ctas"] },
+      { "group": "90-second timeline", "name": "Labels", "show": [".tl .lbl", ".tl .sec"] },
+      { "group": "90-second timeline", "name": "Ticks", "show": ["#ticks"] }
+    ]
+  },
+  {
+    "name": "ssp_linkedin",
+    "html": "FlytBase_Submission/08_SSP_LinkedIn/source/linkedin_ssp.html",
+    "query": "?t=5",
+    "out": "FlytBase_Submission/08_SSP_LinkedIn/psd/FlytBase_SSP_LinkedIn.psd",
+    "layers": [
+      { "name": "Background (charcoal + grid)", "bg": true, "show": [".grid"] },
+      { "name": "Thermal glow", "show": [".glow"] },
+      { "group": "Illustration", "name": "Drone, dock, fence + alarm", "show": ["svg.art"] },
+      { "group": "Copy", "name": "Headline", "show": [".copy"] },
+      { "group": "Copy", "name": "Logo (official FlytBase logo)", "show": [".logo"] },
+      { "group": "90-second timeline", "name": "Labels", "show": [".tl .lbl"] },
+      { "group": "90-second timeline", "name": "Ticks", "show": ["#ticks"] }
+    ]
+  },
+  {
+    "name": "nestgen_stickers_flat",
+    "html": "NestGen_Submission/05_Stickers/source/stickers_mockup_flat.html",
+    "out": "NestGen_Submission/05_Stickers/psd/NestGen_stickers_mockup_flat_vector.psd",
+    "layers": [
+      { "name": "Background", "bg": true, "show": [] },
+      { "name": "Sticker sheet", "show": [".sheet"] },
+      { "group": "Loose stickers", "name": "BVLOS attendee", "show": [".loose@0"] },
+      { "group": "Loose stickers", "name": "Ran out of time talking", "show": [".loose@1"] },
+      { "group": "Loose stickers", "name": "Physical AI crew", "show": [".loose@2"] },
+      { "group": "Copy", "name": "Eyebrow, headline, body, list", "show": [".copy"] },
+      { "group": "Copy", "name": "Spec line", "show": [".tag"] }
+    ]
+  },
+  {
+    "name": "nestgen_stickers_3d",
+    "html": "NestGen_Submission/05_Stickers/source/stickers_mockup_3d.html",
+    "out": "NestGen_Submission/05_Stickers/psd/NestGen_stickers_mockup_3d.psd",
+    "layers": [
+      { "name": "Desk", "bg": true, "show": [".desk"] },
+      { "name": "Laptop lid", "show": [".laptop"], "hide": [".laptop .st"] },
+      { "group": "Stickers on lid", "name": "NestGen since 2022", "show": [".st@0"] },
+      { "group": "Stickers on lid", "name": "BVLOS attendee", "show": [".st@1"] },
+      { "group": "Stickers on lid", "name": "Dock whisperer", "show": [".st@2"] },
+      { "group": "Stickers on lid", "name": "Ran out of time talking", "show": [".st@3"] },
+      { "group": "Stickers on lid", "name": "Physical AI crew", "show": [".st@4"] },
+      { "group": "Stickers on lid", "name": "Nobody flies alone", "show": [".st@5"] },
+      { "group": "Copy", "name": "Eyebrow, headline, body, list", "show": [".copy"] },
+      { "group": "Copy", "name": "Spec line", "show": [".tag"] }
+    ]
+  },
+  {
+    "name": "nestgen_event_hero",
+    "html": "NestGen_Submission/06_Event_Hero/source/hero_nestgen.html",
+    "out": "NestGen_Submission/06_Event_Hero/psd/NestGen_event_hero.psd",
+    "layers": [
+      { "name": "Background", "bg": true, "show": [] },
+      { "group": "Navigation", "name": "Logo + wordmark", "show": [".wordmark"] },
+      { "group": "Navigation", "name": "Nav + Subscribe", "show": [".nav"] },
+      { "group": "Copy", "name": "Eyebrow, headline, body", "show": [".copy"], "hide": [".ctas"] },
+      { "group": "Copy", "name": "CTAs", "show": [".ctas"] },
+      { "group": "Offering cards", "name": "01 The Summit", "show": [".card@0"] },
+      { "group": "Offering cards", "name": "02 Forums & retreats", "show": [".card@1"] },
+      { "group": "Offering cards", "name": "03 The community", "show": [".card@2"] },
+      { "group": "Offering cards", "name": "04 Video library", "show": [".card@3"] },
+      { "name": "Event strip", "show": [".strip"] }
+    ]
+  },
+  {
+    "name": "nestgen_social",
+    "html": "NestGen_Submission/07_Social/source/social_nestgen.html",
+    "query": "?t=5.5",
+    "out": "NestGen_Submission/07_Social/psd/NestGen_social.psd",
+    "layers": [
+      { "name": "Background", "bg": true, "show": [] },
+      { "group": "Visual", "name": "Connections", "show": ["#l0", "#l1", "#l2"] },
+      { "group": "Visual", "name": "Tile: Drones", "show": ["#t0"] },
+      { "group": "Visual", "name": "Tile: Robots", "show": ["#t1"] },
+      { "group": "Visual", "name": "Tile: AI", "show": ["#t2"] },
+      { "group": "Visual", "name": "The nest (NestGen mark)", "show": ["#nest"] },
+      { "group": "Copy", "name": "Logo + wordmark", "show": [".brand"] },
+      { "group": "Copy", "name": "Headline", "show": [".head"] },
+      { "group": "Copy", "name": "Offer", "show": ["#offer"] },
+      { "group": "Copy", "name": "CTA button", "show": ["#cta"] }
+    ]
+  }
+]
