@@ -51,7 +51,7 @@
 <body>
 <div class="canvas" id="c"></div>
 <script>
-  const IMG = '../modes/';
+  const IMG = '../../../02_Explorations/03_Event_Hero_Iterations/event_hero_v5_modes/';
   const win = (theme, x, y, w) => `<div class="win ${theme}" style="left:${x}px;top:${y}px;width:${w}px">
       <div class="bar"><i></i><i></i><i></i><div class="url"><svg width="11" height="12" viewBox="0 0 11 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="5.5" width="9" height="6" rx="1.5"/><path d="M3 5.5V4a2.5 2.5 0 0 1 5 0v1.5"/></svg>nestgen.org</div></div>
       <img src="${IMG}hero_nestgen_${theme === 'l' ? 'light' : 'dark'}_desktop.png"></div>`;

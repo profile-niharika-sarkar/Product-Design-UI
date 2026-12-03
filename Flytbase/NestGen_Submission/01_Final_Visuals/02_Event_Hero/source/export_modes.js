@@ -2,7 +2,7 @@
 // Run from this folder: NODE_PATH=$(npm root -g) node export_modes.js
 const path = require('path');
 const { chromium } = require('playwright');
-const OUT = path.resolve(__dirname, '../modes');
+const OUT = path.resolve(__dirname, '../../../02_Explorations/03_Event_Hero_Iterations/event_hero_v5_modes');
 const jobs = [
   ['hero_nestgen.html?theme=light', 'hero_nestgen_light_desktop.png', 1920, 1080, 2],
   ['hero_nestgen.html?theme=dark', 'hero_nestgen_dark_desktop.png', 1920, 1080, 2],

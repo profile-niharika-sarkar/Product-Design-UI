@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NestGen landing hero</title>
+<style>
+  /* v6: photo-led landing hero in nestgen.org's own visual language:
+     event photography, the thermal-camera treatment, pixel mosaics in the mark's colours, the blue "Together." highlight.
+     ?device=desktop|tablet|mobile  &theme=light|dark. Photos are NestGen's own, from nestgen.org. */
+  @font-face { font-family: "Instrument Serif"; src: url("../../../_source/assets/fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Instrument Serif"; font-style: italic; src: url("../../../_source/assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Geist"; font-weight: 400; src: url("../../../_source/assets/fonts/geist-sans-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Geist"; font-weight: 500; src: url("../../../_source/assets/fonts/geist-sans-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Geist Mono"; font-weight: 500; src: url("../../../_source/assets/fonts/geist-mono-latin-500-normal.woff2") format("woff2"); }
+
+  .canvas { --bg: #FAFAFA; --ink: #141414; --soft: #575757; --faint: #8F8F8F; --rule: #E6E6E6; --surface: #FFFFFF; --line: #D9D9D9;
+    --blue: #1E45EC; --violet: #A21CF0; --orange: #F3950D; --hl: #1E45EC; }
+  .canvas[data-theme="dark"] { --bg: #0A0A0B; --ink: #F5F5F5; --soft: #A3A3A3; --faint: #6E6E6E; --rule: #222224; --surface: #141416; --line: #333336; --hl: #2F55FF; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: transparent; }
+  .canvas { position: relative; overflow: hidden; background: var(--bg); color: var(--ink); font-family: "Geist", sans-serif; }
+
+  /* announcement bar: pixel strip */
+  .ann { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; color: #FFFFFF; font-weight: 500; overflow: hidden;
+    background: linear-gradient(90deg, #1E45EC 0%, #6A2BEF 38%, #A21CF0 62%, #F3950D 100%); }
+  .ann .px { position: absolute; inset: 0; }
+  .ann .px i { position: absolute; display: block; }
+  .ann span { position: relative; }
+  .ann b { font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+
+  .nav { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 500; letter-spacing: -0.01em; }
+  .links { display: flex; align-items: center; color: var(--soft); }
+  .links .dd::after { content: ""; display: inline-block; width: 6px; height: 6px; border-right: 1.4px solid currentColor; border-bottom: 1.4px solid currentColor; transform: translateY(-3px) rotate(45deg); margin-left: 8px; }
+  .pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; font-weight: 500; white-space: nowrap; }
+  .pill.blue { background: var(--blue); color: #FFFFFF; }
+  .pill.ghost { border: 1px solid var(--line); color: var(--ink); background: var(--surface); }
+  .ib { border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; color: var(--ink); }
+  .sun { display: none; } .canvas[data-theme="dark"] .sun { display: block; } .canvas[data-theme="dark"] .moon { display: none; }
+
+  .eyebrow { display: flex; align-items: center; font-family: "Geist Mono"; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; color: var(--soft); }
+  .eyebrow .sq { display: inline-flex; } .eyebrow .sq i { display: block; }
+  h1 { font-family: "Instrument Serif"; font-weight: 400; letter-spacing: -0.02em; }
+  h1 .hl { display: inline-block; background: var(--hl); color: #FFFFFF; }
+  .lede { color: var(--soft); }
+  .ctas { display: flex; }
+
+  /* the visual: a real NestGen room, half seen through a drone's thermal camera */
+  .vis { position: absolute; overflow: hidden; background: #111; }
+  .vis img.rgb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .vis .cells i { position: absolute; display: block; background-repeat: no-repeat; }
+  .vis .seg { position: absolute; display: flex; background: rgba(10,10,11,0.72); backdrop-filter: blur(8px); border-radius: 999px; color: #FFFFFF; font-family: "Geist Mono"; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; }
+  .vis .seg span { border-radius: 999px; display: inline-flex; align-items: center; }
+  .vis .seg .on { background: #FFFFFF; color: #141414; }
+  .vis .cap { position: absolute; color: #FFFFFF; font-family: "Geist Mono"; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; text-shadow: 0 1px 8px rgba(0,0,0,0.5); }
+  .vis .reticle { position: absolute; border: 1.5px solid rgba(255,255,255,0.9); }
+  .vis .reticle::before, .vis .reticle::after { content: ""; position: absolute; background: rgba(255,255,255,0.9); }
+
+  /* the strip: what NestGen is, in photos */
+  .strip { position: absolute; display: flex; }
+  .ph { position: relative; flex: none; overflow: hidden; background: #222; }
+  .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ph .tag { position: absolute; display: inline-flex; align-items: center; background: rgba(255,255,255,0.94); color: #141414; border-radius: 999px; font-weight: 500; }
+  .ph .tag i { display: block; border-radius: 2px; }
+  .tile { position: relative; flex: none; color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+  .tile .k { font-family: "Instrument Serif"; line-height: 0.95; letter-spacing: -0.02em; }
+  .tile .s { font-weight: 500; opacity: 0.9; }
+  .tile .m { font-family: "Geist Mono"; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.8; }
+
+  /* ---------- desktop 1920 x 1080 ---------- */
+  .desktop.canvas { width: 1920px; height: 1080px; }
+  .desktop .ann { height: 40px; font-size: 15px; }
+  .desktop .nav { position: absolute; left: 96px; right: 96px; top: 72px; }
+  .desktop .brand { font-size: 26px; } .desktop .brand img { height: 36px; }
+  .desktop .links { gap: 36px; font-size: 16px; }
+  .desktop .nav .r { display: flex; align-items: center; gap: 12px; }
+  .desktop .nav .pill { height: 48px; padding: 0 24px; font-size: 16px; }
+  .desktop .nav .ib { width: 48px; height: 48px; } .desktop .ib svg { width: 20px; height: 20px; }
+  .desktop .copy { position: absolute; left: 96px; top: 184px; width: 860px; }
+  .desktop .eyebrow { gap: 12px; font-size: 14px; } .desktop .eyebrow .sq { gap: 3px; } .desktop .eyebrow .sq i { width: 9px; height: 9px; }
+  .desktop h1 { margin-top: 24px; font-size: 100px; line-height: 0.98; }
+  .desktop h1 .hl { padding: 0 18px 6px 14px; margin-top: 10px; }
+  .desktop .lede { margin-top: 26px; width: 600px; font-size: 21px; line-height: 1.5; }
+  .desktop .ctas { gap: 12px; margin-top: 30px; } .desktop .ctas .pill { height: 58px; padding: 0 28px; font-size: 17px; }
+  .desktop .vis { left: 1000px; top: 172px; width: 824px; height: 592px; border-radius: 6px; }
+  .desktop .seg { left: 20px; top: 20px; padding: 4px; font-size: 12px; } .desktop .seg span { height: 30px; padding: 0 14px; }
+  .desktop .cap { left: 22px; bottom: 20px; font-size: 12px; }
+  .desktop .strip { left: 96px; top: 812px; gap: 12px; height: 300px; }
+  .desktop .ph .tag { left: 12px; bottom: 12px; gap: 7px; height: 30px; padding: 0 12px; font-size: 13px; } .desktop .ph .tag i { width: 8px; height: 8px; }
+  .desktop .tile { padding: 22px; } .desktop .tile .k { font-size: 64px; } .desktop .tile .s { font-size: 15px; margin-top: 6px; } .desktop .tile .m { font-size: 11px; }
+
+  /* ---------- tablet 834 x 1194 ---------- */
+  .tablet.canvas { width: 834px; height: 1194px; }
+  .tablet .ann { height: 36px; font-size: 13px; }
+  .tablet .nav { position: absolute; left: 40px; right: 40px; top: 60px; }
+  .tablet .brand { font-size: 22px; } .tablet .brand img { height: 30px; }
+  .tablet .links { display: none; }
+  .tablet .nav .r { display: flex; gap: 10px; align-items: center; }
+  .tablet .nav .pill { height: 44px; padding: 0 20px; font-size: 15px; }
+  .tablet .nav .ib { width: 44px; height: 44px; } .tablet .ib svg { width: 19px; height: 19px; }
+  .tablet .copy { position: absolute; left: 40px; right: 40px; top: 150px; }
+  .tablet .eyebrow { gap: 10px; font-size: 12px; } .tablet .eyebrow .sq { gap: 3px; } .tablet .eyebrow .sq i { width: 8px; height: 8px; }
+  .tablet h1 { margin-top: 20px; font-size: 76px; line-height: 0.98; }
+  .tablet h1 .hl { padding: 0 14px 5px 10px; margin-top: 8px; }
+  .tablet .lede { margin-top: 22px; width: 600px; font-size: 18px; line-height: 1.5; }
+  .tablet .ctas { gap: 10px; margin-top: 26px; } .tablet .ctas .pill { height: 52px; padding: 0 24px; font-size: 16px; }
+  .tablet .vis { left: 40px; right: 40px; top: 632px; height: 336px; border-radius: 6px; }
+  .tablet .seg { left: 16px; top: 16px; padding: 4px; font-size: 11px; } .tablet .seg span { height: 26px; padding: 0 12px; }
+  .tablet .cap { left: 18px; bottom: 16px; font-size: 11px; }
+  .tablet .strip { left: 40px; top: 990px; gap: 10px; height: 260px; }
+  .tablet .ph .tag { left: 10px; bottom: 10px; gap: 6px; height: 26px; padding: 0 10px; font-size: 12px; } .tablet .ph .tag i { width: 7px; height: 7px; }
+  .tablet .tile { padding: 18px; } .tablet .tile .k { font-size: 52px; } .tablet .tile .s { font-size: 13px; margin-top: 4px; } .tablet .tile .m { font-size: 10px; }
+
+  /* ---------- mobile 390 x 844 ---------- */
+  .mobile.canvas { width: 390px; height: 844px; }
+  .mobile .status { height: 50px; display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0; font-size: 15px; font-weight: 500; }
+  .mobile .ann { height: 30px; font-size: 11.5px; }
+  .mobile .nav { position: absolute; left: 20px; right: 20px; top: 92px; }
+  .mobile .brand { font-size: 19px; gap: 8px; } .mobile .brand img { height: 26px; }
+  .mobile .links, .mobile .nav .pill { display: none; }
+  .mobile .nav .r { display: flex; gap: 8px; }
+  .mobile .nav .ib { width: 40px; height: 40px; } .mobile .ib svg { width: 17px; height: 17px; }
+  .mobile .copy { position: absolute; left: 20px; right: 20px; top: 156px; }
+  .mobile .eyebrow { gap: 8px; font-size: 10px; } .mobile .eyebrow .sq { gap: 2px; } .mobile .eyebrow .sq i { width: 6px; height: 6px; }
+  .mobile h1 { margin-top: 14px; font-size: 45px; line-height: 0.98; }
+  .mobile h1 .hl { padding: 0 9px 3px 7px; margin-top: 6px; }
+  .mobile .lede { margin-top: 14px; font-size: 15px; line-height: 1.5; }
+  .mobile .ctas { margin-top: 18px; } .mobile .ctas .pill { height: 48px; width: 100%; font-size: 15px; } .mobile .ctas .ghost { display: none; }
+  .mobile .vis { left: 20px; right: 20px; top: 470px; height: 228px; border-radius: 6px; }
+  .mobile .seg { left: 10px; top: 10px; padding: 3px; font-size: 9.5px; } .mobile .seg span { height: 22px; padding: 0 9px; }
+  .mobile .cap { left: 12px; bottom: 10px; font-size: 9.5px; }
+  .mobile .strip { left: 20px; top: 714px; gap: 8px; height: 150px; }
+  .mobile .ph .tag { left: 8px; bottom: 8px; gap: 5px; height: 22px; padding: 0 8px; font-size: 10.5px; } .mobile .ph .tag i { width: 6px; height: 6px; }
+  .mobile .tile { padding: 12px; } .mobile .tile .k { font-size: 34px; } .mobile .tile .s { font-size: 11px; } .mobile .tile .m { font-size: 9px; }
+  .home { position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; border-radius: 3px; background: var(--ink); transform: translateX(-50%); z-index: 5; }
+</style>
+</head>
+<body>
+<div class="canvas" id="c"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const device = q.get('device') || 'desktop', theme = q.get('theme') || 'light';
+  const A = '../../../_source/assets/', P = A + 'photos/';
+  const c = document.getElementById('c');
+  c.className = 'canvas ' + device; c.dataset.theme = theme;
+
+  const moon = '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>';
+  const sun = '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+  const menu = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg>';
+  const arrow = '<span>&rarr;</span>';
+  const sq = '<span class="sq"><i style="background:var(--orange)"></i><i style="background:var(--violet)"></i><i style="background:var(--blue)"></i></span>';
+
+  const ph = (src, tag, col, w) => `<div class="ph" style="width:${w}px"><img src="${P}${src}.webp"><span class="tag"><i style="background:${col}"></i>${tag}</span></div>`;
+  const tile = (bg, k, s, m, w) => `<div class="tile" style="width:${w}px;background:${bg}"><span class="m">${m}</span><div><div class="k">${k}</div><div class="s">${s}</div></div></div>`;
+  const O = '#F3950D', V = '#A21CF0', B = '#1E45EC';
+  const strips = {
+    desktop: [ph('about-summit', 'Summits', O, 300), tile(V, '196', 'sessions in the library', '&#9654; Watch', 220), ph('strip-forum-group', 'Forums', V, 290), ph('strip-retreat-masks', 'Retreats', B, 260), ph('strip-social-friends', 'Socials', O, 214), tile(B, '12', 'events since 2022', 'Through the years', 200), ph('xpress-24-01', 'Xpress', V, 330)],
+    tablet: [ph('about-summit', 'Summits', O, 260), tile(V, '196', 'sessions in the library', '&#9654; Watch', 190), ph('strip-forum-group', 'Forums', V, 250), ph('strip-retreat-masks', 'Retreats', B, 220)],
+    mobile: [ph('about-summit', 'Summits', O, 170), tile(V, '196', 'sessions', '&#9654; Watch', 110), ph('strip-forum-group', 'Forums', V, 170)],
+  };
+
+  c.innerHTML = `
+    ${device === 'mobile' ? `<div class="status"><span>9:41</span><span style="display:flex;gap:6px;align-items:center"><svg width="18" height="11" viewBox="0 0 18 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="2.5" width="3" height="8.5" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1"/></svg><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor"><rect x="0.5" y="0.5" width="22" height="11" rx="3" opacity="0.4"/><rect x="2.5" y="2.5" width="16" height="7" rx="1.5" fill="currentColor" stroke="none"/></svg></span></div>` : ''}
+    <div class="ann"><div class="px" id="px"></div><span>${device === 'mobile' ? 'Next NestGen: coming soon.' : 'The next NestGen is coming soon.'}</span><span><b>Get notified</b> &rarr;</span></div>
+    <div class="nav">
+      <div class="brand"><img src="${A}logo/nestgen-mark.svg" alt="">NestGen</div>
+      <div class="links"><span class="dd">Summit</span><span class="dd">Events</span><span>Community</span><span>Video library</span></div>
+      <div class="r"><span class="ib">${moon}${sun}</span>${device === 'desktop' ? '' : `<span class="ib">${menu}</span>`}<span class="pill blue">Subscribe</span></div>
+    </div>
+    <div class="copy">
+      <div class="eyebrow">${sq}${device === 'mobile' ? 'Drones · Robotics · Physical AI' : 'The community for drone autonomy and physical AI'}</div>
+      <h1>Writing the playbooks for drone autonomy.<br><span class="hl">Together.</span></h1>
+      <p class="lede">${device === 'mobile' ? 'Summits, forums, retreats and a library of 196 sessions, so no one has to figure it all out alone.' : 'Summits, forums, retreats and an invite-only community for the pioneers running autonomous drone operations, so no one has to figure it all out alone.'}</p>
+      <div class="ctas"><span class="pill blue">Get your invitation ${arrow}</span><span class="pill ghost">Watch the library</span></div>
+    </div>
+    <div class="vis" id="vis">
+      <img class="rgb" src="${P}room_rgb.webp">
+      <div class="cells" id="cells"></div>
+      <div class="seg"><span>RGB</span><span class="on">Thermal</span></div>
+      <div class="cap">${device === 'mobile' ? 'NestGen Social · in thermal' : 'NestGen Social · seen the way our drones see it'}</div>
+    </div>
+    <div class="strip">${strips[device].join('')}</div>
+    ${device === 'mobile' ? '<div class="home"></div>' : ''}`;
+
+  // deterministic noise
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  // thermal mosaic: cells reveal the aligned thermal frame, densest in a sweep from the top-right
+  const vis = document.getElementById('vis'), W = vis.clientWidth, H = vis.clientHeight;
+  const cs = { desktop: 56, tablet: 42, mobile: 26 }[device];
+  const cols = Math.ceil(W / cs), rows = Math.ceil(H / cs);
+  // object-fit: cover geometry of a 1600 x 1066 frame
+  const s = Math.max(W / 1600, H / 1066), iw = 1600 * s, ih = 1066 * s, ox = (W - iw) / 2, oy = (H - ih) / 2;
+  let cells = '';
+  for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+    const u = k / (cols - 1), v = r / (rows - 1);
+    const d = (u * 1.05 - v * 0.55);                       // diagonal sweep
+    const p = d > 0.42 ? 1 : d > 0.12 ? (d - 0.12) / 0.3 : 0;
+    const x = k * cs, y = r * cs, roll = rnd();
+    if (roll < p * 0.92) cells += `<i style="left:${x}px;top:${y}px;width:${cs}px;height:${cs}px;background-image:url(${P}room_thermal.webp);background-size:${iw}px ${ih}px;background-position:${ox - x}px ${oy - y}px"></i>`;
+    else if (p > 0 && roll > 0.965) cells += `<i style="left:${x}px;top:${y}px;width:${cs}px;height:${cs}px;background:${[V, O, B][Math.floor(rnd() * 3)]};opacity:0.9"></i>`;
+  }
+  document.getElementById('cells').innerHTML = cells;
+
+  // pixel announcement bar
+  const ann = c.querySelector('.ann'), aw = ann.clientWidth, ah = ann.clientHeight, ps = ah / 2;
+  let px = '';
+  for (let x = 0; x < aw; x += ps) for (let y = 0; y < ah; y += ps) {
+    const edge = Math.min(x, aw - x) / aw;                  // dense at both ends
+    if (rnd() < (device === 'mobile' ? 0.5 - edge * 4 : 0.55 - edge * 2.2)) px += `<i style="left:${x}px;top:${y}px;width:${ps}px;height:${ps}px;background:${[V, O, B, '#FFFFFF'][Math.floor(rnd() * 4)]};opacity:${rnd() < 0.2 ? 0.35 : 0.9}"></i>`;
+  }
+  document.getElementById('px').innerHTML = px;
+</script>
+</body>
+</html>
