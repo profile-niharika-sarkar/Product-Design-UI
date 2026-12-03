@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NestGen field badges, 3D mockup</title>
+<style>
+  @font-face { font-family: "Instrument Serif"; src: url("../../../_source/assets/fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Instrument Serif"; font-style: italic; src: url("../../../_source/assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Geist"; src: url("../../../_source/assets/fonts/geist-sans-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Geist Mono"; font-weight: 500; src: url("../../../_source/assets/fonts/geist-mono-latin-500-normal.woff2") format("woff2"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .canvas { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #E9E7E3; }
+  .copy { position: absolute; left: 1180px; top: 150px; width: 640px; }
+  .eyebrow { display: flex; align-items: center; gap: 12px; font-family: "Geist Mono"; font-weight: 500; font-size: 16px; letter-spacing: 0.12em; text-transform: uppercase; color: #737373; }
+  .dots { display: inline-flex; gap: 4px; } .dots i { width: 8px; height: 8px; display: block; }
+  h1 { margin-top: 24px; font-family: "Instrument Serif"; font-weight: 400; font-size: 92px; line-height: 0.95; color: #141414; }
+  h1 em { color: #C96A00; }
+  p { margin-top: 28px; font-family: "Geist"; font-size: 22px; line-height: 1.5; color: #404040; }
+  .list { margin-top: 32px; font-family: "Geist Mono"; font-weight: 500; font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase; color: #404040; line-height: 2; }
+  .tag { position: absolute; left: 96px; bottom: 56px; font-family: "Geist Mono"; font-weight: 500; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: #737373; }
+  .tag b { color: #141414; font-weight: 500; }
+  
+  .desk { position: absolute; inset: 0; background: radial-gradient(ellipse at 35% 45%, #F4F2EE 0%, #E6E3DE 60%, #D9D5CF 100%); }
+  .scene { position: absolute; left: -60px; top: 40px; width: 1200px; height: 1000px; perspective: 1900px; perspective-origin: 50% 20%; }
+  .plane { position: absolute; left: 160px; top: 120px; width: 900px; height: 640px; transform-style: preserve-3d; transform: rotateX(50deg) rotateZ(-22deg); }
+  .laptop { position: absolute; left: 0; top: 0; width: 900px; height: 620px; border-radius: 28px;
+    background: linear-gradient(135deg, #4A4D55 0%, #34363C 40%, #26282D 100%);
+    box-shadow: 0 2px 0 #1B1C20, 0 4px 0 #1B1C20, 0 6px 0 #1B1C20, 0 8px 0 #141518, 0 10px 0 #141518, 0 12px 0 #101114,
+                0 40px 60px 10px rgba(0,0,0,0.35); }
+  .laptop::after { content: ""; position: absolute; inset: 0; border-radius: 28px;
+    background: linear-gradient(120deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.02) 35%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.18) 100%); pointer-events: none; }
+  .st { position: absolute; width: 190px; height: 190px; filter: drop-shadow(0 3px 2px rgba(0,0,0,0.35)); }
+  .st img { width: 100%; height: 100%; display: block; }
+  .loose3d { position: absolute; width: 210px; height: 210px; filter: drop-shadow(0 6px 5px rgba(0,0,0,0.25)); }
+  .loose3d img { width: 100%; height: 100%; display: block; }
+  .sheen { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.10) 50%, transparent 60%); pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="desk"></div>
+  <div class="scene"><div class="plane">
+    <div class="laptop">
+      <div class="st" style="left:70px; top:60px; transform: rotate(-6deg);"><img src="../merch/sticker_nestgen.svg" alt=""></div>
+      <div class="st" style="left:330px; top:40px; transform: rotate(5deg);"><img src="../merch/sticker_bvlos.svg" alt=""></div>
+      <div class="st" style="left:600px; top:80px; transform: rotate(-3deg);"><img src="../merch/sticker_dock.svg" alt=""></div>
+      <div class="st" style="left:110px; top:330px; transform: rotate(4deg);"><img src="../merch/sticker_talk.svg" alt=""></div>
+      <div class="st" style="left:380px; top:300px; transform: rotate(-7deg);"><img src="../merch/sticker_physical.svg" alt=""></div>
+      <div class="st" style="left:640px; top:360px; transform: rotate(6deg);"><img src="../merch/sticker_alone.svg" alt=""></div>
+    </div>
+  </div></div>
+  <div class="copy">
+    <div class="eyebrow"><span class="dots"><i style="background:#F3950D"></i><i style="background:#A21CF0"></i><i style="background:#1E45EC"></i></span>NestGen merch  ·  Field badges  ·  3D mockup</div>
+    <h1>Collect the <em>crew</em></h1>
+    <p>Six die-cut stickers for the people building drone autonomy and physical AI. Swap them at the Summit, stick them on the laptop you fly from.</p>
+    <div class="list">BVLOS attendee · Dock whisperer<br>Ran out of time talking · Physical AI crew<br>Nobody flies alone · NestGen since 2022</div>
+  </div>
+  <div class="tag" style="left:1180px; top:580px; bottom:auto;"><b>Stickers</b>  3 in die-cut  ·  vinyl, matte  ·  set of 6</div>
+</div>
+</body>
+</html>
