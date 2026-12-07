@@ -1,0 +1,6 @@
+{
+  "name": "Funding AI Upskilling — Where the Money Comes From",
+  "description": "Comprehensive responsive interactive guide to non-discretionary funding routes for AI upskilling across Corporate, Solopreneur, and Public Sector entities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

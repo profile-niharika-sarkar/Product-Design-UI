@@ -1,0 +1,6 @@
+{
+  "name": "Paige — Contact & Inquiries",
+  "description": "Get in touch for training, consulting, or keynote speaking on AI fluency, responsible AI, and the future of learning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

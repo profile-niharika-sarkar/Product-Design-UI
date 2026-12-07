@@ -1,0 +1,6 @@
+{
+  "name": "Vervotech | Accommodation Content Intelligence",
+  "description": "Intelligent travel infrastructure that helps travel businesses connect, standardize, and map hotel and room content across suppliers with AI-driven precision.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #0c2940;
+  --color-teal-dark: #3f6d67;
+  --color-teal-light: #39918d;
+  --color-terracotta: #c57b4b;
+  --color-gold: #f8c51c;
+  --color-card-corporate: #ffffff;
+  --color-card-solo: #fbf8f3;
+  --color-card-public: #f2f6f9;
+
+  --font-h1: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-h2: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-h3: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-caption: 'Open Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-body);
+    background-color: #0c2940;
+    color: #0c2940;
+  }
+
+  h1 {
+    font-family: var(--font-h1);
+  }
+
+  h2 {
+    font-family: var(--font-h2);
+    font-weight: 700;
+  }
+
+  h3 {
+    font-family: var(--font-h3);
+    font-weight: 500;
+  }
+}
+
+.font-inter {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-montserrat {
+  font-family: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-roboto {
+  font-family: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-open-sans {
+  font-family: 'Open Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #091f31;
+}
+::-webkit-scrollbar-thumb {
+  background: #39918d;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #f8c51c;
+}
+
+/* Print optimizations */
+@media print {
+  body {
+    background-color: #ffffff !important;
+    color: #0c2940 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-break-inside-avoid {
+    break-inside: avoid;
+  }
+}
