@@ -1,0 +1,15 @@
+{
+  "name": "nudge",
+  "version": "1.0.0",
+  "description": "A WhatsApp-first mini CRM for 2-5 person businesses",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/nudge.test.js",
+    "build:demo": "node scripts/build-demo.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "license": "MIT"
+}

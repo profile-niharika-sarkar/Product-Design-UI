@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nudge — the CRM that lives in WhatsApp</title>
+<meta name="description" content="A pocket CRM for 2–5 person businesses. Add leads, set follow-ups and track deals by chatting on WhatsApp. No setup, no training.">
+<style>
+  :root { --ink:#17201b; --mute:#5d6862; --green:#1f8f5f; --soft:#e3f4ec; --bg:#fbfaf6; --line:#e6e3d8; }
+  * { box-sizing:border-box } body { margin:0; font:17px/1.55 system-ui,-apple-system,Segoe UI,sans-serif; color:var(--ink); background:var(--bg); }
+  .w { max-width:980px; margin:0 auto; padding:0 22px; }
+  nav { display:flex; justify-content:space-between; align-items:center; padding:20px 0; } .logo { font-weight:800; font-size:22px; letter-spacing:-.5px } .logo span { color:var(--green) }
+  .btn { display:inline-block; background:var(--green); color:#fff; padding:12px 22px; border-radius:10px; text-decoration:none; font-weight:600; } .btn.o { background:none; color:var(--ink); border:1px solid var(--line); }
+  .hero { display:grid; grid-template-columns:1.1fr .9fr; gap:40px; align-items:center; padding:36px 0 56px; }
+  h1 { font-size:clamp(34px,5vw,54px); line-height:1.07; letter-spacing:-1.5px; margin:0 0 18px } h1 em { font-style:normal; color:var(--green) }
+  .sub { color:var(--mute); font-size:19px; margin:0 0 26px }
+  .phone { background:#e7ded3; border-radius:22px; padding:16px; border:8px solid #1c1f1d; display:flex; flex-direction:column; gap:7px; font-size:14px; }
+  .m { padding:8px 11px; border-radius:10px; max-width:88%; white-space:pre-wrap } .me { align-self:flex-end; background:#d9fdd3 } .bot { background:#fff }
+  section { padding:44px 0; border-top:1px solid var(--line) } h2 { font-size:30px; letter-spacing:-.8px; margin:0 0 22px }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px } .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px } .card h3 { margin:0 0 6px; font-size:18px } .card p { margin:0; color:var(--mute); font-size:15.5px }
+  table { width:100%; border-collapse:collapse; background:#fff; border-radius:14px; overflow:hidden; border:1px solid var(--line); font-size:15.5px } th,td { padding:12px 14px; text-align:left; border-bottom:1px solid var(--line) } th { background:var(--soft) } td:first-child { font-weight:600 } tr:last-child td { border:0 }
+  .price { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; max-width:700px } .price .card b { font-size:34px; letter-spacing:-1px } 
+  footer { color:var(--mute); font-size:14px; padding:30px 0 50px; border-top:1px solid var(--line) }
+  @media (max-width:800px) { .hero, .grid, .price { grid-template-columns:1fr } }
+</style>
+</head>
+<body>
+<div class="w">
+  <nav><div class="logo">nudge<span>.</span></div><a class="btn o" href="/demo">Open the demo</a></nav>
+
+  <div class="hero">
+    <div>
+      <h1>The CRM that<br>lives in <em>WhatsApp</em>.</h1>
+      <p class="sub">Built for shops, studios and small teams of 2–5 people. Add a lead, set a follow-up and close the deal — by sending a message. Nothing to install, nothing to learn.</p>
+      <a class="btn" href="/demo">Try it in 30 seconds</a>
+    </div>
+    <div class="phone" aria-label="Example WhatsApp chat">
+      <div class="m me">add Priya 98765 43210 wants 50 candles</div>
+      <div class="m bot">✅ Added <b>Priya</b> — noted.<br>📱 wa.me/919876543210</div>
+      <div class="m me">remind Priya tomorrow 5pm send quote</div>
+      <div class="m bot">⏰ Got it. I'll nudge you tomorrow 5:00 PM about <b>Priya</b> — send quote.</div>
+      <div class="m bot">⏰ <b>Follow up: Priya</b><br>send quote<br>📱 wa.me/919876543210</div>
+      <div class="m me">won Priya 12000</div>
+      <div class="m bot">🎉 <b>Priya</b> → won · ₹12,000.</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Why big CRMs fail tiny teams</h2>
+    <table>
+      <tr><th></th><th>Typical CRM</th><th>Nudge</th></tr>
+      <tr><td>Setup</td><td>Weeks of fields, pipelines, imports</td><td>Send “hi” to the number. Done.</td></tr>
+      <tr><td>Where you work</td><td>A separate app nobody opens</td><td>WhatsApp, where your customers already are</td></tr>
+      <tr><td>Training</td><td>Admin, consultants, docs</td><td>Seven plain-English commands</td></tr>
+      <tr><td>Follow-ups</td><td>Buried in email notifications</td><td>A WhatsApp nudge at the time you chose</td></tr>
+      <tr><td>Price</td><td>Per-seat, tiered, annual</td><td>One flat price for the whole team</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Everything a 3-person team needs. Nothing else.</h2>
+    <div class="grid">
+      <div class="card"><h3>📥 Leads capture themselves</h3><p>When a stranger messages your business number, they become a lead and the whole team is alerted.</p></div>
+      <div class="card"><h3>⏰ Follow-ups that find you</h3><p>“remind Priya friday 4pm”. You get a WhatsApp at that time. Miss it and it shows up as overdue in your morning digest.</p></div>
+      <div class="card"><h3>🧊 Cold-lead radar</h3><p>Each morning: today’s follow-ups plus quoted leads you haven’t touched in 3+ days.</p></div>
+      <div class="card"><h3>📝 Notes by chatting</h3><p>Type “Priya called, wants blue”. If Priya is a contact, it’s saved to her timeline.</p></div>
+      <div class="card"><h3>📋 A board when you want one</h3><p>Open the web board for the full pipeline, history and numbers. Same data, same moment.</p></div>
+      <div class="card"><h3>🔒 Yours to keep</h3><p>One SQLite file. Export or self-host any time. No lock-in.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Simple pricing</h2>
+    <div class="price">
+      <div class="card"><h3>Whole team</h3><b>₹499</b>/month<p style="margin-top:8px">Up to 5 people, unlimited contacts, reminders, daily digest, web board.</p></div>
+      <div class="card"><h3>Self-host</h3><b>Free</b><p style="margin-top:8px">Run it on any small server. You bring your own WhatsApp Cloud API number.</p></div>
+    </div>
+  </section>
+
+  <footer>Nudge · WhatsApp is a trademark of Meta. Nudge is not affiliated with or endorsed by Meta.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nudge demo</title>
+<meta name="claude:search" content="A clickable demo of Nudge, a small-business CRM run from a WhatsApp chat. Type commands like add, remind, won and today into a phone chat and watch the pipeline board, follow-ups and outbox update. A simulated clock lets you fast-forward so reminders and the morning digest arrive. Looks like a WhatsApp phone beside a kanban sales board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product: a shipped app, calm and exact, sample data for a small candle and diya shop
+   IDEA the shop owner's phone with the business WhatsApp open, beside the board it fills in
+   PICTURE the working phone chat (left) and the live pipeline board (right), both driven by the real command code
+   COLOUR Nudge's own brand: warm paper ground, ink, brand green #1f8f5f, amber for due, red for overdue
+   TYPE Figtree 800 for the logo and titles, Figtree 400/600 for everything else
+   LAYOUT laptop: header with simulated clock, phone column 380px + workspace; phone: header, phone, then workspace */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f4ee,#0f1311);--panel:light-dark(#fff,#171c19);--ink:light-dark(#17201b,#e8ece9);--mute:light-dark(#5d6862,#9ba59f);
+  --line:light-dark(#e3e0d5,#29302c);--col:light-dark(#eceae2,#131815);--green:light-dark(#1f8f5f,#46c08a);--gink:light-dark(#fff,#06120c);
+  --soft:light-dark(#e2f3ea,#173426);--amber:light-dark(#9a5b00,#f0b453);--asoft:light-dark(#fff1d6,#33270f);--red:light-dark(#b93224,#ff8070);--rsoft:light-dark(#fde6e2,#3a1a16);
+  --wall:light-dark(#e9e1d5,#0b141a);--mine:light-dark(#d9fdd3,#005c4b);--theirs:light-dark(#fff,#202c33);--bezel:light-dark(#1c1f1d,#000);--wa:light-dark(#0f6b4d,#1f2c33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--green)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px max(2vw,16px);background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{font-weight:800;font-size:24px;letter-spacing:-.03em;line-height:1}.logo span{color:var(--green)}
+.biz{color:var(--mute);font-size:14px;line-height:1.25}.biz b{color:var(--ink);font-weight:600;display:block}
+.clock{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.now{font-weight:600;white-space:nowrap;padding:0 6px;font-variant-numeric:tabular-nums}
+.ahead{font-size:12px;color:var(--amber);background:var(--asoft);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px 12px;min-height:40px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--green)}.btn:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visible,.tab:focus-visible,.who:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.btn.p{background:var(--green);border-color:var(--green);color:var(--gink);font-weight:600}
+.btn.on{background:var(--soft);border-color:var(--green);color:var(--green);font-weight:600}
+.btn.warn{color:var(--red)}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:18px max(2vw,16px) 40px;max-width:1500px;margin:0 auto}
+@media(min-width:980px){.app{grid-template-columns:380px minmax(0,1fr)}.phonecol{position:sticky;top:84px;align-self:start}}
+/* phone */
+.who{display:flex;gap:6px;margin-bottom:10px}
+.who button{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 8px;cursor:pointer;text-align:left;line-height:1.2;position:relative;min-height:44px}
+.who button small{display:block;color:var(--mute);font-size:12px}
+.who button.on{border-color:var(--green);background:var(--soft)}
+.badge{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border-radius:99px;font-size:12px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px;font-weight:600}
+.phone{border:9px solid var(--bezel);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;height:clamp(540px,calc(100svh - 190px),760px);background:var(--wall);box-shadow:0 18px 40px -24px #0006}
+.bar{background:var(--wa);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 14px}
+.av{width:36px;height:36px;border-radius:50%;background:#fff;color:#0f6b4d;display:grid;place-items:center;font-weight:800;flex:none}
+.bar b{display:block;font-weight:600}.bar small{opacity:.8;font-size:12.5px}
+.msgs{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:5px}
+.day{align-self:center;background:var(--theirs);color:var(--mute);font-size:12px;border-radius:8px;padding:3px 10px;margin:6px 0}
+.m{max-width:86%;padding:6px 9px 4px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.42;box-shadow:0 1px 0 #0001}
+.m.fresh{animation:pop .18s ease-out}
+.m.me{align-self:flex-end;background:var(--mine)}.m.bot{align-self:flex-start;background:var(--theirs)}
+.m.sys{align-self:center;background:var(--asoft);color:var(--ink);font-size:13px;text-align:center;max-width:94%}
+.m .k{display:block;font-size:12px;font-weight:600;color:var(--green);margin-bottom:1px}
+.m .t{display:block;text-align:right;font-size:11.5px;color:var(--mute);margin-top:1px}
+@keyframes pop{from{transform:translateY(4px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.m{animation:none}#drawer{transition:none}}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 8px 2px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 11px;font-size:13.5px;cursor:pointer;white-space:nowrap;min-height:34px}
+.chip:hover{border-color:var(--green)}
+.compose{display:flex;gap:6px;padding:8px}
+.compose input{flex:1;border:0;border-radius:22px;padding:10px 14px;font-size:16px;background:var(--theirs)}
+.send{width:44px;height:44px;border-radius:50%;border:0;background:var(--green);color:var(--gink);cursor:pointer;flex:none;display:grid;place-items:center}
+/* workspace */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}.stat span{color:var(--mute);font-size:13.5px}
+.stat.r b{color:var(--red)}.stat.g b{color:var(--green)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tab{border:0;background:none;padding:8px 14px;border-radius:9px;cursor:pointer;color:var(--mute);min-height:40px}
+.tab.on{background:var(--soft);color:var(--green);font-weight:600}
+.tab i{font-style:normal;font-size:12px;background:var(--col);border-radius:99px;padding:1px 7px;margin-left:4px}
+form.add{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+form.add input{flex:1 1 150px}
+input,select{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);min-height:42px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.col{background:var(--col);border-radius:12px;padding:8px;min-height:180px;scroll-snap-align:start}
+.col.over{outline:2px dashed var(--green);outline-offset:-2px}
+.col h3{margin:2px 4px 8px;font-size:13.5px;font-weight:600;display:flex;justify-content:space-between;color:var(--mute)}
+.col h3 em{font-style:normal;color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:7px;cursor:pointer;display:block;width:100%;text-align:left}
+.card:hover{border-color:var(--green)}
+.card b{display:block;font-weight:600}.card small{color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 6px;margin-top:5px;margin-right:4px}
+.tag.due{background:var(--asoft);color:var(--amber)}.tag.late{background:var(--rsoft);color:var(--red);font-weight:600}.tag.cold{background:var(--col);color:var(--mute)}.tag.val{background:var(--soft);color:var(--green);font-weight:600}
+.empty{color:var(--mute);font-size:13.5px;padding:10px 4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 16px}
+.panel h4{margin:14px 0 4px;font-size:14px;color:var(--mute);font-weight:600}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row .g{flex:1}.row small{color:var(--mute);display:block}
+.when{white-space:nowrap;font-weight:600;color:var(--amber)}.when.late{color:var(--red)}
+.kind{font-size:12px;border-radius:6px;padding:1px 7px;background:var(--col);color:var(--mute);white-space:nowrap}
+.kind.nudge{background:var(--asoft);color:var(--amber)}.kind.digest{background:var(--soft);color:var(--green)}.kind.alert{background:var(--rsoft);color:var(--red)}
+.ob{white-space:pre-wrap;font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.note{color:var(--mute);font-size:13px;margin:14px 2px 0}
+/* drawer */
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--panel);border-left:1px solid var(--line);box-shadow:-12px 0 30px -12px #0004;padding:18px;overflow:auto;transform:translateX(105%);transition:transform .2s;z-index:30}
+#drawer.open{transform:none}
+#drawer h2{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.meta{color:var(--mute);margin:6px 0 12px}
+.stg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.tl{list-style:none;margin:14px 0 0;padding:0}
+.tl li{border-left:2px solid var(--line);padding:6px 0 8px 14px;font-size:14.5px;position:relative}
+.tl li::before{content:"";position:absolute;left:-6px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--line)}
+.tl li.inbound::before{background:var(--green)}.tl li.stage::before{background:var(--amber)}.tl li.reminder::before{background:var(--red)}
+.tl small{display:block;color:var(--mute);font-size:12.5px}
+.sec{font-size:13.5px;font-weight:600;color:var(--mute);margin:18px 0 6px}
+.f{display:flex;flex-wrap:wrap;gap:8px}.f input[name=text]{flex:1 1 160px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:none;align-items:center;gap:12px;z-index:40;max-width:calc(100% - 32px)}
+#toast.show{display:flex}#toast button{background:var(--green);color:var(--gink);border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
+.hide{display:none!important}
+@media(max-width:600px){.clock{margin-left:0;width:100%}.now{flex:1 0 100%;padding:0}.board{grid-template-columns:repeat(5,78vw)}.phone{height:560px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">nudge<span>.</span></div>
+  <div class="biz"><b>Lumen Crafts</b>Sample workspace · saved only in this browser</div>
+  <div class="clock" aria-label="Simulated clock">
+    <span class="now" id="now"></span><span class="ahead hide" id="ahead"></span>
+    <button class="btn" data-skip="3600000">+1 hour</button>
+    <button class="btn" data-skip="86400000">+1 day</button>
+    <button class="btn" id="nextN">Next reminder</button>
+    <button class="btn warn" id="reset">Reset</button>
+  </div>
+</header>
+
+<div class="app">
+  <section class="phonecol" aria-label="WhatsApp simulator">
+    <div class="who" id="who"></div>
+    <div class="phone">
+      <div class="bar"><div class="av">n.</div><div><b id="barT">Nudge</b><small id="barS"></small></div></div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form class="compose" id="compose"><input id="say" autocomplete="off" placeholder="Message" aria-label="Message"><button class="send" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></button></form>
+    </div>
+  </section>
+
+  <section aria-label="Web board">
+    <div class="stats" id="stats"></div>
+    <div class="tabs" id="tabs">
+      <button class="tab" data-tab="board">Pipeline</button>
+      <button class="tab" data-tab="follow">Follow-ups</button>
+      <button class="tab" data-tab="outbox">Sent by Nudge</button>
+    </div>
+    <div id="v-board">
+      <form class="add" id="addF">
+        <input id="aName" name="name" placeholder="Name" required>
+        <input id="aPhone" name="phone" placeholder="WhatsApp number" inputmode="tel">
+        <input id="aNote" name="note" placeholder="Note (optional)" style="flex:2 1 180px">
+        <button class="btn p">Add lead</button>
+      </form>
+      <div class="board" id="board"></div>
+      <p class="note">Drag a card to another column, or click it for the full timeline. Everything here was typed into the chat on the left.</p>
+    </div>
+    <div id="v-follow" class="panel"></div>
+    <div id="v-outbox"><div class="tabs" id="obf"></div><div class="panel" id="obl"></div></div>
+  </section>
+</div>
+<aside id="drawer" aria-label="Contact"></aside>
+<div id="toast" role="status"><span id="toastT"></span><button id="toastB">View</button></div>
+
+<script>
+/*@@NUDGE_CORE@@*/
+</script>
+<script>
+{
+const { createBot, openMemStore, formatWhen, localDayRange } = NudgeCore;
+const KEY = 'nudge-demo-v1';
+const OFF = -new Date().getTimezoneOffset();
+const DAY = 864e5;
+const ASHA = '919800000001', RAVI = '919800000002', NEWC = '919812300456';
+const CUST = { '919845012345': 'Kavya Iyer', '919833344455': 'Meera Joshi', [NEWC]: 'Tara Singh' };
+const PEOPLE = [
+  { phone: ASHA, label: 'Asha', sub: 'Owner' },
+  { phone: RAVI, label: 'Ravi', sub: 'Sales' },
+  { phone: NEWC, label: 'Tara', sub: 'A new customer' },
+];
+const STAGES = ['new', 'talking', 'quoted', 'won', 'lost'];
+const SL = { new: 'New', talking: 'Talking', quoted: 'Quoted', won: 'Won', lost: 'Lost' };
+const KL = { reply: 'Reply', nudge: 'Reminder', digest: 'Morning digest', alert: 'Team alert' };
+const CHIPS = {
+  team: ['help', 'today', 'list', 'find Priya', 'remind Sneha tomorrow 11am ask about the date', 'Meera called, needs 30 hampers by the 20th', 'won Priya 9500', 'list quoted'],
+  cust: ['Hi! Do you deliver candles to Pune?', 'What is the price for 100 diyas?', 'Can I visit the studio on Saturday?'],
+};
+// [day relative to today, time, sender, message]: replayed through the real bot so history, reminders and nudges are genuine.
+const SEED = [
+  [-6, '10:05', ASHA, 'add Priya Shah 98765 43210 wants 50 scented candles for Diwali gifting'],
+  [-6, '10:06', ASHA, 'remind Priya tomorrow 11am send catalogue'],
+  [-6, '12:30', RAVI, 'add Rohan Mehta 99887 76655 cafe owner, 200 diyas for the opening'],
+  [-6, '15:10', '919845012345', 'Hello! Saw your stall at the craft fair. Do you take custom orders?'],
+  [-6, '15:20', ASHA, 'Kavya wants 3 hampers with brass diyas'],
+  [-6, '15:21', ASHA, 'move Kavya talking'],
+  [-5, '11:02', ASHA, 'done Priya sent catalogue on WhatsApp'],
+  [-5, '11:05', ASHA, 'move Priya talking'],
+  [-5, '13:00', ASHA, 'add Sneha Kapoor 90040 11223 wedding return gifts, 120 pieces'],
+  [-5, '13:02', ASHA, 'move Sneha quoted'],
+  [-5, '13:03', ASHA, 'note Sneha quoted ₹180 per piece, waiting on her mother'],
+  [-4, '10:30', RAVI, 'add Dev Malhotra 98200 55443 corporate gifting for 40 staff'],
+  [-4, '10:31', RAVI, 'move Dev talking'],
+  [-4, '16:00', ASHA, 'won Kavya 18500'],
+  [-3, '12:00', RAVI, 'add Arjun Rao 97300 22110 wanted 500 candles at ₹40'],
+  [-3, '12:02', RAVI, 'lost Arjun too pricey, went with a wholesaler'],
+  [-3, '17:45', ASHA, 'add Fatima - walk-in, asked about bulk diyas'],
+  [-2, '11:20', '919833344455', 'Hi, do you do gift hampers for 30 people? Need them by the 20th'],
+  [-2, '11:25', ASHA, 'remind Meera tomorrow 11am send hamper options and prices'],
+  [-2, '18:00', RAVI, 'add Nikhil Bose 98111 22233 office Diwali order, 300 candles'],
+  [-2, '18:05', RAVI, 'move Nikhil quoted'],
+  [-1, '10:00', RAVI, 'won Nikhil 42k'],
+  [-1, '11:00', null, null],
+  [-1, '14:00', ASHA, 'move Priya quoted'],
+  [-1, '14:01', ASHA, 'Priya liked the lavender set, quote sent for 50 pcs'],
+  [-1, '14:02', ASHA, 'remind Priya tomorrow 5pm check if she approved the quote'],
+  [-1, '16:30', RAVI, 'Rohan wants samples before deciding'],
+  [-1, '16:31', RAVI, 'remind Rohan in 2 days drop samples at the cafe'],
+];
+
+let seen = { who: null, n: 0 }, S, store, bot, fake = null, openId = null, wonAsk = false, delArm = 0, obFilter = 'all', toastTo = null, toastTimer = 0;
+const now = () => fake ?? Date.now() + S.skew;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (v) => (v ? '₹' + Number(v).toLocaleString('en-IN') : '');
+const when = (ts) => { const t = formatWhen(ts, now(), OFF); return t[0].toUpperCase() + t.slice(1); };
+const nameOf = (p) => store.teamMember(p)?.name || store.contactByPhone(p)?.name || CUST[p] || (p ? '+' + p : '');
+const time = (ts) => new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const wa = (t) => esc(t)
+  .replace(/\*([^*\n]+)\*/g, '<b>$1</b>')
+  .replace(/(^|[\s(])_([^_\n]+)_/g, '$1<i>$2</i>')
+  .replace(/wa\.me\/(\d+)/g, '<a href="https://wa.me/$1" target="_blank" rel="noopener">wa.me/$1</a>');
+
+function makeBot() { bot = createBot({ store, now, offsetMin: OFF, defaultCC: '91', joinCode: 'team' }); }
+function save() { S.store = store.toJSON(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+
+function push(to, msg) { (S.threads[to] ||= []).push(msg); }
+function deliver(to, text, kind, quiet) {
+  push(to, { who: 'bot', text, ts: now(), kind });
+  store.logOut(to, text, now(), kind);
+  if (!quiet && to !== S.persona && PEOPLE.some((p) => p.phone === to)) {
+    S.unread[to] = (S.unread[to] || 0) + 1;
+    toast(`${nameOf(to)} got a ${KL[kind].toLowerCase()}`, to);
+  }
+}
+function send(from, text, quiet) {
+  push(from, { who: 'me', text, ts: now() });
+  const r = bot.handle(from, text, CUST[from]);
+  r.replies.forEach((t) => deliver(from, t, 'reply', quiet));
+  r.notify.forEach((n) => deliver(n.to, n.text, 'alert', quiet));
+}
+function tick(digest = true) {
+  let n = 0;
+  for (const x of bot.dueNudges()) { deliver(x.to, x.text, 'nudge', fake != null); store.markNotified(x.id); n++; }
+  if (digest) {
+    const L = new Date(now() + OFF * 6e4), key = L.toISOString().slice(0, 10);
+    if (L.getUTCHours() >= 9 && store.getMeta('digest_day') !== key) {
+      store.setMeta('digest_day', key);
+      for (const m of store.team()) { deliver(m.phone, bot.digest(m), 'digest'); n++; }
+    }
+  }
+  return n;
+}
+
+function fresh() {
+  S = { skew: 0, threads: {}, unread: {}, persona: ASHA, tab: 'board', store: null };
+  store = openMemStore(); makeBot();
+  const base = new Date(); base.setHours(0, 0, 0, 0);
+  const at = (d, hm) => { const x = new Date(base); x.setDate(x.getDate() + d); const [h, m] = hm.split(':'); x.setHours(+h, +m, 0, 0); return +x; };
+  fake = at(-7, '09:00');
+  store.addTeam(ASHA, 'Asha', fake); store.addTeam(RAVI, 'Ravi', fake + 1);
+  for (const [d, hm, who, text] of SEED) { fake = at(d, hm); tick(false); if (text) send(who, text, true); }
+  fake = null;
+}
+function boot() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (saved && saved.store && saved.threads) { S = saved; store = openMemStore(S.store); makeBot(); } else fresh();
+  tick(); save(); render();
+}
+
+// ---------- rendering ----------
+function render() { renderClock(); renderWho(); renderChat(); renderStats(); renderTabs(); renderBoard(); renderFollow(); renderOutbox(); if (openId) renderDrawer(); }
+
+function renderClock() {
+  const d = new Date(now());
+  $('#now').textContent = d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + time(now());
+  const h = Math.round(S.skew / 36e5);
+  $('#ahead').classList.toggle('hide', h < 1);
+  $('#ahead').textContent = h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h ahead` : `${h}h ahead`;
+}
+function renderWho() {
+  $('#who').innerHTML = PEOPLE.map((p) => `<button data-who="${p.phone}" class="${p.phone === S.persona ? 'on' : ''}">${esc(p.label)}<small>${esc(p.sub)}</small>${S.unread[p.phone] ? `<span class="badge">${S.unread[p.phone]}</span>` : ''}</button>`).join('');
+  const cust = S.persona === NEWC;
+  $('#barT').textContent = cust ? 'Lumen Crafts' : 'Nudge · Lumen Crafts';
+  $('#barS').textContent = cust ? 'Business account · you are Tara, a customer' : `Business number · you are ${nameOf(S.persona)}`;
+  $('#say').placeholder = cust ? 'Message Lumen Crafts' : 'Try: add Anita 98111 00000 wants 20 candles';
+  $('#chips').innerHTML = CHIPS[cust ? 'cust' : 'team'].map((c) => `<button class="chip" type="button">${esc(c)}</button>`).join('');
+}
+function renderChat() {
+  const th = S.threads[S.persona] || [];
+  const dayOf = (ts) => { const t = formatWhen(ts, now(), OFF).split(' '); t.splice(-2); const s = t.join(' '); return s[0].toUpperCase() + s.slice(1); };
+  let last = '', html = `<div class="m sys">${S.persona === NEWC ? 'You are a customer messaging the shop. Nudge turns you into a lead and alerts the team.' : 'This is the shop’s WhatsApp number. Tap a suggestion below or type <b>help</b>.'}</div>`;
+  const from = seen.who === S.persona ? seen.n : th.length;
+  seen = { who: S.persona, n: th.length };
+  th.forEach((m, i) => {
+    const d = dayOf(m.ts);
+    if (d !== last) { html += `<div class="day">${esc(d)}</div>`; last = d; }
+    html += `<div class="m ${m.who}${i >= from ? ' fresh' : ''}">${m.kind && m.kind !== 'reply' ? `<span class="k">${KL[m.kind]}</span>` : ''}${wa(m.text)}<span class="t">${time(m.ts)}</span></div>`;
+  });
+  $('#msgs').innerHTML = html;
+  $('#msgs').scrollTop = 1e9;
+}
+function cold() { return new Set(store.staleLeads(now() - 3 * DAY).map((c) => c.id)); }
+function renderStats() {
+  const cs = store.allContacts(), [, to] = localDayRange(now(), OFF), open = store.allOpenReminders();
+  const late = open.filter((r) => r.due < now()).length, due = open.filter((r) => r.due < to).length;
+  const won = cs.filter((c) => c.stage === 'won');
+  $('#stats').innerHTML = [
+    ['', cs.filter((c) => ['new', 'talking', 'quoted'].includes(c.stage)).length, 'open leads'],
+    [late ? 'r' : '', due, late ? `due today · ${late} overdue` : 'due today'],
+    ['g', money(won.reduce((a, c) => a + c.value, 0)) || '₹0', `won from ${won.length} deal${won.length === 1 ? '' : 's'}`],
+    ['', cold().size, 'going cold'],
+  ].map(([k, v, l]) => `<div class="stat ${k}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+}
+function renderTabs() {
+  const n = store.allOpenReminders().length;
+  document.querySelectorAll('#tabs .tab').forEach((b) => {
+    b.classList.toggle('on', b.dataset.tab === S.tab);
+    if (b.dataset.tab === 'follow') b.innerHTML = `Follow-ups <i>${n}</i>`;
+  });
+  ['board', 'follow', 'outbox'].forEach((t) => $('#v-' + t).classList.toggle('hide', t !== S.tab));
+}
+function renderBoard() {
+  const next = {}, cd = cold();
+  store.allOpenReminders().forEach((r) => { next[r.contact_id] ||= r; });
+  $('#board').innerHTML = STAGES.map((st) => {
+    const cs = store.allContacts().filter((c) => c.stage === st);
+    return `<div class="col" data-col="${st}"><h3><em>${SL[st]}</em><span>${cs.length}</span></h3>${cs.map((c) => {
+      const r = next[c.id];
+      return `<div class="card" role="button" tabindex="0" draggable="true" data-id="${c.id}"><b>${esc(c.name)}</b><small>${c.phone ? '+' + esc(c.phone) : 'No number'}${c.owner ? ' · ' + esc(nameOf(c.owner)) : ' · came in on WhatsApp'}</small>
+        ${c.value ? `<span class="tag val">${money(c.value)}</span>` : ''}${r ? `<span class="tag ${r.due < now() ? 'late' : 'due'}">${r.due < now() ? 'Overdue · ' : ''}${esc(when(r.due))}</span>` : ''}${cd.has(c.id) ? '<span class="tag cold">Going cold</span>' : ''}</div>`;
+    }).join('') || '<div class="empty">Nobody here</div>'}</div>`;
+  }).join('');
+}
+function renderFollow() {
+  const [from, to] = localDayRange(now(), OFF), rs = store.allOpenReminders();
+  const groups = [['Overdue', rs.filter((r) => r.due < now())], ['Later today', rs.filter((r) => r.due >= now() && r.due < to)], ['Coming up', rs.filter((r) => r.due >= to)]];
+  const row = (r) => `<div class="row"><div class="g"><b>${esc(r.cname)}</b> <span class="when ${r.due < now() ? 'late' : ''}">${esc(when(r.due))}</span><small>${esc(r.text || 'Follow up')} · ${esc(nameOf(r.owner))}</small></div><button class="btn" data-rdone="${r.id}">Done</button><button class="btn" data-open="${r.contact_id}">Open</button></div>`;
+  $('#v-follow').innerHTML = groups.filter(([, g]) => g.length).map(([h, g]) => `<h4>${h}</h4>${g.map(row).join('')}`).join('') ||
+    '<div class="empty" style="padding:18px 0">Nothing scheduled. In the chat, try <b>remind Sneha tomorrow 11am</b>.</div>';
+}
+function renderOutbox() {
+  $('#obf').innerHTML = [['all', 'All'], ['nudge', 'Reminders'], ['digest', 'Digests'], ['alert', 'Team alerts'], ['reply', 'Replies']]
+    .map(([k, l]) => `<button class="tab ${obFilter === k ? 'on' : ''}" data-ob="${k}">${l}</button>`).join('');
+  const list = store.outbox(400).filter((o) => obFilter === 'all' || o.status === obFilter).slice(0, 60);
+  $('#obl').innerHTML = list.map((o) => `<div class="row" style="align-items:flex-start"><div class="g"><span class="kind ${o.status}">${KL[o.status] || o.status}</span> to <b>${esc(nameOf(o.to_phone))}</b> <small style="display:inline">· ${esc(when(o.ts))}</small><div class="ob">${wa(o.text)}</div></div></div>`).join('') ||
+    '<div class="empty" style="padding:18px 0">Nothing sent yet. Use <b>Next reminder</b> to fast-forward to one.</div>';
+}
+function localInput(ts) { const d = new Date(ts), p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
+function renderDrawer() {
+  const c = store.contactById(openId);
+  if (!c) { closeDrawer(); return; }
+  const rem = store.openReminders(c.id), ev = store.events(c.id, 60);
+  const dflt = new Date(now() + DAY); dflt.setHours(10, 0, 0, 0);
+  $('#drawer').innerHTML = `
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h2>${esc(c.name)}</h2><button class="btn" id="closeD" aria-label="Close">Close</button></div>
+    <div class="meta">${c.phone ? '+' + esc(c.phone) : 'No number yet'} · ${SL[c.stage]}${c.value ? ' · ' + money(c.value) : ''}${c.owner ? ' · owner ' + esc(nameOf(c.owner)) : ''}</div>
+    ${c.phone ? `<a class="btn p" style="display:inline-block;text-decoration:none" href="https://wa.me/${esc(c.phone)}" target="_blank" rel="noopener">Open chat in WhatsApp</a>` : ''}
+    <div class="stg">${STAGES.map((s) => `<button class="btn ${c.stage === s ? 'on' : ''}" data-stage="${s}">${SL[s]}</button>`).join('')}</div>
+    <form class="f ${wonAsk ? '' : 'hide'}" id="wonF"><input id="wonV" name="value" inputmode="numeric" placeholder="Deal value in ₹" value="${c.value || ''}" style="flex:1"><button class="btn p">Mark won</button></form>
+    <div class="sec">Follow-ups</div>
+    ${rem.map((r) => `<div class="row"><div class="g"><span class="when ${r.due < now() ? 'late' : ''}">${esc(when(r.due))}</span> ${esc(r.text)}<small>${esc(nameOf(r.owner))}</small></div><button class="btn" data-rdone="${r.id}">Done</button></div>`).join('') || '<div class="empty" style="padding:0 0 6px">None scheduled.</div>'}
+    <form class="f" id="remF"><input id="rDue" type="datetime-local" name="due" value="${localInput(+dflt)}" required><input id="rText" name="text" placeholder="What to do"><select id="rOwner" name="owner">${store.team().map((t) => `<option value="${esc(t.phone)}" ${t.phone === (c.owner || S.persona) ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select><button class="btn p">Set reminder</button></form>
+    <div class="sec">Timeline</div>
+    <form class="f" id="noteF"><input id="nText" name="text" placeholder="Add a note" required><button class="btn p">Save</button></form>
+    <ul class="tl">${ev.map((e) => `<li class="${esc(e.kind)}">${e.kind === 'inbound' ? '“' + esc(e.text) + '”' : esc(e.text)}<small>${esc(when(e.ts))}${e.by ? ' · ' + esc(nameOf(e.by)) : e.kind === 'inbound' ? ' · on WhatsApp' : ''}</small></li>`).join('')}</ul>
+    <p style="margin-top:22px"><button class="btn warn" id="delC">${delArm ? 'Click again to delete for good' : 'Delete contact'}</button></p>`;
+}
+function openDrawer(id, askWon) { openId = id; wonAsk = !!askWon; delArm = 0; renderDrawer(); $('#drawer').classList.add('open'); }
+function closeDrawer() { openId = null; $('#drawer').classList.remove('open'); }
+function toast(text, to) {
+  toastTo = to; $('#toastT').textContent = text; $('#toast').classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 5000);
+}
+
+// ---------- web-board actions (mirror the server's /api routes) ----------
+function setStage(id, stage, value) {
+  store.setStage(id, stage, now(), value);
+  store.addEvent(id, 'stage', `Moved to ${stage}${value ? ' · ' + money(value) : ''} (board)`, S.persona === NEWC ? ASHA : S.persona, now());
+  store.touch(id, now());
+  if (stage === 'won' || stage === 'lost') store.doneReminders(id, now());
+}
+function commit() { save(); render(); }
+function persona(p) { S.persona = p; S.unread[p] = 0; commit(); $('#say').focus({ preventScroll: true }); }
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button,a,.card'); if (!t) return;
+  if (t.dataset.who) return persona(t.dataset.who);
+  if (t.classList.contains('chip')) { send(S.persona, t.textContent, false); return commit(); }
+  if (t.dataset.tab) { S.tab = t.dataset.tab; return commit(); }
+  if (t.dataset.ob) { obFilter = t.dataset.ob; return renderOutbox(); }
+  if (t.dataset.skip) { S.skew += +t.dataset.skip; tick(); return commit(); }
+  if (t.id === 'nextN') {
+    const up = store.allOpenReminders().filter((r) => !r.notified && r.due > now());
+    if (!up.length) return toast('No upcoming reminders. Set one in the chat first.');
+    S.skew += up[0].due - now() + 1000; tick(); return commit();
+  }
+  if (t.id === 'reset') { closeDrawer(); try { localStorage.removeItem(KEY); } catch {} fresh(); tick(); return commit(); }
+  if (t.id === 'toastB') { $('#toast').classList.remove('show'); if (toastTo) persona(toastTo); return; }
+  if (t.classList.contains('card')) return openDrawer(+t.dataset.id);
+  if (t.dataset.open) return openDrawer(+t.dataset.open);
+  if (t.id === 'closeD') return closeDrawer();
+  if (t.dataset.rdone) { store.completeReminder(+t.dataset.rdone); return commit(); }
+  if (t.dataset.stage) {
+    if (t.dataset.stage === 'won') { wonAsk = true; renderDrawer(); $('#wonV').focus(); return; }
+    setStage(openId, t.dataset.stage); wonAsk = false; return commit();
+  }
+  if (t.id === 'delC') {
+    if (!delArm) { delArm = 1; renderDrawer(); setTimeout(() => { if (delArm) { delArm = 0; if (openId) renderDrawer(); } }, 3500); return; }
+    store.deleteContact(openId); closeDrawer(); return commit();
+  }
+});
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = e.target, v = Object.fromEntries(new FormData(f));
+  if (f.id === 'compose') { const text = $('#say').value.trim(); if (!text) return; $('#say').value = ''; send(S.persona, text, false); return commit(); }
+  if (f.id === 'addF') {
+    const name = v.name.trim(), phone = bot.normPhone(v.phone);
+    if (!name) return;
+    if (phone && store.contactByPhone(phone)) return toast('A contact with that number already exists.');
+    const c = store.addContact({ name, phone, owner: S.persona === NEWC ? ASHA : S.persona }, now());
+    store.addEvent(c.id, 'created', 'Added from web board', null, now());
+    if (v.note.trim()) store.addEvent(c.id, 'note', v.note.trim(), null, now());
+    f.reset(); commit(); return openDrawer(c.id);
+  }
+  if (f.id === 'wonF') { const n = Number(String(v.value).replace(/[^\d.]/g, '')); setStage(openId, 'won', n || null); wonAsk = false; return commit(); }
+  if (f.id === 'noteF') { store.addEvent(openId, 'note', v.text.trim(), S.persona === NEWC ? ASHA : S.persona, now()); store.touch(openId, now()); return commit(); }
+  if (f.id === 'remF') {
+    const due = new Date(v.due).getTime(); if (!due) return;
+    store.addReminder(openId, v.owner, due, v.text.trim());
+    store.addEvent(openId, 'reminder', `Follow-up set for ${formatWhen(due, now(), OFF)}${v.text.trim() ? ': ' + v.text.trim() : ''} (board)`, v.owner, now());
+    store.touch(openId, now()); tick(); return commit();
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && openId) closeDrawer();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('card')) { e.preventDefault(); openDrawer(+e.target.dataset.id); }
+});
+
+// drag a card between columns
+document.addEventListener('dragstart', (e) => { const c = e.target.closest?.('.card'); if (c) e.dataTransfer.setData('text/plain', c.dataset.id); });
+document.addEventListener('dragover', (e) => { const col = e.target.closest?.('.col'); if (col) { e.preventDefault(); document.querySelectorAll('.col.over').forEach((x) => x !== col && x.classList.remove('over')); col.classList.add('over'); } });
+document.addEventListener('dragleave', (e) => { const col = e.target.closest?.('.col'); if (col && !col.contains(e.relatedTarget)) col.classList.remove('over'); });
+document.addEventListener('drop', (e) => {
+  const col = e.target.closest?.('.col'); if (!col) return;
+  e.preventDefault(); col.classList.remove('over');
+  const id = +e.dataTransfer.getData('text/plain'), st = col.dataset.col, c = store.contactById(id);
+  if (!c || c.stage === st) return;
+  if (st === 'won') return openDrawer(id, true);
+  setStage(id, st); commit();
+});
+
+// the clock keeps running in real time; reminders fire on their own
+setInterval(() => { if (tick()) commit(); else { renderClock(); renderStats(); } }, 10000);
+boot();
+}
+</script>
+</body>
+</html>
