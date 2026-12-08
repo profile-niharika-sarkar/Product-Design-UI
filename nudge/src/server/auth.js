@@ -3,6 +3,7 @@
 // by the client: every API call resolves the actor here and the service layer checks its permissions.
 import crypto from 'node:crypto';
 import { unauthenticated, DomainError } from '../core/errors.js';
+import { normPhone } from '../core/format.js';
 
 const N = 16384;
 export function hashPassword(pw) {
@@ -35,7 +36,7 @@ export function createAuth({ store, services, now = () => Date.now(), ttlMs = 7 
 
   function login(phone, password, ip = '?') {
     rateLimit(ip);
-    const p = String(phone || '').replace(/\D/g, '');
+    const p = normPhone(services.config(), phone) || '';
     const hash = p && store.passwordHash(p);
     const ok = verifyPassword(password, hash || dummy) && Boolean(hash); // same work whether or not the user exists
     if (!ok) throw unauthenticated('That phone number and password do not match.');

@@ -38,7 +38,7 @@ const STATIC_ROOTS = ['/web/', '/src/core/', '/seed/'];
 const STATIC_FILES = { '/': 'public/index.html', '/demo': 'demo/index.html', '/src/data/memstore.js': 'src/data/memstore.js' };
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY',
-  'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'",
+  'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; frame-ancestors 'none'",
 };
 
 export function createApp(env = process.env, opts = {}) {

@@ -8,18 +8,21 @@ Zero dependencies. Node 22.5+ (uses built-in `node:sqlite`). One SQLite file.
 
 ## Try it in 1 minute (no WhatsApp needed)
 
-**Clickable demo, no install:** open `demo/index.html` in any browser. It's a single file that runs the real command
-engine (`src/when.js` + `src/commands.js`) on an in-memory store, with a sample shop (Lumen Crafts), two teammates and
-a week of history. Type into the phone on the left as Asha, Ravi or a new customer; the board on the right updates.
-Use **+1 hour / +1 day / Next reminder** to fast-forward the clock so nudges and the morning digest arrive. Data stays in
-your browser; **Data → Reset** reseeds it. After changing anything in `src/`, rebuild it with `npm run build:demo`.
-UX audit fixes (NUD-001–023) are logged in [`docs/audit-fixes.md`](docs/audit-fixes.md).
+**Clickable demo, no install:** open `demo/index.html` in any browser. It is the real web app (`web/`) bundled with the
+real domain core (`src/core/`) and an in-memory store, seeded with a sample shop (Lumen Crafts), two teammates and a week
+of history (`seed/demo.js`). Type into the phone as Asha (owner), Ravi (member) or a new customer; the board updates.
+Use **+1 hour / +1 day / Next reminder** to fast-forward the clock. Data stays in your browser; **Data → Reset** reseeds
+it. Rebuild it after changing `web/` or `src/core/` with `npm run build:demo`.
 
-**Full server (dry-run mode):**
+**Full server with sample data:**
 ```bash
-npm start            # http://localhost:3000  (landing) · /demo (clickable demo) · /app (board backed by SQLite)
+npm run demo         # seeds data/nudge.db once, then http://localhost:3000/app
 ```
-Open **/app → "Try it"** and type `help`. Messages are simulated; reminders show up in the outbox.
+Sign in with **98000 00001** (Asha, owner) or **98000 00002** (Ravi, member), password `demo1234`. In dry-run mode
+(no WhatsApp credentials) the phone on the left simulates WhatsApp and every outgoing message is logged in *Sent by Nudge*.
+
+Reviews and fixes: UX audit NUD-001–023 in [`docs/audit-fixes.md`](docs/audit-fixes.md); architecture review in
+[`docs/architecture-review.md`](docs/architecture-review.md).
 
 ## What your team types
 
@@ -47,12 +50,13 @@ going cold (quoted/talking, untouched 3+ days, nothing scheduled).
    Use a number that is *not* already registered in the WhatsApp app/Business app.
 2. **Deploy** this folder anywhere with HTTPS (Fly.io, Railway, Render, a VPS with Caddy…). Mount a volume for `DB_FILE`.
    `docker build -t nudge . && docker run -p 3000:3000 -v nudge:/data --env-file .env nudge`
-3. **Configure `.env`** (see `.env.example`): `WA_TOKEN`, `WA_PHONE_ID`, `WA_APP_SECRET`, `WA_VERIFY_TOKEN`, `TEAM`, `DASH_TOKEN`.
+3. **Configure `.env`** (see `.env.example`): `WA_TOKEN`, `WA_PHONE_ID`, `WA_APP_SECRET`, `WA_VERIFY_TOKEN`, `TEAM`,
+   `OWNER_PASSWORD`, `COOKIE_SECURE=1`. Give teammates a password with `npm run user -- password <phone> <password>`.
 4. **Webhook.** In Meta → WhatsApp → Configuration set Callback URL `https://YOUR-HOST/webhook`, the verify token from
    your `.env`, and subscribe to the **messages** field.
 5. **Each teammate** saves the business number and sends `hi`. (Anyone not in `TEAM` is treated as a customer, so list
    them in `TEAM` or set `JOIN_CODE` and have them send `join <code> TheirName`.)
-6. Open `https://YOUR-HOST/app?token=YOUR_DASH_TOKEN`.
+6. Open `https://YOUR-HOST/app` and sign in with your WhatsApp number and password.
 
 ### The one WhatsApp rule you must know
 WhatsApp only allows free-form messages within **24 hours of the person's last message** to you. Reminders and digests
@@ -63,17 +67,31 @@ Tip: teammates replying `done Priya` or `today` keeps their window open.
 
 ## Layout
 ```
-src/when.js      date parser ("tomorrow 5pm")
-src/commands.js  command brain: text in → DB changes + replies out
-src/db.js        SQLite schema + queries
-src/whatsapp.js  Cloud API client, signature check, template fallback
-src/memstore.js  in-memory store with db.js's interface (powers the browser demo)
-src/server.js    HTTP: /webhook, /api/*, /app, /demo, scheduler (30s tick)
-public/          landing page + board
-demo/            template.html → index.html (npm run build:demo): standalone browser demo
-scripts/         build-demo.js
-test/            36 tests (npm test): bot tests run against both SQLite and the in-memory store
+src/core/        isomorphic domain layer (runs on the server and in the browser)
+  config.js        business rules as validated config: stages, scoring, reminder/digest timing, roles
+  services.js      every operation: validation, permissions, audit, command-based undo, read models
+  operations.js    the one table of operations ↔ REST routes, shared by API and web adapters
+  bot.js           WhatsApp command parser on top of services
+  scheduler.js     due nudges + morning digest
+  when.js scoring.js format.js permissions.js errors.js
+src/data/        sqlite.js (server: migrations, indexes, sessions) · memstore.js (demo) — one contract
+src/server/      server.js (wiring, webhook, static) · api.js (REST) · auth.js (scrypt, sessions, CSRF) ·
+                 whatsapp.js (Cloud API) · cli.js (users, seed-demo)
+web/             the web app: index.html, app.css, js/{main,lib/*,adapters/{local,remote},views/*}
+seed/demo.js     sample data, replayed through the real bot (never loaded unless asked)
+demo/index.html  generated single-file demo (npm run build:demo)
+test/            unit (store contract, services, config, bot) · integration (HTTP) · e2e (Playwright)
 ```
+
+## Development
+```bash
+npm test                 # unit + integration (no dependencies)
+npm run test:e2e         # browser tests; first: npm install --no-save playwright && npx playwright install chromium
+npm run build:demo       # regenerate demo/index.html
+npm run user -- list     # team, roles and who can sign in
+```
+Business rules can be changed by the owner in **Settings**, or for a deployment with a JSON file passed as
+`NUDGE_CONFIG=./nudge.config.json` (any part of `DEFAULT_CONFIG` in `src/core/config.js`).
 
 ## Notes & limits
 - Single-process by design (SQLite + in-process scheduler). Run one instance.

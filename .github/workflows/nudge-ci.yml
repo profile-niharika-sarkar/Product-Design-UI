@@ -1,0 +1,37 @@
+name: Nudge CI
+
+on:
+  push:
+    paths: ['nudge/**', '.github/workflows/nudge-ci.yml']
+  pull_request:
+    paths: ['nudge/**', '.github/workflows/nudge-ci.yml']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: nudge
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      NODE_NO_WARNINGS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit and integration tests
+        run: npm test
+      - name: Demo bundle is up to date
+        run: |
+          npm run build:demo
+          git diff --exit-code -- demo/index.html || (echo "::error::demo/index.html is stale. Run npm run build:demo and commit it." && exit 1)
+      - name: Install Playwright (test-only, not a runtime dependency)
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: npm run test:e2e

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nudge</title>
+<meta name="claude:search" content="A clickable demo of Nudge, a small-business CRM run from a WhatsApp chat. Type commands like add, remind, won and today into a phone chat, see a structured confirmation with undo, and watch the pipeline board, follow-ups, insights and activity log update. A simulated clock fast-forwards so reminders and the morning digest arrive. Looks like a WhatsApp phone beside a kanban sales board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css"><!--@@CSS@@-->
+</head>
+<body data-view="chat">
+<div id="login" class="hide"></div>
+<div id="shell" class="hide">
+<header id="header"></header>
+<nav class="switch" aria-label="View">
+  <button class="btn" data-view="chat">WhatsApp</button>
+  <button class="btn" data-view="work">Workspace</button>
+</nav>
+<div class="app" id="app">
+  <section id="chatcol" aria-label="WhatsApp simulator">
+    <div class="who" id="who" role="group" aria-label="Who is texting"></div>
+    <div class="phone">
+      <div class="bar"><div class="av" aria-hidden="true">n.</div><div><b id="barT">Nudge</b><small id="barS"></small></div></div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="sugg"><span id="suggL">Suggestions</span><button type="button" id="suggT" aria-expanded="true">Hide</button></div>
+      <div class="chips" id="chips"></div>
+      <form class="compose" id="compose"><textarea id="say" rows="1" autocomplete="off" aria-label="Message" aria-describedby="kbd"></textarea><button class="send" id="sendB" aria-label="Send" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></button></form>
+      <div class="kbd" id="kbd">Enter to send · Shift + Enter for a new line</div>
+    </div>
+  </section>
+  <section id="work" aria-label="Workspace">
+    <div class="whoami"><h2>Sales pipeline</h2><span id="actor"></span></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <p class="desc" id="desc"></p>
+    <div id="view" role="tabpanel"></div>
+  </section>
+</div>
+</div>
+<aside id="drawer" aria-label="Lead details" tabindex="-1"></aside>
+<div id="menu" class="hide" role="menu"></div>
+<dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="acts" id="dlgA"></div></dialog>
+<div id="toast" role="status"><span id="toastT"></span><button id="toastB">View</button></div>
+<input type="file" id="restoreF" accept="application/json,.json" class="hide">
+<script type="module" src="js/main.js"></script><!--@@JS@@-->
+</body>
+</html>
