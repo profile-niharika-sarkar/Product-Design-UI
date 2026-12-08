@@ -1,7 +1,7 @@
 // Thin WhatsApp Cloud API client. With no credentials it runs in "dry" mode: messages are only logged to the outbox.
-const crypto = require('node:crypto');
+import crypto from 'node:crypto';
 
-function createWhatsApp({ store, now = () => Date.now(), env = process.env }) {
+export function createWhatsApp({ store, now = () => Date.now(), env = process.env }) {
   const token = env.WA_TOKEN;
   const phoneId = env.WA_PHONE_ID;
   const template = env.WA_TEMPLATE; // optional approved template with one body variable {{1}}
@@ -21,9 +21,9 @@ function createWhatsApp({ store, now = () => Date.now(), env = process.env }) {
 
   // Free-form text only works inside the 24h customer-service window. Outside it, WhatsApp rejects the
   // message (error 131047) and we retry with an approved template so reminders still arrive.
-  async function send(to, text) {
+  async function send(to, text, kind = 'reply') {
     if (!live) {
-      store.logOut(to, text, now(), 'dry');
+      store.logOut(to, text, now(), 'dry', kind);
       return { ok: true, dry: true };
     }
     try {
@@ -37,10 +37,10 @@ function createWhatsApp({ store, now = () => Date.now(), env = process.env }) {
           },
         });
       }
-      store.logOut(to, text, now(), r.ok ? 'sent' : 'error:' + (r.data?.error?.message || 'unknown'));
+      store.logOut(to, text, now(), r.ok ? 'sent' : 'error:' + (r.data?.error?.message || 'unknown'), kind);
       return r;
     } catch (e) {
-      store.logOut(to, text, now(), 'error:' + e.message);
+      store.logOut(to, text, now(), 'error:' + e.message, kind);
       return { ok: false, error: e.message };
     }
   }
@@ -76,5 +76,3 @@ function createWhatsApp({ store, now = () => Date.now(), env = process.env }) {
 
   return { send, live, verifySignature, parseWebhook };
 }
-
-module.exports = { createWhatsApp };

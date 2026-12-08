@@ -1,13 +1,9 @@
-const test = require('node:test');
-const assert = require('node:assert');
-const { parseWhen, formatWhen } = require('../src/when');
-const { openStore } = require('../src/db');
-const { openMemStore } = require('../src/memstore');
-const { createBot } = require('../src/commands');
+import nodeTest from 'node:test';
+import assert from 'node:assert/strict';
+import { parseWhen, formatWhen } from '../../src/core/when.js';
+import { STORES, setup as build, OFF, NOW } from '../helpers.js';
 
-const OFF = 330; // IST
-// Mon 2026-12-07 16:41 IST
-const NOW = Date.UTC(2026, 11, 7, 16, 41) - OFF * 60000;
+const test = nodeTest;
 const fmt = (ts) => formatWhen(ts, NOW, OFF);
 const w = (s) => parseWhen(s.split(' '), NOW, OFF);
 
@@ -25,18 +21,9 @@ test('when: "at" without time is not consumed', () => assert.equal(w('tomorrow a
 test('when: none', () => assert.equal(w('send quote'), null));
 
 // Every bot test runs against SQLite (server) and the in-memory store (browser demo) to keep them identical.
-for (const [label, open] of [['sqlite', () => openStore(':memory:')], ['memory', () => openMemStore()]]) {
-const test = (name, fn) => require('node:test')(`[${label}] ${name}`, fn);
-function setup() {
-  let t = NOW;
-  const store = open();
-  store.addTeam('919800000001', 'Asha', t);
-  store.addTeam('919800000002', 'Ravi', t);
-  const bot = createBot({ store, now: () => t, offsetMin: OFF, joinCode: 'sesame' });
-  const say = (from, text) => bot.handle(from, text).replies.join('\n');
-  return { store, bot, say, advance: (ms) => { t += ms; }, A: '919800000001', R: '919800000002' };
-}
-
+for (const [label, open] of STORES) {
+const test = (name, fn) => nodeTest(`[${label}] bot: ${name}`, fn);
+const setup = () => build(open);
 test('add parses name, phone, note', () => {
   const { say, store, A } = setup();
   say(A, 'add Priya Shah 98765 43210 wants 50 candles');
@@ -150,9 +137,9 @@ test('reschedule makes a delivered reminder fire again; completed list', () => {
   assert.equal(again.length, 1);
   assert.equal(again[0].to, R);
   assert.match(again[0].text, /call/);
-  store.completeReminder(n.id);
+  store.completeReminder(n.id, NOW);
   assert.equal(store.completedReminders()[0].cname, 'Priya');
-  store.setOwner(1, R);
+  store.updateContact(1, { owner: R });
   assert.equal(store.contactById(1).owner, R);
 });
 

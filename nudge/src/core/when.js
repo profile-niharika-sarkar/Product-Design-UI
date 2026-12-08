@@ -13,7 +13,9 @@ function clean(t) {
   return (t || '').toLowerCase().replace(/[,.;]+$/, '');
 }
 
-function parseWhen(tokens, now, offsetMin = 0) {
+// opts (from config.reminders): defaultHour for a day with no time, todayDefaultHour / lateCutoffHour for "today".
+export function parseWhen(tokens, now, offsetMin = 0, opts = {}) {
+  const { defaultHour = 10, todayDefaultHour = 17, lateCutoffHour = 16 } = opts;
   const local = new Date(now + offsetMin * 60000);
   const curMin = local.getUTCHours() * 60 + local.getUTCMinutes();
   const curWd = local.getUTCDay();
@@ -89,15 +91,15 @@ function parseWhen(tokens, now, offsetMin = 0) {
   if (minutes == null) {
     if (dayOffset === 0) {
       // "today" with no time: 5pm, or an hour from now if already late
-      if (curMin < 16 * 60) minutes = 17 * 60;
+      if (curMin < lateCutoffHour * 60) minutes = todayDefaultHour * 60;
       else return { ts: now + 3600e3, used };
-    } else minutes = 10 * 60;
+    } else minutes = defaultHour * 60;
   }
   const ts = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + dayOffset, 0, minutes) - offsetMin * 60000;
   return { ts, used };
 }
 
-function formatWhen(ts, now, offsetMin = 0) {
+export function formatWhen(ts, now, offsetMin = 0) {
   const L = new Date(ts + offsetMin * 60000);
   const N = new Date(now + offsetMin * 60000);
   const day0 = (d) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
@@ -118,10 +120,22 @@ function formatWhen(ts, now, offsetMin = 0) {
   return `${label} ${time}`;
 }
 
-function localDayRange(now, offsetMin = 0) {
+export function localDayRange(now, offsetMin = 0) {
   const L = new Date(now + offsetMin * 60000);
   const start = Date.UTC(L.getUTCFullYear(), L.getUTCMonth(), L.getUTCDate()) - offsetMin * 60000;
   return [start, start + 86400e3];
 }
 
-module.exports = { parseWhen, formatWhen, localDayRange };
+// UTC ms for `hour:00` local time, `days` days from today.
+export function atLocalHour(now, offsetMin, days, hour) {
+  const [start] = localDayRange(now, offsetMin);
+  return start + days * 86400e3 + hour * 3600e3;
+}
+
+export function localHour(now, offsetMin = 0) {
+  return new Date(now + offsetMin * 60000).getUTCHours();
+}
+
+export function localDateKey(now, offsetMin = 0) {
+  return new Date(now + offsetMin * 60000).toISOString().slice(0, 10);
+}
