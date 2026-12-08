@@ -17,7 +17,7 @@ export async function createLocalBackend({ storage = globalThis.localStorage } =
   const clock = { now: () => fixed ?? Date.now() + skew, set: (t) => { fixed = t; }, reset: () => { fixed = null; } };
   const now = clock.now;
   const off = -new Date().getTimezoneOffset(); // the demo runs in the viewer's own time zone
-  const listeners = { deliver: new Set(), message: new Set() };
+  const listeners = { deliver: new Set(), message: new Set(), unauthenticated: new Set() };
   const emit = (type, x) => listeners[type].forEach((fn) => fn(x));
   let store, services, bot, scheduler, seedLog = null; // while seeding, events are collected instead of emitted
 
@@ -36,10 +36,15 @@ export async function createLocalBackend({ storage = globalThis.localStorage } =
     bot = createBot({ store, services, now });
     scheduler = createScheduler({ store, bot, services, now, send });
   }
-  let saveTimer = 0;
+  // Writes are coalesced to one save per task, but never delayed by a timer: a reload right after a change keeps it.
+  let saveQueued = false;
   const persist = () => {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => { try { storage?.setItem(KEY, JSON.stringify({ v: 3, skew, store: store.toJSON() })); } catch { /* storage full or blocked */ } }, 50);
+    if (saveQueued) return;
+    saveQueued = true;
+    queueMicrotask(() => {
+      saveQueued = false;
+      try { storage?.setItem(KEY, JSON.stringify({ v: 3, skew, store: store.toJSON() })); } catch { /* storage full or blocked */ }
+    });
   };
 
   async function seed() {

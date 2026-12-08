@@ -27,7 +27,7 @@ async function page(t, opts = {}) {
   const p = await ctx.newPage();
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
-  p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)|status of 401/.test(m.text())) errors.push(m.text()); });
+  p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)|status of 40[13]/.test(m.text())) errors.push(m.text()); });
   t.after(async () => { await ctx.close(); assert.deepEqual(errors, [], 'no errors in the browser console'); });
   return p;
 }
