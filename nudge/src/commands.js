@@ -207,6 +207,22 @@ function createBot({ store, now = () => Date.now(), offsetMin = 330, defaultCC =
     menu: 'help', '?': 'help', hello: 'help', hey: 'help', start: 'help',
   };
 
+  // Typo help: "remnd" → remind. Allow 1 edit for short words, 2 for longer ones.
+  function closestCommand(word) {
+    if (!word || word.length < 3) return null;
+    const dist = (a, b) => {
+      const m = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+      for (let j = 1; j <= b.length; j++) m[0][j] = j;
+      for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+        m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      return m[a.length][b.length];
+    };
+    const max = word.length <= 4 ? 1 : 2;
+    let best = null, bd = 99;
+    for (const c of Object.keys(H)) { const dd = dist(word, c); if (dd < bd) { bd = dd; best = c; } }
+    return bd <= max && bd > 0 ? best : null;
+  }
+
   function ambiguous(list) {
     return reply('Which one?\n' + list.map((c, i) => `${i + 1}. ${c.name}${c.phone ? ' (' + c.phone.slice(-4) + ')' : ''}`).join('\n') + '\nUse the full name or last 4 digits.');
   }
@@ -225,6 +241,8 @@ function createBot({ store, now = () => Date.now(), offsetMin = 330, defaultCC =
       return reply(`📝 Noted on *${r.contact.name}*.`);
     }
     if (r.ambiguous) return ambiguous(r.ambiguous);
+    const guess = closestCommand(cmd);
+    if (guess) return reply(`Hmm, not sure what that means 🤔\nDid you mean *${guess}*? Try: *${guess} ${tokens.slice(1).join(' ') || 'Priya'}*`);
     return reply('Hmm, not sure what that means 🤔\n\n' + helpText());
   }
 

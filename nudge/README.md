@@ -12,7 +12,8 @@ Zero dependencies. Node 22.5+ (uses built-in `node:sqlite`). One SQLite file.
 engine (`src/when.js` + `src/commands.js`) on an in-memory store, with a sample shop (Lumen Crafts), two teammates and
 a week of history. Type into the phone on the left as Asha, Ravi or a new customer; the board on the right updates.
 Use **+1 hour / +1 day / Next reminder** to fast-forward the clock so nudges and the morning digest arrive. Data stays in
-your browser; **Reset** reseeds it. After changing anything in `src/`, rebuild it with `npm run build:demo`.
+your browser; **Data → Reset** reseeds it. After changing anything in `src/`, rebuild it with `npm run build:demo`.
+UX audit fixes (NUD-001–023) are logged in [`docs/audit-fixes.md`](docs/audit-fixes.md).
 
 **Full server (dry-run mode):**
 ```bash
@@ -71,7 +72,7 @@ src/server.js    HTTP: /webhook, /api/*, /app, /demo, scheduler (30s tick)
 public/          landing page + board
 demo/            template.html → index.html (npm run build:demo): standalone browser demo
 scripts/         build-demo.js
-test/            32 tests (npm test): bot tests run against both SQLite and the in-memory store
+test/            36 tests (npm test): bot tests run against both SQLite and the in-memory store
 ```
 
 ## Notes & limits

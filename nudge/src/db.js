@@ -70,6 +70,7 @@ function openStore(file = ':memory:') {
     },
     setName: (id, name) => q('UPDATE contacts SET name=? WHERE id=?').run(name, id),
     setPhone: (id, phone) => q('UPDATE contacts SET phone=? WHERE id=?').run(phone, id),
+    setOwner: (id, owner) => q('UPDATE contacts SET owner=? WHERE id=?').run(owner, id),
     deleteContact: (id) => q('DELETE FROM contacts WHERE id=?').run(id),
 
     addEvent: (contact_id, kind, text, by, now) =>
@@ -85,6 +86,11 @@ function openStore(file = ':memory:') {
       return r.changes;
     },
     completeReminder: (id) => q('UPDATE reminders SET done=1 WHERE id=?').run(id),
+    // Move a reminder to a new time (and optionally new text/owner); it becomes undelivered again.
+    rescheduleReminder: (id, due, text, owner) => q(
+      'UPDATE reminders SET due=?, text=COALESCE(?,text), owner=COALESCE(?,owner), notified=0, done=0 WHERE id=?').run(due, text ?? null, owner ?? null, id),
+    completedReminders: (limit = 20) => q(
+      'SELECT r.*, c.name AS cname, c.phone AS cphone FROM reminders r JOIN contacts c ON c.id=r.contact_id WHERE r.done=1 ORDER BY r.due DESC, r.id DESC LIMIT ?').all(limit),
     dueReminders: (now) => q(
       'SELECT r.*, c.name AS cname, c.phone AS cphone FROM reminders r JOIN contacts c ON c.id=r.contact_id WHERE r.done=0 AND r.notified=0 AND r.due<=? ORDER BY r.due').all(now),
     markNotified: (id) => q('UPDATE reminders SET notified=1 WHERE id=?').run(id),

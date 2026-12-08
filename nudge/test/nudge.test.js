@@ -132,6 +132,30 @@ test('today lists overdue and today; digest includes cold leads', () => {
   assert.match(bot.digest(store.teamMember(A)), /Going cold/);
 });
 
+test('typo suggests the closest command', () => {
+  const { say, A } = setup();
+  say(A, 'add Priya 9876543210');
+  assert.match(say(A, 'remnd Priya tomorrow'), /Did you mean \*remind\*/);
+});
+
+test('reschedule makes a delivered reminder fire again; completed list', () => {
+  const { say, bot, store, advance, A, R } = setup();
+  say(A, 'add Priya 9876543210'); say(A, 'remind Priya in 1 hour call');
+  advance(61 * 60e3);
+  const [n] = bot.dueNudges(); store.markNotified(n.id);
+  assert.equal(bot.dueNudges().length, 0);
+  store.rescheduleReminder(n.id, store.openReminders(1)[0].due + 3600e3, null, R);
+  advance(61 * 60e3);
+  const again = bot.dueNudges();
+  assert.equal(again.length, 1);
+  assert.equal(again[0].to, R);
+  assert.match(again[0].text, /call/);
+  store.completeReminder(n.id);
+  assert.equal(store.completedReminders()[0].cname, 'Priya');
+  store.setOwner(1, R);
+  assert.equal(store.contactById(1).owner, R);
+});
+
 test('help and unknown', () => {
   const { say, A } = setup();
   assert.match(say(A, 'hi'), /pocket CRM/);

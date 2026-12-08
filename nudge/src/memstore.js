@@ -47,6 +47,7 @@ function openMemStore(saved) {
     },
     setName(id, name) { const c = contact(id); if (c) c.name = name; },
     setPhone(id, phone) { const c = contact(id); if (c) c.phone = phone; },
+    setOwner(id, owner) { const c = contact(id); if (c) c.owner = owner; },
     deleteContact(id) {
       d.contacts = d.contacts.filter((c) => c.id !== id);
       d.events = d.events.filter((e) => e.contact_id !== id);
@@ -73,6 +74,14 @@ function openMemStore(saved) {
       return n;
     },
     completeReminder(id) { const r = byId(d.reminders, id); if (r) r.done = 1; },
+    rescheduleReminder(id, due, text, owner) {
+      const r = byId(d.reminders, id); if (!r) return;
+      r.due = due; r.notified = 0; r.done = 0;
+      if (text != null) r.text = text;
+      if (owner != null) r.owner = owner;
+    },
+    completedReminders: (limit = 20) => d.reminders.filter((r) => r.done)
+      .sort((a, b) => b.due - a.due || b.id - a.id).slice(0, limit).map(withContact),
     dueReminders: (now) => d.reminders.filter((r) => !r.done && !r.notified && r.due <= now).sort(byDue).map(withContact),
     markNotified(id) { const r = byId(d.reminders, id); if (r) r.notified = 1; },
     remindersBetween: (from, to, owner) => d.reminders
