@@ -1268,8 +1268,17 @@ function csv() {
   const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   return [head, ...store.allContacts().map((c) => [c.name, fmtPhone(c.phone), SL[c.stage], c.value || '', nameOf(c.owner), srcOf(c), score(c, x)?.n ?? '', x.next[c.id] ? full(x.next[c.id].due) : '', full(c.last_touch), full(c.created), lostReason(c)])].map((r) => r.map(q).join(',')).join('\n');
 }
-function download(name, text, type) {
-  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); return true; } catch { return false; }
+// Inside the Claude artifact viewer, files are saved through its downloads capability; opened directly, a normal browser download.
+let dl = null;
+if (window.claude?.use) window.claude.use('downloads').then((d) => { dl = d; }).catch(() => {});
+async function download(name, text, type) {
+  if (dl) {
+    try { await dl.save({ filename: name, data: text }); toast(`Saved ${name}.`); }
+    catch (err) { toast(err?.code === 'declined' ? 'Download cancelled.' : err?.code === 'rate_limited' ? 'A save is already in progress. Try again in a moment.' : 'Saving files is not available here. Use Copy instead.'); }
+    return;
+  }
+  if (window.claude?.use) return toast('Saving files is not available here. Use Copy instead.');
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast(`Downloaded ${name}.`); } catch { toast('Download blocked. Use Copy instead.'); }
 }
 async function copy(text, what) {
   try { await navigator.clipboard.writeText(text); toast(`${what} copied to the clipboard.`); } catch { toast('Copy was blocked by the browser. Use Download instead.'); }
@@ -1289,9 +1298,9 @@ function dataDialog() {
     const k = e.target.closest('[data-x]')?.dataset.x; if (!k) return;
     const backup = JSON.stringify({ ...S, store: store.toJSON() });
     if (k === 'csvc') copy(csv(), 'CSV');
-    if (k === 'csvd') download(`nudge-leads-${stamp}.csv`, csv(), 'text/csv') && toast('Download started (some viewers block downloads; use Copy if nothing appears).');
+    if (k === 'csvd') download(`nudge-leads-${stamp}.csv`, csv(), 'text/csv');
     if (k === 'jsonc') copy(backup, 'Backup');
-    if (k === 'jsond') download(`nudge-backup-${stamp}.json`, backup, 'application/json') && toast('Download started (some viewers block downloads; use Copy if nothing appears).');
+    if (k === 'jsond') download(`nudge-backup-${stamp}.json`, backup, 'application/json');
     if (k === 'restore') { d.close(); $('#restoreF').click(); }
     if (k === 'reset') { d.close(); if (await ask('Reset the demo?', '<p>This replaces everything with the original sample shop. Make a backup first if you want to keep your changes.</p>', 'Reset', true)) { closeDrawer(); try { localStorage.removeItem(KEY); } catch {} fresh(); seen = { who: null, n: 0 }; tick(); commit(); toast('Demo reset to the sample data.'); } }
   };

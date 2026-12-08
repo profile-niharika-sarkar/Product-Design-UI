@@ -49,4 +49,4 @@ every visible text element against WCAG AA (0 failures in either theme). `npm te
 - The demo is single-user per browser; roles are simulated by switching between Asha and Ravi.
 - `public/app.html` (the SQLite-backed board served by the Node server) was not redesigned. The server API does not yet
   expose reschedule, owner changes or lost reasons, so the demo is the reference for porting those.
-- Some embedded viewers block downloads and clipboard access; the Data dialog offers both and says when one is blocked.
+- Downloads go through the artifact viewer’s save prompt when hosted on claude.ai, and a normal browser download when the file is opened directly. If either is blocked, Copy still works and the page says so.
