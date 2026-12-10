@@ -326,6 +326,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0;display:grid;gap:12px}
 .tests{border:1px solid var(--line);border-radius:10px;max-height:320px;overflow-y:auto;font-size:12.5px}
 .tests div{display:flex;gap:8px;padding:5px 12px;border-bottom:1px solid var(--line)}
 .tests div:last-child{border-bottom:0}
+.tests svg{width:14px;height:14px;flex:none;margin-top:3px}
 .tests .ok{color:var(--acc-text);font-weight:700}.tests .bad{color:var(--red);font-weight:700}
 .tests small{display:block;color:var(--red)}
 .kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:13px;margin:0}
@@ -1868,6 +1869,9 @@ define('ui/dom', [], () => {
     msg: '<path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.6-5.3A8.5 8.5 0 1 1 21 12z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', edit: '<path d="M4 20h4L20 8l-4-4L4 16z"/>', alarm: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M19 3l3 3"/>',
     play: '<path d="M6 4l14 8-14 8z" fill="currentColor"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>', flask: '<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>',
+    gauge: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-6"/>', chart: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
   };
   const icon = (name, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
   /** WhatsApp-style formatting: *bold*, _italic_, `code`, newlines. Input is escaped first. */
@@ -2000,7 +2004,7 @@ define('ui/views/dialogs', ['ui/dom', 'core/when', 'core/format', 'core/config',
     return D.dialog({
       title: `Close ${contact.name} as won`,
       body: `<label class="f"><span>Final deal value</span><input name="value" inputmode="decimal" autofocus value="${contact.value || ''}"></label><p class="muted" style="font-size:13px">Open follow-ups for this lead will be closed.</p>`,
-      actions: [{ label: 'Cancel', value: 'cancel' }, { label: 'Mark as won 🎉', value: 'ok', primary: true }],
+      actions: [{ label: 'Cancel', value: 'cancel' }, { label: 'Mark as won', value: 'ok', primary: true }],
       onSubmit: form => { const v = val(form, 'value'); const n = v ? F.parseAmount(v) : 0; if (n == null) { errBox(form, ['Enter an amount like 22k or 22000.']); return false; } return { value: n }; },
     });
   }
@@ -2145,7 +2149,7 @@ define('ui/views/dialogs', ['ui/dom', 'core/when', 'core/format', 'core/config',
           const failed = results.filter(r => !r.ok), ms = Math.round(performance.now() - t0);
           sum.innerHTML = `<b style="color:${failed.length ? 'var(--red)' : 'var(--acc-text)'}">${results.length - failed.length} passed</b> · ${failed.length} failed · ${ms} ms`;
           out.hidden = false;
-          out.innerHTML = [...failed, ...results.filter(r => r.ok)].map(r => `<div><span class="${r.ok ? 'ok' : 'bad'}">${r.ok ? '✓' : '✗'}</span><span><b style="font-weight:500">${esc(r.group)}</b> · ${esc(r.name)}${r.ok ? '' : `<small>${esc(r.error)}</small>`}</span></div>`).join('');
+          out.innerHTML = [...failed, ...results.filter(r => r.ok)].map(r => `<div><span class="${r.ok ? 'ok' : 'bad'}">${icon(r.ok ? 'check' : 'x')}<span class="sr">${r.ok ? 'Passed' : 'Failed'}</span></span><span><b style="font-weight:500">${esc(r.group)}</b> · ${esc(r.name)}${r.ok ? '' : `<small>${esc(r.error)}</small>`}</span></div>`).join('');
           btn.disabled = false;
         });
       },
@@ -2188,8 +2192,7 @@ define('ui/views/header', ['ui/dom', 'core/when', 'ui/views/dialogs'], (D, W, Dl
       tz.title = sim ? 'Simulated time — the clock has been fast-forwarded' : 'Your local time zone';
       live.hidden = !sim;
     }
-    setInterval(tick, 1000);
-    ctx.state.select(s => s.minute, tick);
+    ctx.state.select(s => s.minute, tick);   // repaints on every (simulated) minute and after clock skips
     D.on(el, 'click', '[data-skip]', async (e, b) => {
       const k = b.dataset.skip;
       const res = await ctx.run('clock', k === 'h' ? { action: 'advance', ms: W.HOUR } : k === 'd' ? { action: 'advance', ms: W.DAY } : { action: k });
@@ -2454,9 +2457,9 @@ define('ui/views/pipeline', ['ui/dom', 'core/when'], (D, W) => ({
       const closed = c.stageType !== 'open';
       const meta = closed
         ? (c.stageType === 'won' ? `<span>Won ${esc(W.formatDate(c.wonAt || c.closedAt, now))}</span>` : `<span>${esc(c.lostReason || 'Lost')}</span>`) + `<span>· ${esc(c.ownerName.split(' ')[0])}</span>`
-        : `<span class="score" title="Priority score"><i class="dot ${c.tier}"></i>${c.score}</span><span>· ${esc(c.ownerName.split(' ')[0])}</span><span title="Last activity">· ${esc(W.relative(c.lastTouchAt, now).replace(' ago', ''))}</span>${c.source === 'WhatsApp' ? `<span title="Came in on WhatsApp">· WA</span>` : ''}`;
+        : `<span class="score" title="Priority score · ${esc(c.tier)}"><i class="dot ${c.tier}" aria-hidden="true"></i>${c.score}</span><span>· ${esc(c.ownerName.split(' ')[0])}</span><span title="Last activity">· ${esc(W.relative(c.lastTouchAt, now).replace(' ago', ''))}</span>${c.source === 'WhatsApp' ? `<span title="Came in on WhatsApp">· WA</span>` : ''}`;
       const next = !closed && c.next ? `<div class="card-n ${c.overdue ? 'over' : c.dueToday ? 'due' : ''}">${icon('clock')}${c.overdue ? 'Overdue · ' : ''}${esc(W.formatWhen(c.next.at, now))}</div>` : (!closed && c.cold ? `<div class="card-n">${icon('clock')}Quiet ${Math.floor(c.quietDays)}d — no follow-up</div>` : '');
-      const label = `${c.name}, ${c.value ? fmt.money(c.value) : 'no value'}${closed ? '' : `, priority ${c.score}`}${c.overdue ? ', follow-up overdue' : ''}`;
+      const label = `${c.name}, ${c.value ? fmt.money(c.value) : 'no value'}${closed ? '' : `, priority ${c.score} (${c.tier})`}${c.overdue ? ', follow-up overdue' : ''}`;
       return `<article class="card" draggable="${can ? 'true' : 'false'}" tabindex="0" role="button" data-id="${esc(c.id)}" aria-label="${esc(label)}">
         <div class="card-t"><b>${esc(c.name)}</b><span class="val num">${c.value ? fmt.moneyShort(c.value) : ''}</span></div><div class="card-m">${meta}</div>${next}</article>`;
     }
@@ -2640,7 +2643,7 @@ define('ui/views/drawer', ['ui/dom', 'core/when', 'core/format', 'ui/views/activ
             ${open.map(remRow).join('') || `<p class="muted" style="font-size:13px">${closed ? 'Lead is closed.' : 'No follow-up planned.'}</p>`}${done.length ? `<details style="margin-top:6px"><summary class="faint" style="font-size:12.5px;cursor:pointer">Recently done (${done.length})</summary>${done.map(remRow).join('')}</details>` : ''}
             ${!closed && can['reminder.manage'] ? `<form class="inline" id="remF"><label class="sr" for="remIn">New follow-up</label><input id="remIn" data-keep placeholder="tomorrow 4pm call back" autocomplete="off"><button class="btn primary sm" style="height:36px">Add</button></form><p class="hint" id="remHint">Type when and what — e.g. “fri 11am send samples”.</p>` : ''}</section>
           ${can['note.create'] ? `<section class="dsec"><h3>Add note</h3><form id="noteF"><label class="sr" for="noteIn">Note</label><textarea id="noteIn" data-keep rows="2" style="width:100%" placeholder="What did you learn?"></textarea><div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn sm">Save note</button></div></form></section>` : ''}
-          <section class="dsec"><h3>Timeline</h3><ul class="tl">${events.map(e => `<li>${Act.evIcon(e.type)}<div><div class="t1">${e.type === 'inbound' ? '💬 ' : ''}${esc(e.text)}</div><div class="t2">${esc(e.actorName || '')} · ${esc(W.formatWhen(e.at, now))}</div></div></li>`).join('') || '<li class="muted">Nothing yet.</li>'}</ul></section>
+          <section class="dsec"><h3>Timeline</h3><ul class="tl">${events.map(e => `<li>${Act.evIcon(e.type)}<div><div class="t1">${esc(e.text)}</div><div class="t2">${esc(e.actorName || '')} · ${esc(W.formatWhen(e.at, now))}</div></div></li>`).join('') || '<li class="muted">Nothing yet.</li>'}</ul></section>
           ${can['lead.delete'] ? `<section class="dsec"><button type="button" class="btn danger sm" data-del>${icon('trash')}Delete lead</button></section>` : ''}
         </div>`;
       dr.setAttribute('aria-labelledby', 'drTitle');
@@ -3093,11 +3096,18 @@ define('ui/app', ['ui/state', 'ui/dom', 'core/format', 'ui/adapters/local', 'ui/
 
     Header.mount(ctx); Chat.mount(ctx); Workspace.mount(ctx); Drawer.mount(ctx);
 
-    // clock: scheduler tick each minute of (possibly simulated) time
-    setInterval(() => {
+    // clock: one check per minute of (possibly simulated) time, aligned to the minute boundary,
+    // instead of polling every second. Clock skips set `minute` directly and re-arm the timer.
+    let clockT = null;
+    const arm = () => { clearTimeout(clockT); clockT = setTimeout(checkMinute, 6e4 - (api.now() % 6e4) + 25); };
+    function checkMinute() {
       const m = Math.floor(api.now() / 6e4);
       if (m !== state.get().minute) { api.call('tick', {}).catch(() => {}); state.set({ minute: m }); }
-    }, 1000);
+      arm();
+    }
+    state.select(s => s.minute, arm);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkMinute(); });
+    arm();
     // global keys
     document.addEventListener('keydown', e => {
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
@@ -3105,6 +3115,7 @@ define('ui/app', ['ui/state', 'ui/dom', 'core/format', 'ui/adapters/local', 'ui/
       if (e.key === '/' && !typing && !D.$('#dlg').open) { const q = D.$('#q'); if (q) { e.preventDefault(); if (state.get().view !== 'work') state.set({ view: 'work' }); q.focus(); } }
     });
     globalThis.__nudge = { ctx, modules: Object.keys(__modules) };   // handy for debugging
+    document.dispatchEvent(new CustomEvent('nudge:ready', { detail: { ctx } }));   // embedders subscribe instead of polling
   }
   return { start };
 });
