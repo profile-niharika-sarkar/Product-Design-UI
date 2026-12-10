@@ -54,21 +54,23 @@ export default function Settings() {
   return (
     <>
       <PageHeader title="Settings" description="Your profile, team access and how this dashboard works." />
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-4">
         <Card>
           <CardHeader title="Profile" />
-          <CardBody className="space-y-3 text-sm">
-            <Row label="Name" value={profile?.fullName} />
-            <Row label="Email" value={profile?.email} />
-            <Row label="Role" value={profile ? <Badge tone="brand">{ROLE_LABELS[profile.role]}</Badge> : null} />
-            <p className="text-[13px] text-muted">{profile ? ROLE_DESCRIPTIONS[profile.role] : ''}</p>
-            <Row label="Organisation" value={org.data?.name ?? '…'} />
+          <CardBody className="space-y-4">
+            <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Field label="Name" value={profile?.fullName} />
+              <Field label="Email" value={profile?.email} />
+              <Field label="Role" value={profile ? <Badge tone="brand">{ROLE_LABELS[profile.role]}</Badge> : null} />
+              <Field label="Organisation" value={org.data?.name ?? '…'} />
+            </dl>
+            <p className="type-body text-muted">{profile ? ROLE_DESCRIPTIONS[profile.role] : ''}</p>
           </CardBody>
         </Card>
 
         <AboutDashboard />
 
-        <Card className="lg:col-span-2">
+        <Card>
           <CardHeader title="Team and roles" />
           <CardBody>
             {!isAdmin && <PermissionNote>Only admins can change roles. You can see who has access.</PermissionNote>}
@@ -95,7 +97,7 @@ export default function Settings() {
           </CardBody>
         </Card>
 
-        <Card className="lg:col-span-2">
+        <Card>
           <CardHeader title="Data" />
           <CardBody className="space-y-3 text-sm">
             {repo.mode === 'demo' ? (
@@ -125,11 +127,11 @@ export default function Settings() {
   );
 }
 
-function Row({ label, value }: { label: string; value: React.ReactNode }) {
+function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4">
-      <span className="text-muted">{label}</span>
-      <span className="text-right font-medium">{value}</span>
+    <div className="min-w-0">
+      <dt className="type-meta text-muted">{label}</dt>
+      <dd className="type-body mt-1 truncate font-medium text-ink">{value}</dd>
     </div>
   );
 }
@@ -146,10 +148,10 @@ function AboutDashboard() {
     <Card>
       <CardHeader title="About this dashboard" />
       <CardBody className="space-y-4">
-        <p className="type-body text-muted">
+        <p className="type-body max-w-3xl text-muted">
           RetailMind brings sales, stock, forecasts and suppliers into one workspace for retail teams. Every figure is calculated from your own orders, products and purchase orders, so you can trace any number back to the records behind it.
         </p>
-        <dl className="space-y-3">
+        <dl className="grid gap-x-8 gap-y-3 md:grid-cols-2">
           {ABOUT.map(([term, detail]) => (
             <div key={term}>
               <dt className="type-label text-ink">{term}</dt>
