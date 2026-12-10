@@ -1,0 +1,3045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nudge demo</title>
+<meta name="claude:search" content="A clickable demo of Nudge, a small-business CRM run from a WhatsApp chat. Type commands like add, remind, won and today into a phone chat, see a structured confirmation with undo, and watch the pipeline board, follow-ups, insights and activity log update. A simulated clock fast-forwards so reminders and the morning digest arrive. Looks like a WhatsApp phone beside a kanban sales board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE everyday product: a shipped app, calm and exact, sample data for a small candle and diya shop
+   IDEA the shop owner's phone with the business WhatsApp open, beside the board it fills in
+   PICTURE the working phone chat and the live pipeline board, both driven by the real command code
+   COLOUR Nudge's own brand: warm paper ground, ink, brand green, amber for due, red for overdue (always with words)
+   TYPE Figtree 800 for logo and titles, Figtree 400/600 for everything else, one 5-step scale
+   LAYOUT ≥980px: phone column + workspace; below: a Chat / Workspace switch; below 760px the board shows one stage at a time
+   The board grid gets its column count from --cols (stages are configurable). */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f4ee,#0f1311);--panel:light-dark(#fff,#171c19);--ink:light-dark(#17201b,#e8ece9);--mute:light-dark(#55605a,#a3ada7);
+  --line:light-dark(#dedbd0,#2e3631);--col:light-dark(#eceae2,#131815);--brand:light-dark(#1f8f5f,#46c08a);
+  --btn:light-dark(#17744c,#46c08a);--gink:light-dark(#fff,#06120c);--gtext:light-dark(#14663f,#5fd09c);
+  --soft:light-dark(#e2f3ea,#173426);--amber:light-dark(#8a5100,#f0b453);--asoft:light-dark(#fff1d6,#33270f);--red:light-dark(#b02e21,#ff8a7a);--rsoft:light-dark(#fde6e2,#3a1a16);
+  --wall:light-dark(#e9e1d5,#0b141a);--mine:light-dark(#d9fdd3,#005c4b);--theirs:light-dark(#fff,#202c33);--bezel:light-dark(#1c1f1d,#000);--wa:light-dark(#0f6b4d,#1f2c33);
+  --t-xs:13px;--t-s:14px;--t-m:15px;--t-l:18px;--t-xl:26px;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--r:12px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-m)/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--gtext)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+h2,h3,h4{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.hide{display:none!important}
+.muted{color:var(--mute)}
+/* header */
+header{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);padding:var(--s3) max(2vw,16px);background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{font-weight:800;font-size:24px;letter-spacing:-.03em;line-height:1}.logo span{color:var(--brand)}
+.biz{color:var(--mute);font-size:var(--t-s);line-height:1.3}.biz b{color:var(--ink);font-weight:600;display:block}
+.clock{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
+.now{font-weight:600;white-space:nowrap;padding:0 var(--s1);font-variant-numeric:tabular-nums}
+.ahead{font-size:var(--t-xs);color:var(--amber);background:var(--asoft);border-radius:99px;padding:2px 8px;white-space:nowrap;font-weight:600}
+/* controls */
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px 12px;min-height:40px;cursor:pointer;white-space:nowrap;font-size:var(--t-s)}
+.btn:hover{border-color:var(--brand)}
+.btn.p{background:var(--btn);border-color:var(--btn);color:var(--gink);font-weight:600}
+.btn.on,.btn[aria-pressed=true]{background:var(--soft);border-color:var(--brand);color:var(--gtext);font-weight:600}
+.btn.warn{color:var(--red)}.btn.sm{min-height:34px;padding:5px 10px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+input,select,textarea{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);min-height:42px}
+label.f{display:grid;gap:2px;font-size:var(--t-xs);color:var(--mute);font-weight:600}
+/* layout */
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5);padding:var(--s5) max(2vw,16px) 48px;max-width:1560px;margin:0 auto}
+@media(min-width:980px){.app{grid-template-columns:clamp(340px,27vw,420px) minmax(0,1fr)}#chatcol{position:sticky;top:84px;align-self:start}}
+.switch{display:none}
+@media(max-width:979px){
+  .switch{display:flex;gap:var(--s1);position:sticky;top:0;z-index:15;background:var(--bg);padding:var(--s2) max(2vw,16px);border-bottom:1px solid var(--line)}
+  .switch button{flex:1;position:relative}
+  body[data-view=chat] #work,body[data-view=work] #chatcol{display:none}
+  #chatcol{max-width:560px;width:100%;margin:0 auto}
+  header{position:static}
+}
+/* phone */
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin-bottom:var(--s3)}
+.who button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 10px;cursor:pointer;text-align:left;line-height:1.25;position:relative;min-height:46px;font-weight:600}
+.who button small{display:block;color:var(--mute);font-size:var(--t-xs);font-weight:400}
+.who button[aria-pressed=true]{border-color:var(--brand);background:var(--soft)}
+.badge{position:absolute;top:-7px;right:-7px;background:var(--red);color:#fff;border-radius:99px;font-size:12px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px;font-weight:600}
+.phone{border:9px solid var(--bezel);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;height:clamp(560px,calc(100svh - 170px),820px);background:var(--wall);box-shadow:0 18px 40px -24px #0006}
+.bar{background:var(--wa);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 14px}
+.av{width:36px;height:36px;border-radius:50%;background:#fff;color:#0f6b4d;display:grid;place-items:center;font-weight:800;flex:none}
+.bar b{display:block;font-weight:600}.bar small{opacity:.9;font-size:var(--t-xs)}
+.msgs{flex:1;overflow-y:auto;padding:var(--s3) var(--s3);display:flex;flex-direction:column;gap:6px}
+.day{align-self:center;background:var(--theirs);color:var(--mute);font-size:12.5px;border-radius:8px;padding:3px 10px;margin:6px 0}
+.m{max-width:90%;padding:7px 10px 5px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--t-m);line-height:1.45;box-shadow:0 1px 0 #0001}
+.m.fresh,.act.fresh{animation:pop .18s ease-out}
+.m.me{align-self:flex-end;background:var(--mine)}.m.bot{align-self:flex-start;background:var(--theirs)}
+.m.hint{box-shadow:inset 3px 0 0 var(--amber)}
+.m.sys{align-self:center;background:var(--asoft);font-size:var(--t-s);text-align:center;max-width:96%}
+.m .k{display:block;font-size:var(--t-xs);font-weight:600;color:var(--gtext);margin-bottom:1px}.m.hint .k{color:var(--amber)}
+.m .t{display:block;text-align:right;font-size:12px;opacity:.82;margin-top:1px}
+.act{align-self:flex-start;width:90%;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:10px;padding:8px 10px;font-size:var(--t-s)}
+.act.undone{opacity:.6;border-left-color:var(--mute)}
+.act h4{font-size:var(--t-s);font-weight:600;color:var(--gtext);margin-bottom:4px}.act.undone h4{color:var(--mute);text-decoration:line-through}
+.act dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 10px;margin:0 0 4px}.act dt{color:var(--mute)}.act dd{margin:0;overflow-wrap:anywhere}
+.act .row2{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+@keyframes pop{from{transform:translateY(4px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.m.fresh,.act.fresh{animation:none}#drawer{transition:none}}
+.sugg{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 0;font-size:12.5px;color:var(--mute)}
+.sugg button{border:0;background:none;color:var(--gtext);cursor:pointer;font-size:12.5px;font-weight:600;padding:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px 2px;max-height:86px;overflow-y:auto}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:5px 11px;font-size:var(--t-s);cursor:pointer;min-height:34px;text-align:left}
+.chip:hover{border-color:var(--brand)}
+.compose{display:flex;gap:var(--s2);padding:var(--s2) 10px 10px;align-items:flex-end}
+.compose textarea{flex:1;border:0;border-radius:20px;padding:10px 14px;background:var(--theirs);resize:none;max-height:124px;line-height:1.4;min-height:44px}
+.send{width:44px;height:44px;border-radius:50%;border:0;background:var(--btn);color:var(--gink);cursor:pointer;flex:none;display:grid;place-items:center}
+.send:disabled{opacity:.45;cursor:default}
+.kbd{font-size:12px;color:var(--mute);padding:0 14px 8px;margin-top:-4px}
+/* workspace */
+.whoami{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s2) var(--s3);margin-bottom:var(--s3)}
+.whoami h2{font-size:var(--t-xl);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.role{font-size:var(--t-xs);font-weight:600;border-radius:99px;padding:2px 9px;background:var(--soft);color:var(--gtext)}.role.mem{background:var(--col);color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--s3);margin-bottom:var(--s4)}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);text-align:left;cursor:pointer;display:grid;gap:2px;align-content:start;min-height:96px}
+.kpi:hover{border-color:var(--brand)}
+.kpi b{font-size:var(--t-xl);font-weight:800;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+.kpi span{font-size:var(--t-s);font-weight:600}.kpi small{color:var(--mute);font-size:var(--t-xs)}
+.kpi.r b{color:var(--red)}.kpi.g b{color:var(--gtext)}.kpi.a b{color:var(--amber)}
+.tabs{display:flex;gap:var(--s1);flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:var(--s2)}
+.tab{border:0;background:none;padding:10px 12px;cursor:pointer;color:var(--mute);min-height:44px;border-bottom:3px solid transparent;margin-bottom:-1px;font-weight:600;font-size:var(--t-m)}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brand)}
+.tab i{font-style:normal;font-size:12px;background:var(--col);color:var(--ink);border-radius:99px;padding:1px 7px;margin-left:6px;font-weight:600}
+.desc{color:var(--mute);font-size:var(--t-s);margin:0 0 var(--s3)}
+.bar2{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin-bottom:var(--s3)}
+.bar2 input[type=search]{flex:1 1 200px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:var(--s3)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4)}
+form.addl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--s2);align-items:end;margin-bottom:var(--s3)}
+.dupe{grid-column:1/-1;background:var(--asoft);border-radius:9px;padding:8px 12px;font-size:var(--t-s)}
+.dupe.block{background:var(--rsoft)}
+/* board */
+.stagebar{display:none;gap:6px;flex-wrap:wrap;margin-bottom:var(--s3)}
+.board{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(168px,1fr));gap:var(--s3);overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.col{background:var(--col);border-radius:var(--r);padding:var(--s2);min-height:200px;scroll-snap-align:start;display:flex;flex-direction:column;gap:var(--s2);border:2px solid transparent}
+.col.over{border-color:var(--brand);border-style:dashed;background:var(--soft)}
+.col h3{margin:2px 4px 2px;font-size:var(--t-s);font-weight:600;display:flex;justify-content:space-between;gap:6px}
+.col h3 span{color:var(--mute);font-weight:600}
+.drop{display:none;font-size:var(--t-xs);color:var(--gtext);font-weight:600;padding:0 4px}.col.over .drop{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 10px 10px 12px;cursor:pointer;display:grid;grid-template-rows:auto auto 1fr;gap:4px;min-height:112px}
+.card:hover{border-color:var(--brand)}.card.dragging{opacity:.45}
+.card .top{display:flex;align-items:flex-start;gap:6px}
+.card .nm{font-weight:600;font-size:var(--t-m);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:none;padding:0;text-align:left;cursor:pointer;border-radius:4px}
+.card .sub{color:var(--mute);font-size:var(--t-xs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .foot{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;align-content:flex-end}
+.kebab{border:0;background:none;border-radius:7px;width:30px;height:28px;cursor:pointer;color:var(--mute);font-weight:800;letter-spacing:1px;flex:none;margin:-4px -4px 0 0}
+.kebab:hover{background:var(--col);color:var(--ink)}
+.ownr{width:22px;height:22px;border-radius:50%;background:var(--col);color:var(--ink);font-size:12px;font-weight:600;display:inline-grid;place-items:center;flex:none}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;font-weight:600;max-width:100%;overflow-wrap:anywhere}
+.tag.due{background:var(--asoft);color:var(--amber)}.tag.late{background:var(--rsoft);color:var(--red)}.tag.cold{background:var(--col);color:var(--mute);border:1px dashed var(--line)}
+.tag.val{background:var(--soft);color:var(--gtext)}.tag.ok{background:var(--soft);color:var(--gtext)}
+.tag.hot{background:var(--rsoft);color:var(--red)}.tag.warm{background:var(--asoft);color:var(--amber)}.tag.cool{background:var(--col);color:var(--mute)}
+.empty{color:var(--mute);font-size:var(--t-s);padding:var(--s3) var(--s1)}
+/* lists */
+.row{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.row:last-child{border:0}
+.row .g{flex:1 1 220px}.row small{color:var(--mute);display:block;font-size:var(--t-xs)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.when{white-space:nowrap;font-weight:600;color:var(--amber)}.when.late{color:var(--red)}
+.resch{display:flex;flex-wrap:wrap;gap:var(--s2);width:100%;padding:var(--s2);background:var(--col);border-radius:9px}
+.kind{font-size:12px;border-radius:6px;padding:1px 7px;background:var(--col);color:var(--mute);white-space:nowrap;font-weight:600}
+.kind.nudge{background:var(--asoft);color:var(--amber)}.kind.digest{background:var(--soft);color:var(--gtext)}.kind.alert{background:var(--rsoft);color:var(--red)}
+.ob{white-space:pre-wrap;font-size:var(--t-s);margin-top:4px;overflow-wrap:anywhere}
+/* insights */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s3)}
+.panel h3{font-size:var(--t-m);font-weight:600;margin-bottom:var(--s2)}
+.big{font-size:var(--t-xl);font-weight:800;letter-spacing:-.02em}
+.hb{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:var(--t-s)}
+.hb .tr{background:var(--col);border-radius:5px;height:14px;overflow:hidden}.hb .fl{background:var(--brand);height:100%;border-radius:5px}
+.hb .fl.l{background:var(--red)}.hb b{font-variant-numeric:tabular-nums;text-align:right}
+table{border-collapse:collapse;width:100%;font-size:var(--t-s)}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+/* drawer, menu, dialog, toast */
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--panel);border-left:1px solid var(--line);box-shadow:-12px 0 30px -12px #0004;padding:var(--s5) var(--s5) var(--s6);overflow:auto;transform:translateX(105%);transition:transform .2s,visibility .2s;z-index:30;visibility:hidden}
+#drawer.open{transform:none;visibility:visible}
+#drawer h2{font-size:var(--t-xl);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.meta{color:var(--mute);margin:6px 0 var(--s3);font-size:var(--t-s)}
+.stg{display:flex;flex-wrap:wrap;gap:6px}
+.sec{font-size:var(--t-s);font-weight:600;color:var(--mute);margin:var(--s5) 0 var(--s2)}
+.fm{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s2)}.fm input[name=text],.fm .grow{flex:1 1 160px}
+.why{font-size:var(--t-xs);color:var(--mute);margin-top:var(--s2)}
+.tl{list-style:none;margin:var(--s3) 0 0;padding:0}
+.tl li{border-left:2px solid var(--line);padding:6px 0 8px 14px;font-size:var(--t-s);position:relative}
+.tl li::before{content:"";position:absolute;left:-6px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--line)}
+.tl li.inbound::before{background:var(--brand)}.tl li.stage::before{background:var(--amber)}.tl li.reminder::before{background:var(--red)}
+.tl small{display:block;color:var(--mute);font-size:12.5px}
+#menu{position:fixed;z-index:35;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px -12px #0005;padding:6px;min-width:210px;max-height:70vh;overflow:auto}
+#menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:var(--t-s);min-height:36px}
+#menu button:hover,#menu button:focus-visible{background:var(--col);outline:none}
+#menu .lbl{font-size:12px;color:var(--mute);padding:6px 10px 2px;font-weight:600}
+#menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:var(--s5);width:min(460px,calc(100% - 32px))}
+dialog::backdrop{background:#0006}
+dialog h3{font-size:var(--t-l);font-weight:800;margin-bottom:var(--s2)}
+dialog .acts{justify-content:flex-end;margin-top:var(--s4)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:none;align-items:center;gap:12px;z-index:40;max-width:calc(100% - 32px);font-size:var(--t-s)}
+#toast.show{display:flex}#toast button{background:var(--btn);color:var(--gink);border:0;border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:600}
+@media(max-width:759px){.stagebar{display:flex}.board{grid-template-columns:minmax(0,1fr);overflow:visible}.col:not(.cur){display:none}.col h3{display:none}}
+@media(max-width:600px){.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tab{flex:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:last-child{grid-column:1/-1}.clock{margin-left:0;width:100%}.now{flex:1 0 100%;padding:0}.phone{height:calc(100svh - 190px);min-height:520px}#drawer{padding:var(--s4)}.hb{grid-template-columns:5.5em minmax(0,1fr) auto}}
+/* hosted app: sign-in, settings, pagination, live mode without the simulator */
+.login{max-width:400px;margin:10vh auto;padding:var(--s5)}
+.login h1{font-size:var(--t-xl);font-weight:800;margin:var(--s3) 0 var(--s2)}
+.login form{display:grid;gap:var(--s3);margin-top:var(--s4)}
+.err{background:var(--rsoft);color:var(--red);border-radius:9px;padding:8px 12px;font-size:var(--t-s)}
+.app.nochat{grid-template-columns:minmax(0,1fr)!important}.app.nochat #chatcol{display:none}
+body.nochat .switch{display:none}
+.more{width:100%;margin-top:2px}
+.set{display:grid;gap:var(--s3)}.set fieldset{border:1px solid var(--line);border-radius:10px;padding:var(--s3);display:grid;gap:var(--s2)}
+.set legend{font-weight:600;font-size:var(--t-s);padding:0 4px}
+.set .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--s2)}
+.set textarea{min-height:70px;resize:vertical}
+dialog.wide{width:min(640px,calc(100% - 32px));max-height:88vh}
+.loading{opacity:.6;pointer-events:none}
+.offline{background:var(--asoft);color:var(--amber);font-size:var(--t-xs);font-weight:600;border-radius:99px;padding:2px 9px}
+</style>
+</head>
+<body data-view="chat">
+<div id="login" class="hide"></div>
+<div id="shell" class="hide">
+<header id="header"></header>
+<nav class="switch" aria-label="View">
+  <button class="btn" data-view="chat">WhatsApp</button>
+  <button class="btn" data-view="work">Workspace</button>
+</nav>
+<div class="app" id="app">
+  <section id="chatcol" aria-label="WhatsApp simulator">
+    <div class="who" id="who" role="group" aria-label="Who is texting"></div>
+    <div class="phone">
+      <div class="bar"><div class="av" aria-hidden="true">n.</div><div><b id="barT">Nudge</b><small id="barS"></small></div></div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="sugg"><span id="suggL">Suggestions</span><button type="button" id="suggT" aria-expanded="true">Hide</button></div>
+      <div class="chips" id="chips"></div>
+      <form class="compose" id="compose"><textarea id="say" rows="1" autocomplete="off" aria-label="Message" aria-describedby="kbd"></textarea><button class="send" id="sendB" aria-label="Send" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></button></form>
+      <div class="kbd" id="kbd">Enter to send · Shift + Enter for a new line</div>
+    </div>
+  </section>
+  <section id="work" aria-label="Workspace">
+    <div class="whoami"><h2>Sales pipeline</h2><span id="actor"></span></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <p class="desc" id="desc"></p>
+    <div id="view" role="tabpanel"></div>
+  </section>
+</div>
+</div>
+<aside id="drawer" aria-label="Lead details" tabindex="-1"></aside>
+<div id="menu" class="hide" role="menu"></div>
+<dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="acts" id="dlgA"></div></dialog>
+<div id="toast" role="status"><span id="toastT"></span><button id="toastB">View</button></div>
+<input type="file" id="restoreF" accept="application/json,.json" class="hide">
+<script>
+(() => {
+"use strict";
+globalThis.NUDGE_MODE = 'local';
+const __m = {};
+// ---- web/js/lib/state.js
+__m["web/js/lib/state.js"] = (() => {
+
+// A small, predictable state container: one immutable state object, explicit updates, and subscriptions to *slices*.
+// A view re-renders only when the slice it selects actually changes (shallow comparison), not on every update.
+const shallowEqual = (a, b) => {
+  if (Object.is(a, b)) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+  const ka = Object.keys(a), kb = Object.keys(b);
+  return ka.length === kb.length && ka.every((k) => Object.is(a[k], b[k]));
+};
+
+function createState(initial) {
+  let state = initial;
+  const subs = new Set();
+  let batching = 0, dirty = false;
+
+  const notify = () => { for (const s of [...subs]) s(state); };
+  const get = () => state;
+
+  /** set({ key: value }) or set((s) => ({ key: value })): shallow-merges at the top level. */
+  function set(patch) {
+    const next = typeof patch === 'function' ? patch(state) : patch;
+    if (!next) return;
+    state = { ...state, ...next };
+    if (batching) dirty = true; else notify();
+  }
+  /** Merge into one nested object, e.g. patch('ui', { tab: 'board' }). */
+  const patch = (key, value) => set({ [key]: { ...state[key], ...value } });
+
+  /** Run several updates and notify once. */
+  function batch(fn) {
+    batching++;
+    try { return fn(); } finally { if (--batching === 0 && dirty) { dirty = false; notify(); } }
+  }
+
+  /** Call fn(slice, state) now and whenever selector(state) changes. Returns an unsubscribe function. */
+  function select(selector, fn, eq = shallowEqual) {
+    let last = selector(state);
+    const sub = (st) => { const v = selector(st); if (!eq(v, last)) { last = v; fn(v, st); } };
+    subs.add(sub);
+    fn(last, state);
+    return () => subs.delete(sub);
+  }
+
+  return { get, set, patch, batch, select };
+}
+
+return { shallowEqual, createState };
+})();
+// ---- web/js/lib/dom.js
+__m["web/js/lib/dom.js"] = (() => {
+
+// DOM helpers shared by the views. All user data goes through esc() before it reaches innerHTML.
+const $ = (s, root = document) => root.querySelector(s);
+const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// WhatsApp-style formatting (*bold*, _italic_, wa.me links) on already-escaped text.
+const wa = (t) => esc(t)
+  .replace(/\*([^*\n]+)\*/g, '<b>$1</b>')
+  .replace(/(^|[\s(])_([^_\n]+)_/g, '$1<i>$2</i>')
+  .replace(/wa\.me\/(\d+)/g, '<a href="https://wa.me/$1" target="_blank" rel="noopener">wa.me/$1</a>');
+const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+
+/** Replace a container's HTML, keeping focus and caret on the same control (by id) if it was inside. */
+function morph(el, html) {
+  const a = document.activeElement, id = el.contains(a) ? a?.id : null;
+  const pos = id && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : null;
+  el.innerHTML = html;
+  if (id) {
+    const b = document.getElementById(id);
+    if (b) { b.focus({ preventScroll: true }); if (pos && b.setSelectionRange) try { b.setSelectionRange(...pos); } catch { /* not a text control */ } }
+  }
+}
+
+/** Delegated event handling: on(root, 'click', '[data-x]', (el, e) => …). */
+function on(root, type, selector, fn) {
+  root.addEventListener(type, (e) => {
+    const el = e.target.closest?.(selector);
+    if (el && root.contains(el)) fn(el, e);
+  });
+}
+
+return { $, $$, esc, wa, plural, morph, on };
+})();
+// ---- src/core/when.js
+__m["src/core/when.js"] = (() => {
+
+// Natural-language date parsing for reminders: "tomorrow 5pm", "in 3 days", "monday", "5:30pm".
+// All times are computed in the business's local zone (offsetMin from UTC) and returned as UTC ms.
+
+const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+const UNITS = {
+  min: 60e3, mins: 60e3, minute: 60e3, minutes: 60e3,
+  h: 3600e3, hr: 3600e3, hrs: 3600e3, hour: 3600e3, hours: 3600e3,
+  d: 'day', day: 'day', days: 'day',
+  w: 'week', wk: 'week', week: 'week', weeks: 'week',
+};
+
+function clean(t) {
+  return (t || '').toLowerCase().replace(/[,.;]+$/, '');
+}
+
+// opts (from config.reminders): defaultHour for a day with no time, todayDefaultHour / lateCutoffHour for "today".
+function parseWhen(tokens, now, offsetMin = 0, opts = {}) {
+  const { defaultHour = 10, todayDefaultHour = 17, lateCutoffHour = 16 } = opts;
+  const local = new Date(now + offsetMin * 60000);
+  const curMin = local.getUTCHours() * 60 + local.getUTCMinutes();
+  const curWd = local.getUTCDay();
+  let dayOffset = null;
+  let weekday = null;
+  let minutes = null;
+  let relMs = null;
+  let used = 0;
+
+  // Recognise one token (or a small group) starting at i. Returns tokens consumed (0 = none).
+  const rec = (i) => {
+    const t = clean(tokens[i]);
+    const n = clean(tokens[i + 1]);
+    if (!t) return 0;
+    if (t === 'today') { dayOffset = 0; return 1; }
+    if (t === 'tonight') { dayOffset = 0; minutes = minutes ?? 20 * 60; return 1; }
+    if (['tomorrow', 'tmrw', 'tmr', 'tom'].includes(t)) { dayOffset = 1; return 1; }
+    if (t === 'morning') { minutes = 9 * 60; return 1; }
+    if (t === 'noon') { minutes = 12 * 60; return 1; }
+    if (t === 'afternoon') { minutes = 15 * 60; return 1; }
+    if (t === 'evening') { minutes = 18 * 60; return 1; }
+    if (t === 'next' && n === 'week') { dayOffset = 7; return 2; }
+    if (t === 'next' && DAYS.some((d) => d.startsWith(n) && n.length >= 3)) return rec(i + 1) ? 2 : 0;
+    const wd = DAYS.findIndex((d) => t.length >= 3 && d.startsWith(t));
+    if (wd >= 0) { weekday = wd; return 1; }
+    if (t === 'in' && /^\d+$/.test(n) && UNITS[clean(tokens[i + 2])]) {
+      const u = UNITS[clean(tokens[i + 2])];
+      const k = parseInt(n, 10);
+      if (u === 'day') dayOffset = (dayOffset ?? 0) + k;
+      else if (u === 'week') dayOffset = (dayOffset ?? 0) + k * 7;
+      else relMs = k * u;
+      return 3;
+    }
+    let m = t.match(/^(\d{1,2})(?::(\d{2}))?(am|pm)$/);
+    if (m) {
+      let h = parseInt(m[1], 10) % 12;
+      if (m[3] === 'pm') h += 12;
+      minutes = h * 60 + parseInt(m[2] || '0', 10);
+      return 1;
+    }
+    m = t.match(/^(\d{1,2})$/);
+    if (m && (n === 'am' || n === 'pm')) {
+      let h = parseInt(m[1], 10) % 12;
+      if (n === 'pm') h += 12;
+      minutes = h * 60;
+      return 2;
+    }
+    m = t.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+    if (m) { minutes = parseInt(m[1], 10) * 60 + parseInt(m[2], 10); return 1; }
+    if ((t === 'at' || t === 'on' || t === 'by') && n) {
+      const k = rec(i + 1);
+      if (k) return k + 1;
+    }
+    return 0;
+  };
+
+  let i = 0;
+  while (i < tokens.length) {
+    const k = rec(i);
+    if (!k) break;
+    i += k;
+  }
+  used = i;
+  if (!used) return null;
+
+  if (relMs != null) return { ts: now + relMs, used };
+
+  if (dayOffset == null && weekday != null) dayOffset = ((weekday - curWd + 6) % 7) + 1;
+  if (dayOffset == null) {
+    // time only: today if still ahead, otherwise tomorrow
+    dayOffset = minutes != null && minutes <= curMin ? 1 : 0;
+  }
+  if (minutes == null) {
+    if (dayOffset === 0) {
+      // "today" with no time: 5pm, or an hour from now if already late
+      if (curMin < lateCutoffHour * 60) minutes = todayDefaultHour * 60;
+      else return { ts: now + 3600e3, used };
+    } else minutes = defaultHour * 60;
+  }
+  const ts = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + dayOffset, 0, minutes) - offsetMin * 60000;
+  return { ts, used };
+}
+
+function formatWhen(ts, now, offsetMin = 0) {
+  const L = new Date(ts + offsetMin * 60000);
+  const N = new Date(now + offsetMin * 60000);
+  const day0 = (d) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  const diff = Math.round((day0(L) - day0(N)) / 86400e3);
+  let h = L.getUTCHours();
+  const mi = String(L.getUTCMinutes()).padStart(2, '0');
+  const ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  const time = `${h}:${mi} ${ap}`;
+  const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  let label;
+  if (diff === 0) label = 'today';
+  else if (diff === 1) label = 'tomorrow';
+  else if (diff === -1) label = 'yesterday';
+  else if (diff > 1 && diff < 7) label = names[L.getUTCDay()];
+  else label = `${names[L.getUTCDay()]} ${L.getUTCDate()} ${months[L.getUTCMonth()]}`;
+  return `${label} ${time}`;
+}
+
+function localDayRange(now, offsetMin = 0) {
+  const L = new Date(now + offsetMin * 60000);
+  const start = Date.UTC(L.getUTCFullYear(), L.getUTCMonth(), L.getUTCDate()) - offsetMin * 60000;
+  return [start, start + 86400e3];
+}
+
+// UTC ms for `hour:00` local time, `days` days from today.
+function atLocalHour(now, offsetMin, days, hour) {
+  const [start] = localDayRange(now, offsetMin);
+  return start + days * 86400e3 + hour * 3600e3;
+}
+
+function localHour(now, offsetMin = 0) {
+  return new Date(now + offsetMin * 60000).getUTCHours();
+}
+
+function localDateKey(now, offsetMin = 0) {
+  return new Date(now + offsetMin * 60000).toISOString().slice(0, 10);
+}
+
+return { parseWhen, formatWhen, localDayRange, atLocalHour, localHour, localDateKey };
+})();
+// ---- src/core/format.js
+__m["src/core/format.js"] = (() => {
+
+// Formatting shared by the bot, the server and the web app. Driven by config.business.
+
+function normPhone(config, raw) {
+  let d = String(raw ?? '').replace(/\D/g, '');
+  if (!d) return null;
+  d = d.replace(/^0+/, '');
+  const cc = String(config.business.countryCode || '');
+  if (d.length === 10 && cc) d = cc + d;
+  return d.length >= 7 && d.length <= 15 ? d : null;
+}
+
+function fmtPhone(config, p) {
+  if (!p) return '';
+  const cc = String(config.business.countryCode || '');
+  if (cc && p.startsWith(cc) && p.length === cc.length + 10) {
+    const n = p.slice(cc.length);
+    return `+${cc} ${n.slice(0, 5)} ${n.slice(5)}`;
+  }
+  return '+' + p;
+}
+
+const fmtCache = new Map();
+function money(config, v) {
+  if (!v) return '';
+  const { locale, currency } = config.business;
+  const key = locale + currency;
+  if (!fmtCache.has(key)) {
+    try { fmtCache.set(key, new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 })); }
+    catch { fmtCache.set(key, new Intl.NumberFormat('en', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })); }
+  }
+  return fmtCache.get(key).format(v);
+}
+
+// "12,500", "₹12,500", "rs 3k", "$4.5k" → number (or null).
+function parseAmount(text) {
+  const m = String(text).match(/(?:\p{Sc}|rs\.?|inr|usd|eur|gbp)?\s*(\d[\d,]*(?:\.\d+)?)\s*(k)?\b/iu);
+  if (!m) return null;
+  return { value: parseFloat(m[1].replace(/,/g, '')) * (m[2] ? 1000 : 1), match: m[0] };
+}
+
+return { normPhone, fmtPhone, money, parseAmount };
+})();
+// ---- src/core/errors.js
+__m["src/core/errors.js"] = (() => {
+
+// Typed domain errors. The HTTP layer maps `status`; the bot and UI show `message`.
+class DomainError extends Error {
+  constructor(code, message, status = 400, extra = {}) {
+    super(message);
+    this.name = 'DomainError';
+    this.code = code;
+    this.status = status;
+    Object.assign(this, extra);
+  }
+}
+
+const invalid = (message, extra) => new DomainError('invalid', message, 400, extra);
+const forbidden = (message = 'You do not have permission to do that.') => new DomainError('forbidden', message, 403);
+const notFound = (message = 'Not found.') => new DomainError('not_found', message, 404);
+const conflict = (message, extra) => new DomainError('conflict', message, 409, extra);
+const unauthenticated = (message = 'Please sign in.') => new DomainError('unauthenticated', message, 401);
+
+return { DomainError, invalid, forbidden, notFound, conflict, unauthenticated };
+})();
+// ---- src/core/config.js
+__m["src/core/config.js"] = (() => {
+const { invalid } = __m["src/core/errors.js"];
+// Business rules as data. Every business can override these (config file, env, or the owner's Settings screen);
+// code reads them through the helpers below instead of hard-coding stages, scores or times.
+
+
+const PERMISSIONS = [
+  'read', 'lead.create', 'lead.update', 'lead.assign', 'lead.move', 'lead.note', 'lead.delete',
+  'reminder.manage', 'undo', 'data.export', 'data.backup', 'data.restore', 'config.update', 'team.manage', 'simulate',
+];
+
+const DEFAULT_CONFIG = Object.freeze({
+  business: { name: 'My business', currency: 'INR', locale: 'en-IN', countryCode: '91', tzOffsetMin: 330 },
+  // Pipeline stages, in board order. Open stages carry a base priority score; `won` and `lost` are required end states.
+  stages: [
+    { id: 'new', label: 'New', icon: '🆕', open: true, score: 35 },
+    { id: 'talking', label: 'Talking', icon: '💬', open: true, score: 50 },
+    { id: 'quoted', label: 'Quoted', icon: '📄', open: true, score: 62 },
+    { id: 'won', label: 'Won', icon: '✅' },
+    { id: 'lost', label: 'Lost', icon: '❌' },
+  ],
+  lostReasons: ['Price', 'Timing', 'Chose a competitor', 'No response'],
+  reminders: { defaultHour: 10, todayDefaultHour: 17, lateCutoffHour: 16, snoozeMinutes: 60, tomorrowHour: 10 },
+  // Morning digest hour (-1 = off) and when a lead counts as "going cold".
+  digest: { hour: 9, staleDays: 3, coldStages: ['talking', 'quoted'] },
+  // Lead priority (0–100): base score by stage plus these adjustments.
+  scoring: { active24h: 12, active3d: 4, quietPerDay: 4, quietMax: 25, overdue: 12, dueSoon: 8, scheduled: 4, noFollowUp: 8, inbound: 6, hot: 65, warm: 45 },
+  autoReply: "Thanks for reaching out! We'll get back to you shortly. 🙏",
+  joinCode: '',
+  roles: {
+    owner: ['*'],
+    member: ['read', 'lead.create', 'lead.update', 'lead.assign', 'lead.move', 'lead.note', 'reminder.manage', 'undo', 'data.export', 'simulate'],
+  },
+});
+
+const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+
+// Deep merge: objects merge, arrays and scalars replace.
+function mergeConfig(base, ...overrides) {
+  let out = structuredClone(base);
+  for (const o of overrides) {
+    if (!isObj(o)) continue;
+    const walk = (dst, src) => {
+      for (const [k, v] of Object.entries(src)) {
+        if (v === undefined) continue;
+        if (isObj(v) && isObj(dst[k])) walk(dst[k], v);
+        else dst[k] = structuredClone(v);
+      }
+    };
+    walk(out, o);
+  }
+  return validateConfig(out);
+}
+
+const num = (v, lo, hi, name) => {
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < lo || v > hi) throw invalid(`${name} must be a number from ${lo} to ${hi}.`);
+};
+const str = (v, max, name) => {
+  if (typeof v !== 'string' || !v.trim() || v.length > max) throw invalid(`${name} must be text up to ${max} characters.`);
+};
+
+function validateConfig(c) {
+  str(c.business?.name, 60, 'Business name');
+  str(c.business.currency, 3, 'Currency');
+  num(c.business.tzOffsetMin, -720, 840, 'Time-zone offset');
+  if (!/^\d{0,4}$/.test(String(c.business.countryCode))) throw invalid('Country code must be digits.');
+  if (!Array.isArray(c.stages) || c.stages.length < 3 || c.stages.length > 10) throw invalid('Between 3 and 10 stages are needed.');
+  const ids = new Set();
+  for (const s of c.stages) {
+    if (!/^[a-z][a-z0-9_-]{0,23}$/.test(s.id || '')) throw invalid(`Stage id "${s.id}" must be lowercase letters, digits, - or _.`);
+    if (ids.has(s.id)) throw invalid(`Stage "${s.id}" appears twice.`);
+    ids.add(s.id);
+    str(s.label, 24, `Label of stage ${s.id}`);
+    if (s.open) num(s.score ?? 0, 0, 100, `Score of stage ${s.id}`);
+  }
+  if (!ids.has('won') || !ids.has('lost')) throw invalid('Stages must include "won" and "lost".');
+  if (c.stages.find((s) => s.id === 'won').open || c.stages.find((s) => s.id === 'lost').open) throw invalid('"won" and "lost" cannot be open stages.');
+  if (!c.stages.some((s) => s.open)) throw invalid('At least one open stage is needed.');
+  if (!Array.isArray(c.lostReasons) || c.lostReasons.length > 12) throw invalid('Up to 12 lost reasons.');
+  c.lostReasons.forEach((r) => str(r, 40, 'Lost reason'));
+  const r = c.reminders;
+  ['defaultHour', 'todayDefaultHour', 'lateCutoffHour', 'tomorrowHour'].forEach((k) => num(r[k], 0, 23, `Reminder ${k}`));
+  num(r.snoozeMinutes, 5, 7 * 24 * 60, 'Snooze minutes');
+  num(c.digest.hour, -1, 23, 'Digest hour');
+  num(c.digest.staleDays, 1, 60, 'Days before a lead goes cold');
+  if (!Array.isArray(c.digest.coldStages) || c.digest.coldStages.some((s) => !ids.has(s))) throw invalid('Cold stages must be existing stage ids.');
+  for (const [k, v] of Object.entries(c.scoring)) num(v, 0, 100, `Scoring ${k}`);
+  if (c.scoring.warm > c.scoring.hot) throw invalid('The "warm" threshold must not be above "hot".');
+  if (typeof c.autoReply !== 'string' || c.autoReply.length > 500) throw invalid('Auto-reply must be up to 500 characters.');
+  for (const [role, perms] of Object.entries(c.roles || {})) {
+    if (!Array.isArray(perms) || perms.some((p) => p !== '*' && !PERMISSIONS.includes(p))) throw invalid(`Unknown permission in role ${role}.`);
+  }
+  if (!c.roles?.owner?.includes('*')) throw invalid('The owner role must keep all permissions.');
+  return c;
+}
+
+// What the owner may change from the Settings screen (roles and time zone stay with the deployment).
+const EDITABLE_KEYS = ['business.name', 'stages', 'lostReasons', 'reminders', 'digest', 'scoring', 'autoReply'];
+
+const stageOf = (c, id) => c.stages.find((s) => s.id === id);
+const stageLabel = (c, id) => stageOf(c, id)?.label || id;
+const stageIds = (c) => c.stages.map((s) => s.id);
+const openStageIds = (c) => c.stages.filter((s) => s.open).map((s) => s.id);
+const isOpen = (c, id) => !!stageOf(c, id)?.open;
+
+return { PERMISSIONS, DEFAULT_CONFIG, mergeConfig, validateConfig, EDITABLE_KEYS, stageOf, stageLabel, stageIds, openStageIds, isOpen };
+})();
+// ---- web/js/lib/format.js
+__m["web/js/lib/format.js"] = (() => {
+const { formatWhen } = __m["src/core/when.js"];
+const { money: fmtMoney, fmtPhone, normPhone } = __m["src/core/format.js"];
+const { stageLabel } = __m["src/core/config.js"];
+// Display formatting driven by the business config (currency, locale, time zone) rather than hard-coded values.
+
+
+
+
+const DAY = 864e5;
+const cap = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
+
+function createFormat(getConfig, getTeam, now) {
+  const off = () => getConfig().business.tzOffsetMin;
+  const loc = () => getConfig().business.locale;
+  // Dates are shown in the business's time zone, whatever the viewer's computer says.
+  const local = (ts, opts) => new Date(ts + off() * 6e4).toLocaleString(loc(), { ...opts, timeZone: 'UTC' });
+  const pad = (n) => String(n).padStart(2, '0');
+  return {
+    money: (v) => fmtMoney(getConfig(), v || 0),
+    phone: (p) => fmtPhone(getConfig(), p),
+    normPhone: (p) => normPhone(getConfig(), p),
+    stage: (id) => stageLabel(getConfig(), id),
+    when: (ts) => cap(formatWhen(ts, now(), off())),
+    full: (ts) => local(ts, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }),
+    time: (ts) => local(ts, { hour: 'numeric', minute: '2-digit' }),
+    date: (ts) => local(ts, { weekday: 'short', day: 'numeric', month: 'short' }),
+    day: (ts) => { const t = formatWhen(ts, now(), off()).split(' '); t.splice(-2); return cap(t.join(' ')); },
+    rel: (ts) => {
+      const d = ts - now(), a = Math.abs(d);
+      const u = a < 36e5 ? Math.max(1, Math.round(a / 6e4)) + ' min' : a < DAY ? Math.round(a / 36e5) + ' h' : Math.round(a / DAY) + ' d';
+      return d >= 0 ? 'in ' + u : u + ' ago';
+    },
+    tzLabel: () => { const m = off(), s = m < 0 ? '-' : '+', a = Math.abs(m); return `UTC${s}${Math.floor(a / 60)}${a % 60 ? ':' + pad(a % 60) : ''}`; },
+    /** <input type=datetime-local> value for ts in business time, and back. */
+    toInput: (ts) => { const d = new Date(ts + off() * 6e4); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; },
+    fromInput: (v) => { const m = String(v).match(/^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) - off() * 6e4 : NaN; },
+    /** Today/tomorrow at a local hour, as a timestamp. */
+    atHour: (days, hour) => { const d = new Date(now() + off() * 6e4); d.setUTCDate(d.getUTCDate() + days); d.setUTCHours(hour, 0, 0, 0); return +d - off() * 6e4; },
+    nameOf: (p, fallback) => getTeam().find((t) => t.phone === p)?.name || fallback || (p ? fmtPhone(getConfig(), p) : ''),
+  };
+}
+
+return { createFormat };
+})();
+// ---- src/data/memstore.js
+__m["src/data/memstore.js"] = (() => {
+
+// In-memory store with the same interface as sqlite.js. Used by the browser demo and by tests.
+// Keeps index maps (by id, by phone, reminders/events by lead) so lookups do not scan every record.
+// State is plain JSON: openMemStore(store.toJSON()) restores it.
+
+function openMemStore(saved) {
+  const d = saved?.format === 'nudge-mem' ? structuredClone(saved) : {
+    format: 'nudge-mem', v: 2, seq: { contacts: 0, events: 0, reminders: 0, outbox: 0 },
+    team: [], contacts: [], events: [], reminders: [], outbox: [], meta: {},
+  };
+  let version = 0;
+  const bump = () => { version++; };
+  let byId, byPhone, remBy, evBy, remById, evById;
+  function reindex() {
+    byId = new Map(d.contacts.map((c) => [c.id, c]));
+    byPhone = new Map(d.contacts.filter((c) => c.phone).map((c) => [c.phone, c]));
+    remById = new Map(d.reminders.map((r) => [r.id, r]));
+    evById = new Map(d.events.map((e) => [e.id, e]));
+    remBy = new Map(); evBy = new Map();
+    for (const r of d.reminders) (remBy.get(r.contact_id) || remBy.set(r.contact_id, []).get(r.contact_id)).push(r);
+    for (const e of d.events) (evBy.get(e.contact_id) || evBy.set(e.contact_id, []).get(e.contact_id)).push(e);
+  }
+  reindex();
+
+  const next = (t) => ++d.seq[t];
+  const copy = (o) => (o ? { ...o } : undefined);
+  const byDue = (a, b) => a.due - b.due || a.id - b.id;
+  const open = (cid) => (remBy.get(cid) || []).filter((r) => !r.done);
+  const nextRem = (cid) => open(cid).sort(byDue)[0];
+  const withContact = (r) => { const c = byId.get(r.contact_id); return { ...r, cname: c?.name, cphone: c?.phone ?? null }; };
+  const openRems = () => d.reminders.filter((r) => !r.done);
+  const ownerOk = (owner) => (r) => !owner || r.owner === owner;
+
+  const s = {
+    toJSON: () => d,
+    version: () => version,
+    transaction: (fn) => fn(),
+
+    // ---------- team ----------
+    addTeam(phone, name, now, role = 'member') {
+      const t = d.team.find((x) => x.phone === phone);
+      if (t) { t.name = name; if (role) t.role = role; } else d.team.push({ phone, name, role, created: now, pass_hash: null });
+      bump();
+    },
+    team: () => [...d.team].sort((a, b) => a.created - b.created).map(({ pass_hash, ...t }) => t),
+    teamMember: (phone) => { const t = d.team.find((x) => x.phone === phone); if (!t) return undefined; const { pass_hash, ...rest } = t; return rest; },
+    setRole(phone, role) { const t = d.team.find((x) => x.phone === phone); if (t) { t.role = role; bump(); } },
+    setPassword(phone, hash) { const t = d.team.find((x) => x.phone === phone); if (t) t.pass_hash = hash; },
+    passwordHash: (phone) => d.team.find((x) => x.phone === phone)?.pass_hash || null,
+    removeTeam(phone) { d.team = d.team.filter((t) => t.phone !== phone); bump(); },
+
+    // ---------- contacts ----------
+    contactById: (id) => copy(byId.get(id)),
+    contactByPhone: (p) => copy(byPhone.get(p)),
+    allContacts: () => [...d.contacts].sort((a, b) => b.last_touch - a.last_touch || a.id - b.id).map(copy),
+    addContact({ name, phone = null, owner = null, stage = 'new', source = 'team' }, now) {
+      if (phone && byPhone.has(phone)) throw new Error('UNIQUE constraint failed: contacts.phone');
+      const c = { id: next('contacts'), name, phone, stage, value: 0, owner, source, lost_reason: null, created: now, updated: now, last_touch: now };
+      d.contacts.push(c); byId.set(c.id, c); if (phone) byPhone.set(phone, c);
+      bump();
+      return copy(c);
+    },
+    updateContact(id, patch) {
+      const c = byId.get(id); if (!c) return;
+      if ('phone' in patch && patch.phone !== c.phone) {
+        if (patch.phone && byPhone.has(patch.phone)) throw new Error('UNIQUE constraint failed: contacts.phone');
+        if (c.phone) byPhone.delete(c.phone);
+        if (patch.phone) byPhone.set(patch.phone, c);
+      }
+      for (const k of ['name', 'phone', 'owner']) if (k in patch) c[k] = patch[k];
+      bump();
+    },
+    touch(id, now) { const c = byId.get(id); if (c) { c.updated = now; c.last_touch = now; bump(); } },
+    setStage(id, stage, now, value, lostReason) {
+      const c = byId.get(id); if (!c) return;
+      c.stage = stage; c.updated = now;
+      if (value != null) c.value = value;
+      c.lost_reason = stage === 'lost' ? lostReason ?? null : null;
+      bump();
+    },
+    deleteContact(id) {
+      const c = byId.get(id); if (!c) return;
+      d.contacts = d.contacts.filter((x) => x.id !== id);
+      d.events = d.events.filter((e) => e.contact_id !== id);
+      d.reminders = d.reminders.filter((r) => r.contact_id !== id);
+      reindex(); bump();
+    },
+    exportContact: (id) => ({ contact: copy(byId.get(id)), events: (evBy.get(id) || []).map(copy), reminders: (remBy.get(id) || []).map(copy) }),
+    restoreContact({ contact, events, reminders }) {
+      d.contacts.push({ ...contact }); d.events.push(...events.map(copy)); d.reminders.push(...reminders.map(copy));
+      reindex(); bump();
+    },
+    searchContacts({ id, q, owner, overdueBefore, staleBefore, coldStages = [] } = {}) {
+      const qs = (q || '').toLowerCase(), qd = qs.replace(/\D/g, '');
+      const rows = [];
+      for (const c of id != null ? [byId.get(id)].filter(Boolean) : d.contacts) {
+        if (qs && !(c.name.toLowerCase().includes(qs) || (qd.length >= 3 && (c.phone || '').includes(qd)))) continue;
+        if (owner && owner !== 'all' && (owner === 'none' ? c.owner : c.owner !== owner)) continue;
+        const r = nextRem(c.id);
+        if (overdueBefore != null && !(r && r.due < overdueBefore)) continue;
+        if (staleBefore != null && !(coldStages.includes(c.stage) && c.last_touch < staleBefore && !r)) continue;
+        rows.push({ ...c, next_id: r?.id ?? null, next_due: r?.due ?? null, next_text: r?.text ?? null, next_owner: r?.owner ?? null, next_notified: r?.notified ?? null });
+      }
+      return rows.sort((a, b) => b.last_touch - a.last_touch || a.id - b.id);
+    },
+    staleLeads: (before, stages = ['talking', 'quoted'], limit = 10) => d.contacts
+      .filter((c) => stages.includes(c.stage) && c.last_touch < before && !open(c.id).length)
+      .sort((a, b) => a.last_touch - b.last_touch).slice(0, limit).map(copy),
+    coldCount: (before, stages) => d.contacts.filter((c) => stages.includes(c.stage) && c.last_touch < before && !open(c.id).length).length,
+
+    // ---------- events ----------
+    addEvent(contact_id, kind, text, by, ts) {
+      const e = { id: next('events'), contact_id, kind, text, by: by ?? null, ts };
+      d.events.push(e); evById.set(e.id, e);
+      (evBy.get(contact_id) || evBy.set(contact_id, []).get(contact_id)).push(e);
+      bump();
+      return e.id;
+    },
+    events: (cid, limit = 30) => [...(evBy.get(cid) || [])].sort((a, b) => b.ts - a.ts || b.id - a.id).slice(0, limit).map(copy),
+    removeEvent(id) {
+      const e = evById.get(id); if (!e) return;
+      d.events = d.events.filter((x) => x.id !== id); evById.delete(id);
+      evBy.set(e.contact_id, (evBy.get(e.contact_id) || []).filter((x) => x.id !== id));
+      bump();
+    },
+    activity({ by, before, limit = 50 } = {}) {
+      return d.events
+        .filter((e) => (!by || (by === 'system' ? !e.by : e.by === by)) && (before == null || e.ts < before))
+        .sort((a, b) => b.ts - a.ts || b.id - a.id).slice(0, limit)
+        .map((e) => ({ ...e, cname: byId.get(e.contact_id)?.name }));
+    },
+
+    // ---------- reminders ----------
+    addReminder(contact_id, owner, due, text) {
+      const r = { id: next('reminders'), contact_id, owner, due, text: text || '', done: 0, notified: 0, done_at: null };
+      d.reminders.push(r); remById.set(r.id, r);
+      (remBy.get(contact_id) || remBy.set(contact_id, []).get(contact_id)).push(r);
+      bump();
+      return r.id;
+    },
+    reminderById: (id) => { const r = remById.get(id); return r ? withContact(r) : undefined; },
+    openReminders: (cid) => open(cid).sort(byDue).map(copy),
+    doneReminders(cid, now) {
+      const ids = open(cid).map((r) => { r.done = 1; r.done_at = now; return r.id; });
+      if (ids.length) bump();
+      return ids;
+    },
+    reopenReminders(ids) { for (const id of ids) { const r = remById.get(id); if (r) { r.done = 0; r.done_at = null; } } bump(); },
+    completeReminder(id, now) { const r = remById.get(id); if (r) { r.done = 1; r.done_at = now; bump(); } },
+    rescheduleReminder(id, due, text, owner, notified = 0) {
+      const r = remById.get(id); if (!r) return;
+      r.due = due; r.notified = notified; r.done = 0; r.done_at = null;
+      if (text != null) r.text = text;
+      if (owner != null) r.owner = owner;
+      bump();
+    },
+    deleteReminder(id) {
+      const r = remById.get(id); if (!r) return;
+      d.reminders = d.reminders.filter((x) => x.id !== id); remById.delete(id);
+      remBy.set(r.contact_id, (remBy.get(r.contact_id) || []).filter((x) => x.id !== id));
+      bump();
+    },
+    dueReminders: (now) => openRems().filter((r) => !r.notified && r.due <= now).sort(byDue).map(withContact),
+    markNotified(id) { const r = remById.get(id); if (r) { r.notified = 1; bump(); } },
+    remindersBetween: (from, to, owner) => openRems().filter((r) => r.due < to && r.due >= from).filter(ownerOk(owner)).sort(byDue).map(withContact),
+    overdue: (before, owner) => openRems().filter((r) => r.due < before).filter(ownerOk(owner)).sort(byDue).map(withContact),
+    allOpenReminders: () => openRems().sort(byDue).map(withContact),
+    completedReminders: (limit = 20) => d.reminders.filter((r) => r.done).sort((a, b) => (b.done_at ?? 0) - (a.done_at ?? 0) || b.id - a.id).slice(0, limit).map(withContact),
+    reminderList({ group = 'all', owner, now, dayEnd, limit = 100 }) {
+      if (group === 'done') return d.reminders.filter((r) => r.done).filter(ownerOk(owner)).sort((a, b) => (b.done_at ?? 0) - (a.done_at ?? 0) || b.id - a.id).slice(0, limit).map(withContact);
+      const f = { overdue: (r) => r.due < now, today: (r) => r.due >= now && r.due < dayEnd, upcoming: (r) => r.due >= dayEnd, all: () => true }[group] || (() => true);
+      return openRems().filter(ownerOk(owner)).filter(f).sort(byDue).slice(0, limit).map(withContact);
+    },
+    reminderCounts({ now, dayEnd, owner }) {
+      const out = { overdue: 0, today: 0, upcoming: 0, done: 0 };
+      for (const r of d.reminders) {
+        if (owner && r.owner !== owner) continue;
+        if (r.done) out.done++;
+        else if (r.due < now) out.overdue++;
+        else if (r.due < dayEnd) out.today++;
+        else out.upcoming++;
+      }
+      return out;
+    },
+
+    // ---------- analytics (one pass) ----------
+    stats({ openStages = [] } = {}) {
+      const st = {}, src = {}, own = {}, lost = {};
+      for (const c of d.contacts) {
+        (st[c.stage] ||= { stage: c.stage, n: 0, value: 0 }).n++;
+        if (c.stage === 'won') st.won.value += c.value;
+        const so = (src[c.source] ||= { source: c.source, n: 0, won: 0, value: 0 }); so.n++;
+        if (c.stage === 'won') { so.won++; so.value += c.value; }
+        if (c.owner) {
+          const o = (own[c.owner] ||= { owner: c.owner, open: 0, won: 0, value: 0 });
+          if (openStages.includes(c.stage)) o.open++;
+          if (c.stage === 'won') { o.won++; o.value += c.value; }
+        }
+        if (c.stage === 'lost') { const k = c.lost_reason || 'No reason given'; lost[k] = (lost[k] || 0) + 1; }
+      }
+      return {
+        byStage: Object.values(st), bySource: Object.values(src), byOwner: Object.values(own),
+        lostReasons: Object.entries(lost).map(([reason, n]) => ({ reason, n })).sort((a, b) => b.n - a.n),
+      };
+    },
+
+    // ---------- outbox ----------
+    logOut(to, text, now, status, kind = 'reply') { d.outbox.push({ id: next('outbox'), to_phone: to, text, ts: now, status, kind }); bump(); },
+    outbox: ({ kind, limit = 50 } = {}) => {
+      const out = [];
+      for (let i = d.outbox.length - 1; i >= 0 && out.length < limit; i--) if (!kind || d.outbox[i].kind === kind) out.push(copy(d.outbox[i]));
+      return out;
+    },
+    outboxCounts: () => d.outbox.reduce((a, o) => ((a[o.kind] = (a[o.kind] || 0) + 1), a), {}),
+
+    // ---------- meta & bulk ----------
+    getMeta: (k) => d.meta[k],
+    setMeta(k, v) { d.meta[k] = String(v); },
+    exportAll: () => structuredClone({ team: s.team(), contacts: d.contacts, events: d.events, reminders: d.reminders, outbox: d.outbox }),
+    importAll(data) {
+      d.contacts = structuredClone(data.contacts || []); d.events = structuredClone(data.events || []);
+      d.reminders = structuredClone(data.reminders || []); d.outbox = structuredClone(data.outbox || []);
+      for (const t of ['contacts', 'events', 'reminders', 'outbox']) d.seq[t] = Math.max(0, ...d[t].map((x) => x.id));
+      reindex(); bump();
+    },
+  };
+  return s;
+}
+
+return { openMemStore };
+})();
+// ---- src/core/permissions.js
+__m["src/core/permissions.js"] = (() => {
+const { forbidden } = __m["src/core/errors.js"];
+// Role-based permissions, read from config. The same check runs in the server (authoritative) and in the UI
+// (only to hide or disable controls).
+
+
+function can(config, actor, perm) {
+  if (!actor) return false;
+  const list = config.roles?.[actor.role] || [];
+  return list.includes('*') || list.includes(perm);
+}
+
+const WHAT = {
+  'lead.delete': 'delete leads', 'data.restore': 'restore backups', 'data.backup': 'download full backups',
+  'config.update': 'change settings', 'team.manage': 'manage the team', 'simulate': 'use the simulator',
+};
+
+function assertCan(config, actor, perm) {
+  if (!can(config, actor, perm)) {
+    const owners = 'the owner';
+    throw forbidden(`Only ${owners} can ${WHAT[perm] || perm.replace('.', ' ')}.`);
+  }
+}
+
+return { can, assertCan };
+})();
+// ---- src/core/scoring.js
+__m["src/core/scoring.js"] = (() => {
+const { stageOf } = __m["src/core/config.js"];
+// Lead priority (0–100) with the reasons behind it. Pure function of a lead row, the clock and config.
+
+
+const DAY = 864e5;
+
+// lead: { stage, last_touch, source, next_due } (next_due = earliest open follow-up, or null)
+function scoreLead(config, lead, now) {
+  const st = stageOf(config, lead.stage);
+  if (!st?.open) return null;
+  const w = config.scoring;
+  let n = st.score ?? 40;
+  const why = [`${st.label} stage`];
+  const days = (now - lead.last_touch) / DAY;
+  if (days < 1) { n += w.active24h; why.push('active in the last 24 h'); }
+  else if (days < 3) { n += w.active3d; why.push(`last touched ${Math.floor(days)}d ago`); }
+  else { n -= Math.min(w.quietMax, Math.round(days * w.quietPerDay)); why.push(`quiet for ${Math.floor(days)} days`); }
+  if (lead.next_due != null) {
+    if (lead.next_due < now) { n += w.overdue; why.push('follow-up overdue'); }
+    else if (lead.next_due - now < DAY) { n += w.dueSoon; why.push('follow-up due within a day'); }
+    else { n += w.scheduled; why.push('follow-up scheduled'); }
+  } else { n -= w.noFollowUp; why.push('no follow-up set'); }
+  if (lead.source === 'whatsapp') { n += w.inbound; why.push('reached out themselves'); }
+  n = Math.max(0, Math.min(100, Math.round(n)));
+  const label = n >= w.hot ? 'Hot' : n >= w.warm ? 'Warm' : 'Cool';
+  return { n, label, why };
+}
+
+return { scoreLead };
+})();
+// ---- src/core/services.js
+__m["src/core/services.js"] = (() => {
+const { stageOf, stageLabel, isOpen, openStageIds, stageIds, mergeConfig, EDITABLE_KEYS } = __m["src/core/config.js"];
+const { invalid, notFound, conflict } = __m["src/core/errors.js"];
+const { assertCan, can } = __m["src/core/permissions.js"];
+const { PERMISSIONS } = __m["src/core/config.js"];
+const { formatWhen, localDayRange, atLocalHour } = __m["src/core/when.js"];
+const { money, normPhone } = __m["src/core/format.js"];
+const { scoreLead } = __m["src/core/scoring.js"];
+// Domain service layer: every business operation lives here, once. The WhatsApp bot, the HTTP API and the in-browser
+// demo all call these functions, so validation, permissions, audit events and undo behave the same everywhere.
+//
+// Undo is command-based: each mutation records a small list of inverse operations scoped to the records it touched
+// (never a copy of the whole dataset), on a bounded per-user stack.
+
+
+
+
+
+
+
+
+const DAY = 864e5;
+const text = (v, max, what, required = true) => {
+  const s = String(v ?? '').trim();
+  if (required && !s) throw invalid(`${what} is required.`);
+  if (s.length > max) throw invalid(`${what} must be at most ${max} characters.`);
+  return s;
+};
+const ts = (v, what = 'Time') => {
+  const n = typeof v === 'number' ? v : Date.parse(v);
+  if (!Number.isFinite(n)) throw invalid(`${what} is not a valid date and time.`);
+  return n;
+};
+
+function createServices({ store, config, now = () => Date.now(), historyLimit = 25 }) {
+  let cfg = config;
+  const history = new Map(); // actor phone → [{ label, inverse, at }]
+  const cache = new Map();
+
+  // Results that depend on data and the clock are cached until either changes (per minute).
+  const cached = (key, fn) => {
+    const stamp = `${store.version()}:${Math.floor(now() / 6e4)}`;
+    const hit = cache.get(key);
+    if (hit && hit.stamp === stamp) return hit.value;
+    const value = fn();
+    cache.set(key, { stamp, value });
+    if (cache.size > 200) cache.delete(cache.keys().next().value);
+    return value;
+  };
+
+  const off = () => cfg.business.tzOffsetMin;
+  const fmt = (t) => formatWhen(t, now(), off());
+  const lead = (id) => {
+    const c = store.contactById(Number(id));
+    if (!c) throw notFound('That lead no longer exists.');
+    return c;
+  };
+  const member = (phone, what = 'Owner') => {
+    if (phone == null || phone === '') return null;
+    if (!store.teamMember(String(phone))) throw invalid(`${what} must be someone on the team.`);
+    return String(phone);
+  };
+  const event = (cid, kind, body, by) => store.addEvent(cid, kind, body, by ?? null, now());
+  const remember = (actor, label, inverse) => {
+    const st = history.get(actor.phone) || [];
+    st.push({ label, inverse, at: now() });
+    if (st.length > historyLimit) st.shift();
+    history.set(actor.phone, st);
+  };
+  const done = (label, effects, extra = {}) => ({ label, effects, ...extra });
+
+  // ---------- mutations ----------
+  function addLead(actor, { name, phone, owner, note, source = 'team', via = 'web' } = {}) {
+    assertCan(cfg, actor, 'lead.create');
+    name = text(name, 80, 'Name').replace(/\s+/g, ' ');
+    const p = phone ? normPhone(cfg, phone) : null;
+    if (phone && String(phone).replace(/\D/g, '') && !p) throw invalid('That phone number does not look right.');
+    const existing = p && store.contactByPhone(p);
+    if (existing) throw conflict(`${existing.name} already has this number.`, { contact: existing });
+    const o = owner === undefined ? (store.teamMember(actor.phone) ? actor.phone : null) : member(owner);
+    if (o !== actor.phone && o != null) assertCan(cfg, actor, 'lead.assign');
+    const n = note ? text(note, 2000, 'Note', false) : '';
+    const firstStage = cfg.stages.find((s) => s.open).id;
+    const c = store.addContact({ name, phone: p, owner: o, stage: firstStage, source }, now());
+    event(c.id, 'created', `Added by ${actor.name}${via === 'web' ? ' on the web board' : ''}`, actor.phone);
+    if (n) event(c.id, 'note', n, actor.phone);
+    remember(actor, `Added ${name}`, [{ op: 'deleteContact', id: c.id }]);
+    return done(`Added ${name}`, [{ type: 'leadCreated', contact: store.contactById(c.id), note: n }], { contact: store.contactById(c.id) });
+  }
+
+  // A stranger messaged the business number: capture them as a lead. System action, not undoable.
+  function inbound(from, body, profileName) {
+    let c = store.contactByPhone(from);
+    const fresh = !c;
+    if (!c) {
+      const name = String(profileName || '').trim().slice(0, 80) || '+' + from;
+      c = store.addContact({ name, phone: from, owner: null, stage: cfg.stages.find((s) => s.open).id, source: 'whatsapp' }, now());
+      event(c.id, 'created', 'Messaged your WhatsApp number', null);
+    }
+    event(c.id, 'inbound', String(body).slice(0, 4000), null);
+    store.touch(c.id, now());
+    return { contact: store.contactById(c.id), fresh };
+  }
+
+  function updateLead(actor, id, patch = {}) {
+    const c = lead(id);
+    const next = {}, changes = [];
+    if (patch.name !== undefined || patch.phone !== undefined) assertCan(cfg, actor, 'lead.update');
+    if (patch.name !== undefined) {
+      const n = text(patch.name, 80, 'Name').replace(/\s+/g, ' ');
+      if (n !== c.name) { next.name = n; changes.push(`name to ${n}`); }
+    }
+    if (patch.phone !== undefined) {
+      const p = patch.phone ? normPhone(cfg, patch.phone) : null;
+      if (patch.phone && !p) throw invalid('That phone number does not look right.');
+      const other = p && store.contactByPhone(p);
+      if (other && other.id !== c.id) throw conflict(`${other.name} already has this number.`, { contact: other });
+      if (p !== c.phone) { next.phone = p; changes.push(`number to ${p ? '+' + p : 'none'}`); }
+    }
+    if (patch.owner !== undefined) {
+      assertCan(cfg, actor, 'lead.assign');
+      const o = member(patch.owner);
+      if (o !== c.owner) { next.owner = o; changes.push(`owner to ${o ? store.teamMember(o).name : 'unassigned'}`); }
+    }
+    if (!changes.length) return done('No changes', []);
+    store.updateContact(c.id, next);
+    event(c.id, 'note', `Changed ${changes.join(', ')}`, actor.phone);
+    store.touch(c.id, now());
+    const old = Object.fromEntries(Object.keys(next).map((k) => [k, c[k]]));
+    const label = next.owner !== undefined && changes.length === 1 ? `Assigned ${c.name} to ${next.owner ? store.teamMember(next.owner).name : 'nobody'}` : `Updated ${next.name || c.name}`;
+    remember(actor, label, [{ op: 'updateContact', id: c.id, patch: old }]);
+    return done(label, [{ type: 'leadUpdated', contact: store.contactById(c.id), changes }]);
+  }
+
+  function moveStage(actor, id, { stage, value, reason } = {}) {
+    assertCan(cfg, actor, 'lead.move');
+    const c = lead(id);
+    if (!stageOf(cfg, stage)) throw invalid(`Unknown stage. Use one of: ${stageIds(cfg).join(', ')}.`);
+    let v = null;
+    if (value != null && value !== '') {
+      v = Number(value);
+      if (!Number.isFinite(v) || v < 0 || v > 1e12) throw invalid('Deal value must be a positive number.');
+    }
+    const r = stage === 'lost' && reason ? text(reason, 200, 'Reason', false) : null;
+    const closed = isOpen(cfg, stage) ? [] : store.doneReminders(c.id, now());
+    store.setStage(c.id, stage, now(), v, r);
+    event(c.id, 'stage', `Moved to ${stageLabel(cfg, stage)}${v ? ' · ' + money(cfg, v) : ''}${r ? ' — ' + r : ''}`, actor.phone);
+    store.touch(c.id, now());
+    const label = stage === 'won' ? `${c.name} marked won${v ? ' · ' + money(cfg, v) : ''}` : stage === 'lost' ? `${c.name} marked lost` : `Moved ${c.name} to ${stageLabel(cfg, stage)}`;
+    remember(actor, label, [
+      { op: 'setStage', id: c.id, stage: c.stage, value: c.value, lost_reason: c.lost_reason },
+      { op: 'reopenReminders', ids: closed },
+    ]);
+    return done(label, [{ type: 'stageChanged', contact: store.contactById(c.id), from: c.stage, to: stage, value: v, reason: r, closed: closed.length }]);
+  }
+
+  function addNote(actor, id, body) {
+    assertCan(cfg, actor, 'lead.note');
+    const c = lead(id);
+    const t = text(body, 2000, 'Note');
+    const eid = event(c.id, 'note', t, actor.phone);
+    store.touch(c.id, now());
+    remember(actor, `Note on ${c.name}`, [{ op: 'removeEvent', id: eid }]);
+    return done(`Note saved on ${c.name}`, [{ type: 'noteAdded', contact: c, text: t }]);
+  }
+
+  function scheduleReminder(actor, id, { due, text: what, owner } = {}) {
+    assertCan(cfg, actor, 'reminder.manage');
+    const c = lead(id);
+    const d = ts(due, 'Reminder time');
+    const t = text(what, 300, 'Task', false);
+    const o = member(owner ?? actor.phone, 'Reminder recipient') || actor.phone;
+    const rid = store.addReminder(c.id, o, d, t);
+    event(c.id, 'reminder', `Follow-up set for ${fmt(d)}${t ? ': ' + t : ''}`, actor.phone);
+    store.touch(c.id, now());
+    remember(actor, `Reminder for ${c.name}`, [{ op: 'deleteReminder', id: rid }]);
+    return done(`Reminder set for ${c.name}, ${fmt(d)}`, [{ type: 'reminderScheduled', contact: c, reminder: store.reminderById(rid) }]);
+  }
+
+  function rescheduleReminder(actor, rid, { due, text: what, owner } = {}) {
+    assertCan(cfg, actor, 'reminder.manage');
+    const r = store.reminderById(Number(rid));
+    if (!r || r.done) throw notFound('That follow-up is no longer open.');
+    const d = ts(due, 'Reminder time');
+    const t = what === undefined ? null : text(what, 300, 'Task', false);
+    const o = owner === undefined ? null : member(owner, 'Reminder recipient');
+    store.rescheduleReminder(r.id, d, t, o, 0);
+    event(r.contact_id, 'reminder', `Follow-up moved to ${fmt(d)}${t ? ': ' + t : ''}`, actor.phone);
+    remember(actor, `Rescheduled ${r.cname}`, [{ op: 'rescheduleReminder', id: r.id, due: r.due, text: r.text, owner: r.owner, notified: r.notified }]);
+    return done(`Moved ${r.cname}’s follow-up to ${fmt(d)}`, [{ type: 'reminderMoved', reminder: store.reminderById(r.id) }]);
+  }
+
+  function snoozeReminder(actor, rid, by = 'snooze') {
+    const r = store.reminderById(Number(rid));
+    if (!r || r.done) throw notFound('That follow-up is no longer open.');
+    const due = by === 'tomorrow'
+      ? atLocalHour(now(), off(), 1, cfg.reminders.tomorrowHour)
+      : Math.max(now(), r.due) + cfg.reminders.snoozeMinutes * 6e4;
+    return rescheduleReminder(actor, rid, { due });
+  }
+
+  function completeReminder(actor, rid) {
+    assertCan(cfg, actor, 'reminder.manage');
+    const r = store.reminderById(Number(rid));
+    if (!r || r.done) throw notFound('That follow-up is no longer open.');
+    store.completeReminder(r.id, now());
+    const eid = event(r.contact_id, 'reminder', `Follow-up done${r.text ? ': ' + r.text : ''}`, actor.phone);
+    store.touch(r.contact_id, now());
+    remember(actor, `Completed follow-up for ${r.cname}`, [{ op: 'reopenReminders', ids: [r.id] }, { op: 'removeEvent', id: eid }]);
+    return done(`Completed follow-up for ${r.cname}`, [{ type: 'remindersClosed', contact: lead(r.contact_id), n: 1 }]);
+  }
+
+  // Bot "done Priya [note]": close all her open follow-ups.
+  function closeFollowUps(actor, id, note) {
+    assertCan(cfg, actor, 'reminder.manage');
+    const c = lead(id);
+    const ids = store.doneReminders(c.id, now());
+    const eid = event(c.id, 'note', text(note, 2000, 'Note', false) || 'Follow-up done', actor.phone);
+    store.touch(c.id, now());
+    remember(actor, `Closed follow-ups for ${c.name}`, [{ op: 'reopenReminders', ids }, { op: 'removeEvent', id: eid }]);
+    return done(`Closed ${ids.length} follow-up(s) for ${c.name}`, ids.length ? [{ type: 'remindersClosed', contact: c, n: ids.length }] : [], { closed: ids.length });
+  }
+
+  function deleteLead(actor, id) {
+    assertCan(cfg, actor, 'lead.delete');
+    const c = lead(id);
+    const data = store.exportContact(c.id);
+    store.deleteContact(c.id);
+    remember(actor, `Deleted ${c.name}`, [{ op: 'restoreContact', data }]);
+    return done(`Deleted ${c.name}`, [{ type: 'leadDeleted', contact: c }]);
+  }
+
+  const INVERSE = {
+    deleteContact: (o) => store.contactById(o.id) && store.deleteContact(o.id),
+    restoreContact: (o) => !store.contactById(o.data.contact.id) && store.restoreContact(o.data),
+    updateContact: (o) => store.contactById(o.id) && store.updateContact(o.id, o.patch),
+    setStage: (o) => store.contactById(o.id) && store.setStage(o.id, o.stage, now(), o.value, o.lost_reason),
+    reopenReminders: (o) => o.ids.length && store.reopenReminders(o.ids),
+    removeEvent: (o) => store.removeEvent(o.id),
+    deleteReminder: (o) => store.deleteReminder(o.id),
+    rescheduleReminder: (o) => store.reminderById(o.id) && store.rescheduleReminder(o.id, o.due, o.text, o.owner, o.notified),
+  };
+
+  function undo(actor) {
+    assertCan(cfg, actor, 'undo');
+    const st = history.get(actor.phone) || [];
+    const h = st.pop();
+    if (!h) throw notFound('Nothing to undo.');
+    store.transaction(() => { for (const op of h.inverse) INVERSE[op.op](op); });
+    const cid = h.inverse.find((o) => o.id && o.op !== 'removeEvent' && o.op !== 'deleteReminder' && o.op !== 'rescheduleReminder')?.id ?? h.inverse.find((o) => o.data)?.data.contact.id;
+    if (cid && store.contactById(cid)) event(cid, 'note', `Undone: ${h.label}`, actor.phone);
+    return done(`Undone: ${h.label}`, [{ type: 'undone', label: h.label }]);
+  }
+  const undoLabel = (actor) => (history.get(actor?.phone) || []).at(-1)?.label || null;
+
+  // ---------- queries ----------
+  function dayEnd() { return localDayRange(now(), off())[1]; }
+  function enrich(row) {
+    const cold = cfg.digest.coldStages.includes(row.stage) && row.next_id == null && row.last_touch < now() - cfg.digest.staleDays * DAY;
+    return { ...row, cold, score: scoreLead(cfg, row, now()) };
+  }
+
+  // Board: filtered by indexed store queries; priority (time-dependent) is computed on the matching rows only.
+  function board(actor, { q = '', owner = 'all', filter = 'all', sort = 'priority', limit = 30 } = {}) {
+    assertCan(cfg, actor, 'read');
+    return cached(`board:${JSON.stringify([q, owner, filter, sort, limit])}`, () => {
+      let rows = store.searchContacts({
+        q: String(q).trim().slice(0, 80), owner,
+        overdueBefore: filter === 'overdue' ? now() : null,
+        staleBefore: filter === 'cold' ? now() - cfg.digest.staleDays * DAY : null,
+        coldStages: cfg.digest.coldStages,
+      }).map(enrich);
+      if (filter === 'hot') rows = rows.filter((r) => r.score?.label === 'Hot');
+      const sorts = {
+        priority: (a, b) => (b.score?.n ?? -1) - (a.score?.n ?? -1) || b.last_touch - a.last_touch,
+        due: (a, b) => (a.next_due ?? 9e15) - (b.next_due ?? 9e15),
+        recent: (a, b) => b.last_touch - a.last_touch,
+        value: (a, b) => b.value - a.value,
+        name: (a, b) => a.name.localeCompare(b.name),
+      };
+      rows.sort(sorts[sort] || sorts.priority);
+      const columns = cfg.stages.map((s) => {
+        const all = rows.filter((r) => r.stage === s.id);
+        return { stage: s.id, label: s.label, total: all.length, leads: all.slice(0, limit) };
+      });
+      return { columns, filtered: !!(q || owner !== 'all' || filter !== 'all') };
+    });
+  }
+
+  function leadDetail(actor, id) {
+    assertCan(cfg, actor, 'read');
+    const c = lead(id);
+    const [row] = store.searchContacts({ id: c.id, coldStages: cfg.digest.coldStages });
+    return { ...enrich(row), events: store.events(c.id, 100), reminders: store.openReminders(c.id) };
+  }
+
+  function kpis(actor) {
+    assertCan(cfg, actor, 'read');
+    return cached('kpis', () => {
+      const rc = store.reminderCounts({ now: now(), dayEnd: dayEnd() });
+      const st = store.stats({ openStages: openStageIds(cfg) });
+      const won = st.byStage.find((s) => s.stage === 'won') || { n: 0, value: 0 };
+      return {
+        openLeads: st.byStage.filter((s) => isOpen(cfg, s.stage)).reduce((a, s) => a + s.n, 0),
+        overdue: rc.overdue, dueToday: rc.today, upcoming: rc.upcoming, openFollowUps: rc.overdue + rc.today + rc.upcoming,
+        won: won.n, wonValue: won.value,
+        cold: store.coldCount(now() - cfg.digest.staleDays * DAY, cfg.digest.coldStages),
+        sent: Object.values(store.outboxCounts()).reduce((a, n) => a + n, 0),
+      };
+    });
+  }
+
+  function followUps(actor, { group = 'overdue', owner = 'all', limit = 100 } = {}) {
+    assertCan(cfg, actor, 'read');
+    const o = owner === 'all' ? null : owner;
+    return {
+      items: store.reminderList({ group, owner: o, now: now(), dayEnd: dayEnd(), limit }),
+      counts: store.reminderCounts({ now: now(), dayEnd: dayEnd(), owner: o }),
+    };
+  }
+
+  function outbox(actor, { kind = 'all', limit = 80 } = {}) {
+    assertCan(cfg, actor, 'read');
+    return { items: store.outbox({ kind: kind === 'all' ? null : kind, limit }), counts: store.outboxCounts() };
+  }
+
+  function insights(actor) {
+    assertCan(cfg, actor, 'read');
+    return cached('insights', () => {
+      const st = store.stats({ openStages: openStageIds(cfg) });
+      const get = (id) => st.byStage.find((s) => s.stage === id) || { n: 0, value: 0 };
+      const won = get('won'), lost = get('lost'), closed = won.n + lost.n;
+      const rc = (o) => store.reminderCounts({ now: now(), dayEnd: dayEnd(), owner: o });
+      return {
+        winRate: closed ? Math.round((won.n / closed) * 100) : null, won: won.n, lost: lost.n, wonValue: won.value,
+        avgWon: won.n ? Math.round(won.value / won.n) : 0,
+        byStage: cfg.stages.map((s) => ({ stage: s.id, label: s.label, n: get(s.id).n })),
+        bySource: st.bySource,
+        lostReasons: st.lostReasons,
+        team: store.team().map((t) => {
+          const o = st.byOwner.find((x) => x.owner === t.phone) || { open: 0, won: 0, value: 0 };
+          const r = rc(t.phone);
+          return { phone: t.phone, name: t.name, role: t.role, open: o.open, won: o.won, value: o.value, followUps: r.overdue + r.today + r.upcoming, overdue: r.overdue };
+        }),
+      };
+    });
+  }
+
+  function activity(actor, { by = 'all', before = null, limit = 50 } = {}) {
+    assertCan(cfg, actor, 'read');
+    const items = store.activity({ by: by === 'all' ? null : by, before, limit: limit + 1 });
+    return { items: items.slice(0, limit), more: items.length > limit };
+  }
+
+  // ---------- data & settings ----------
+  function exportCsv(actor) {
+    assertCan(cfg, actor, 'data.export');
+    const head = ['Name', 'Phone', 'Stage', 'Deal value', 'Owner', 'Source', 'Priority', 'Next follow-up', 'Last activity', 'Created', 'Lost reason'];
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const iso = (t) => (t ? new Date(t).toISOString() : '');
+    const rows = store.searchContacts({ coldStages: cfg.digest.coldStages }).map(enrich).map((c) => [
+      c.name, c.phone ? '+' + c.phone : '', stageLabel(cfg, c.stage), c.value || '', store.teamMember(c.owner)?.name || '',
+      c.source, c.score?.n ?? '', iso(c.next_due), iso(c.last_touch), iso(c.created), c.lost_reason || '']);
+    return [head, ...rows].map((r) => r.map(q).join(',')).join('\n');
+  }
+
+  function backup(actor) {
+    assertCan(cfg, actor, 'data.backup');
+    return { format: 'nudge-backup', version: 2, exportedAt: new Date(now()).toISOString(), config: cfg, data: store.exportAll() };
+  }
+
+  function restore(actor, b) {
+    assertCan(cfg, actor, 'data.restore');
+    if (b?.format !== 'nudge-backup' || !b.data?.contacts) throw invalid('That file is not a Nudge backup.');
+    store.importAll(b.data);
+    history.clear();
+    return done(`Restored ${b.data.contacts.length} leads`, []);
+  }
+
+  function updateConfig(actor, patch) {
+    assertCan(cfg, actor, 'config.update');
+    const allowed = {};
+    for (const k of EDITABLE_KEYS) {
+      const [a, b] = k.split('.');
+      if (b ? patch?.[a]?.[b] !== undefined : patch?.[a] !== undefined) {
+        if (b) (allowed[a] ||= {})[b] = patch[a][b]; else allowed[a] = patch[a];
+      }
+    }
+    const next = mergeConfig(cfg, allowed);
+    // Stages that still have leads cannot disappear.
+    const counts = store.stats({ openStages: [] }).byStage;
+    for (const s of counts) if (s.n && !next.stages.some((x) => x.id === s.stage)) throw invalid(`Stage "${stageLabel(cfg, s.stage)}" still has ${s.n} lead(s). Move them first.`);
+    cfg = next;
+    store.setMeta('config', JSON.stringify(allowedOverrides(next)));
+    cache.clear();
+    return done('Settings saved', []);
+  }
+  // What the UI needs to render: the config, the team and what *this* person may do (used only to hide controls —
+  // every operation is still checked server-side).
+  function settings(actor) {
+    assertCan(cfg, actor, 'read');
+    return {
+      config: cfg, team: store.team(), me: actor, undoLabel: undoLabel(actor),
+      permissions: PERMISSIONS.filter((p) => can(cfg, actor, p)),
+    };
+  }
+  // Persist only the owner-editable parts; deployment settings (time zone, roles) stay with env/config files.
+  const allowedOverrides = (c) => ({ business: { name: c.business.name }, stages: c.stages, lostReasons: c.lostReasons, reminders: c.reminders, digest: c.digest, scoring: c.scoring, autoReply: c.autoReply });
+
+  return {
+    config: () => cfg, now,
+    actor: (phone) => { const t = store.teamMember(phone); return t ? { phone: t.phone, name: t.name, role: t.role } : null; },
+    addLead, inbound, updateLead, moveStage, addNote, scheduleReminder, rescheduleReminder, snoozeReminder, completeReminder, closeFollowUps, deleteLead,
+    undo, undoLabel,
+    board, leadDetail, kpis, followUps, outbox, insights, activity,
+    exportCsv, backup, restore, updateConfig, settings,
+  };
+}
+
+return { createServices };
+})();
+// ---- src/core/bot.js
+__m["src/core/bot.js"] = (() => {
+const { parseWhen, formatWhen, localDayRange } = __m["src/core/when.js"];
+const { stageOf, stageLabel, stageIds, openStageIds } = __m["src/core/config.js"];
+const { fmtPhone, money, normPhone, parseAmount } = __m["src/core/format.js"];
+const { DomainError } = __m["src/core/errors.js"];
+// The WhatsApp "brain": parses a message into an intent, calls the service layer, and words the reply.
+// No business rules live here; they are in services.js and config.js.
+
+
+
+
+
+const DAY = 864e5;
+const PHONE_RE = /(\+?\d[\d\s-]{7,}\d)/;
+
+function createBot({ store, services, now = services.now }) {
+  const cfg = () => services.config();
+  const off = () => cfg().business.tzOffsetMin;
+  const fmt = (t) => formatWhen(t, now(), off());
+  const cash = (v) => money(cfg(), v);
+  const icon = (stage) => stageOf(cfg(), stage)?.icon || '•';
+  const first = (c) => c.name.split(' ')[0];
+  const reply = (text, effects = []) => ({ replies: [text], notify: [], effects });
+
+  function resolve(tokens) {
+    // Longest leading run of words that identifies exactly one contact.
+    const all = store.allContacts();
+    for (let k = Math.min(4, tokens.length); k >= 1; k--) {
+      const qs = tokens.slice(0, k).join(' ').toLowerCase().replace(/[^\p{L}\p{N}\s+]/gu, '').trim();
+      if (!qs) continue;
+      const qd = qs.replace(/\D/g, '');
+      let hits = all.filter((c) => c.name.toLowerCase() === qs || (qd.length >= 5 && c.phone && c.phone.endsWith(qd)));
+      if (!hits.length) hits = all.filter((c) => { const n = c.name.toLowerCase(); return n.startsWith(qs) || (k === 1 && n.split(/\s+/).some((w) => w.startsWith(qs))); });
+      if (hits.length === 1) return { contact: hits[0], rest: tokens.slice(k) };
+      if (hits.length > 1) return { ambiguous: hits.slice(0, 5) };
+    }
+    return { contact: null, rest: tokens };
+  }
+  const ambiguous = (list) => reply('Which one?\n' + list.map((c, i) => `${i + 1}. ${c.name}${c.phone ? ' (' + c.phone.slice(-4) + ')' : ''}`).join('\n') + '\nUse the full name or last 4 digits.');
+  const unknown = (args) => reply(`I don't know "${args[0] || ''}". Add them first: *add ${args[0] || 'Name'} 98765 43210*`);
+  const withLead = (args, fn) => { const r = resolve(args); if (r.ambiguous) return ambiguous(r.ambiguous); if (!r.contact) return unknown(args); return fn(r.contact, r.rest); };
+
+  function card(c) {
+    const ev = store.events(c.id, 4).filter((e) => e.kind !== 'created');
+    const lines = [`*${c.name}* ${icon(c.stage)} ${stageLabel(cfg(), c.stage)}${c.value ? ' · ' + cash(c.value) : ''}`];
+    if (c.phone) lines.push(`📱 wa.me/${c.phone}`);
+    store.openReminders(c.id).slice(0, 3).forEach((r) => lines.push(`⏰ ${fmt(r.due)}${r.text ? ' — ' + r.text : ''}`));
+    ev.forEach((e) => lines.push(`• ${e.text}`));
+    return lines.join('\n');
+  }
+
+  const helpText = () => [
+    '*Nudge* — your pocket CRM 📒', '',
+    '*add* Priya 98765 43210 wants 50 candles',
+    '*note* Priya asked for a discount',
+    '*remind* Priya tomorrow 5pm send quote',
+    '*done* Priya  _(finish her follow-up)_',
+    `*move* Priya quoted  _(${openStageIds(cfg()).join(' · ')})_`,
+    '*won* Priya 12000   |   *lost* Priya too pricey',
+    '*today*  — your follow-ups',
+    '*list* / *list quoted*  — your pipeline',
+    '*find* Priya  — her card + WhatsApp link',
+    '*undo*  — take back your last change', '',
+    'Or just type: _Priya called, wants blue_ — I\'ll save it as a note.',
+  ].join('\n');
+
+  const H = {};
+  H.add = (me, args) => {
+    const text = args.join(' ');
+    const pm = text.match(PHONE_RE);
+    let name, phone = null, note = '';
+    if (pm) { phone = normPhone(cfg(), pm[1]); name = text.slice(0, pm.index).trim(); note = text.slice(pm.index + pm[0].length).trim(); }
+    else { const m = text.split(/\s+[-–—:]\s+/); name = m[0].trim(); note = m.slice(1).join(' - ').trim(); }
+    name = name.replace(/\s+/g, ' ');
+    if (!name) return reply('Who should I add? Try: *add Priya 98765 43210 wants 50 candles*');
+    const existing = phone && store.contactByPhone(phone);
+    if (existing) {
+      const r = note ? services.addNote(me, existing.id, note) : { effects: [] };
+      return reply(`👌 Already had *${existing.name}*${note ? ' — noted' : ''}.\n📱 wa.me/${existing.phone}\nNext: *remind ${first(existing)} tomorrow 5pm call*`, r.effects);
+    }
+    const r = services.addLead(me, { name, phone, note, source: 'team', via: 'whatsapp' });
+    const c = r.contact;
+    return reply(`✅ Added *${c.name}*${note ? ' — noted' : ''}.\n${c.phone ? '📱 wa.me/' + c.phone + '\n' : ''}Next: *remind ${first(c)} tomorrow 5pm call*`, r.effects);
+  };
+  H.note = (me, args) => withLead(args, (c, rest) => {
+    const text = rest.join(' ').trim();
+    if (!text) return reply('What should the note say?');
+    return reply(`📝 Noted on *${c.name}*.`, services.addNote(me, c.id, text).effects);
+  });
+  H.remind = (me, args) => withLead(args, (c, rest) => {
+    const w = parseWhen(rest, now(), off(), cfg().reminders);
+    if (!w) return reply(`When? Try: *remind ${first(c)} tomorrow 5pm*, *in 2 hours*, or *monday*.`);
+    const text = rest.slice(w.used).join(' ').trim();
+    const r = services.scheduleReminder(me, c.id, { due: w.ts, text });
+    return reply(`⏰ Got it. I'll nudge you ${fmt(w.ts)} about *${c.name}*${text ? ' — ' + text : ''}.`, r.effects);
+  });
+  H.done = (me, args) => {
+    const r0 = resolve(args);
+    if (r0.ambiguous) return ambiguous(r0.ambiguous);
+    if (!r0.contact) return reply('Who is it done for? Try: *done Priya*');
+    const c = r0.contact, r = services.closeFollowUps(me, c.id, r0.rest.join(' ').trim());
+    return reply(r.closed ? `✔️ Closed ${r.closed} follow-up${r.closed > 1 ? 's' : ''} for *${c.name}*. Set the next one? *remind ${first(c)} in 3 days*` : `No open follow-ups for *${c.name}*.`, r.effects);
+  };
+  const moveTo = (me, args, stage) => withLead(args, (c, rest) => {
+    let text = rest.join(' ').trim(), value = null;
+    if (stage === 'won') { const a = parseAmount(text); if (a) { value = a.value; text = text.replace(a.match, '').trim(); } }
+    const r = services.moveStage(me, c.id, { stage, value, reason: stage === 'lost' ? text : undefined });
+    if (stage !== 'lost' && text) services.addNote(me, c.id, text);
+    const emoji = { won: '🎉', lost: '😕' }[stage] || icon(stage);
+    return reply(`${emoji} *${c.name}* → ${stageLabel(cfg(), stage).toLowerCase()}${value ? ' · ' + cash(value) : ''}.`, r.effects);
+  });
+  H.move = (me, args) => {
+    const r = resolve(args);
+    if (r.ambiguous) return ambiguous(r.ambiguous);
+    const want = (r.rest[0] || '').toLowerCase();
+    const st = cfg().stages.find((s) => s.id === want || s.label.toLowerCase() === want);
+    if (!r.contact || !st) return reply(`Try: *move Priya quoted*  (${stageIds(cfg()).join(' · ')})`);
+    return moveTo(me, [r.contact.name, ...r.rest.slice(1)], st.id);
+  };
+  H.won = (me, args) => moveTo(me, args, 'won');
+  H.lost = (me, args) => moveTo(me, args, 'lost');
+
+  const line = (r) => `• *${r.cname}* — ${fmt(r.due)}${r.text ? ' · ' + r.text : ''}${r.cphone ? '\n  wa.me/' + r.cphone : ''}`;
+  H.today = (me) => {
+    const [from, to] = localDayRange(now(), off());
+    const late = store.overdue(from, me.phone), today = store.remindersBetween(from, to, me.phone);
+    if (!late.length && !today.length) return reply('Nothing due today 🎈\nQuiet day — try *list* to see who to chase.');
+    const out = [];
+    if (late.length) { out.push('*Overdue* 🔴'); late.forEach((r) => out.push(line(r))); out.push(''); }
+    if (today.length) { out.push('*Today* 🟢'); today.forEach((r) => out.push(line(r))); }
+    return reply(out.join('\n').trim());
+  };
+  H.list = (me, args) => {
+    const want = (args[0] || '').toLowerCase();
+    const st = cfg().stages.find((s) => s.id === want || s.label.toLowerCase() === want);
+    const open = openStageIds(cfg());
+    const rows = store.allContacts().filter((c) => (st ? c.stage === st.id : open.includes(c.stage)));
+    if (!rows.length) return reply('No one here yet. Add your first lead: *add Priya 98765 43210*');
+    const out = [`*${st ? st.id : 'Open pipeline'}* (${rows.length})`];
+    rows.slice(0, 15).forEach((c) => out.push(`${icon(c.stage)} ${c.name}${c.value ? ' · ' + cash(c.value) : ''}`));
+    if (rows.length > 15) out.push(`…and ${rows.length - 15} more on the web board`);
+    return reply(out.join('\n'));
+  };
+  H.find = (me, args) => {
+    const r = resolve(args);
+    if (r.ambiguous) return ambiguous(r.ambiguous);
+    if (r.contact) return reply(card(r.contact));
+    const q = args.join(' ').toLowerCase();
+    const hits = store.searchContacts({ q }).slice(0, 5);
+    if (!hits.length) return reply(`No match for "${args.join(' ')}".`);
+    return hits.length === 1 ? reply(card(hits[0])) : ambiguous(hits);
+  };
+  H.info = H.find;
+  H.undo = (me) => { const r = services.undo(me); return reply(`↩️ ${r.label}.`, r.effects); };
+  H.help = () => reply(helpText());
+  H.hi = H.help;
+
+  const ALIAS = {
+    n: 'note', r: 'remind', fu: 'remind', followup: 'remind', reminder: 'remind', d: 'done', finish: 'done',
+    stage: 'move', mv: 'move', win: 'won', closed: 'won', lose: 'lost', ls: 'list', pipeline: 'list', t: 'today',
+    agenda: 'today', f: 'find', search: 'find', who: 'find', new: 'add', lead: 'add', a: 'add', u: 'undo',
+    menu: 'help', '?': 'help', hello: 'help', hey: 'help', start: 'help',
+  };
+
+  // Typo help: "remnd" → remind. Allow 1 edit for short words, 2 for longer ones.
+  function closestCommand(word) {
+    if (!word || word.length < 3) return null;
+    const dist = (a, b) => {
+      const m = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+      for (let j = 1; j <= b.length; j++) m[0][j] = j;
+      for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+        m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      return m[a.length][b.length];
+    };
+    let best = null, bd = 99;
+    for (const c of Object.keys(H)) { const dd = dist(word, c); if (dd < bd) { bd = dd; best = c; } }
+    return bd <= (word.length <= 4 ? 1 : 2) && bd > 0 ? best : null;
+  }
+
+  function handleTeam(me, text) {
+    const tokens = text.trim().split(/\s+/);
+    let cmd = tokens[0].toLowerCase().replace(/[^\p{L}?]/gu, '');
+    cmd = ALIAS[cmd] ?? cmd;
+    try {
+      if (cmd && H[cmd]) return H[cmd](me, tokens.slice(1));
+      // No command word: if it starts with a known contact, treat it as a note ("Priya called, wants blue").
+      const r = resolve(tokens);
+      if (r.contact && r.rest.length) return reply(`📝 Noted on *${r.contact.name}*.`, services.addNote(me, r.contact.id, r.rest.join(' ')).effects);
+      if (r.ambiguous) return ambiguous(r.ambiguous);
+      const guess = closestCommand(cmd);
+      if (guess) return reply(`Hmm, not sure what that means 🤔\nDid you mean *${guess}*? Try: *${guess} ${tokens.slice(1).join(' ') || 'Priya'}*`);
+      return reply('Hmm, not sure what that means 🤔\n\n' + helpText());
+    } catch (e) {
+      if (e instanceof DomainError) return reply(`⚠️ ${e.message}`);
+      throw e;
+    }
+  }
+
+  function handleLead(from, text, profileName) {
+    const { contact: c, fresh } = services.inbound(from, text, profileName);
+    const preview = text.length > 140 ? text.slice(0, 137) + '…' : text;
+    const msg = `${fresh ? '🆕 New lead' : '💬 Message'} from *${c.name}*\n"${preview}"\n📱 wa.me/${c.phone}\nReply: *remind ${first(c)} in 1 hour*`;
+    return {
+      replies: [cfg().autoReply].filter(Boolean),
+      notify: store.team().map((t) => ({ to: t.phone, text: msg })),
+      effects: [{ type: fresh ? 'inboundLead' : 'inboundMessage', contact: c }],
+    };
+  }
+
+  function handle(from, text, profileName) {
+    from = String(from).replace(/\D/g, '');
+    text = String(text || '').trim().slice(0, 4000);
+    if (!text) return { replies: [], notify: [], effects: [] };
+    const jm = text.match(/^join\s+(\S+)\s*(.*)$/i);
+    const code = cfg().joinCode;
+    if (jm && code && jm[1] === code && !store.teamMember(from)) {
+      const name = (jm[2].trim() || profileName || 'Teammate').slice(0, 40);
+      store.addTeam(from, name, now(), 'member');
+      return { replies: [`Welcome, *${name}*! 🎉 You're on the team.\n\n${helpText()}`], notify: [], effects: [] };
+    }
+    const me = services.actor(from);
+    return me ? handleTeam(me, text) : handleLead(from, text, profileName);
+  }
+
+  function dueNudges() {
+    return store.dueReminders(now()).map((r) => ({
+      id: r.id, to: r.owner,
+      text: `⏰ *Follow up: ${r.cname}*${r.text ? '\n' + r.text : ''}${r.cphone ? '\n📱 wa.me/' + r.cphone : ''}\nWhen done: *done ${r.cname.split(' ')[0]}*`,
+    }));
+  }
+
+  function digest(member) {
+    const c = cfg(), [from, to] = localDayRange(now(), off());
+    const late = store.overdue(from, member.phone), today = store.remindersBetween(from, to, member.phone);
+    const stale = store.staleLeads(now() - c.digest.staleDays * DAY, c.digest.coldStages, 5);
+    const out = [`☀️ Good morning, ${member.name}!`];
+    if (!late.length && !today.length) out.push('No follow-ups scheduled today.');
+    if (late.length) { out.push('', '*Overdue* 🔴'); late.forEach((r) => out.push(line(r))); }
+    if (today.length) { out.push('', '*Today* 🟢'); today.forEach((r) => out.push(line(r))); }
+    if (stale.length) {
+      out.push('', `*Going cold* 🧊 (no touch in ${c.digest.staleDays}+ days, nothing scheduled)`);
+      stale.forEach((x) => out.push(`• ${x.name} ${icon(x.stage)}`));
+    }
+    return out.join('\n');
+  }
+
+  return { handle, dueNudges, digest, helpText, fmtPhone: (p) => fmtPhone(cfg(), p) };
+}
+
+return { createBot };
+})();
+// ---- src/core/scheduler.js
+__m["src/core/scheduler.js"] = (() => {
+const { localHour, localDateKey } = __m["src/core/when.js"];
+// Sends due follow-up nudges and the once-a-day morning digest. One implementation for the server and the demo.
+
+
+function createScheduler({ store, bot, services, send, now = services.now }) {
+  let running = false;
+  // Returns how many messages were sent. `digest: false` is used while replaying seed history.
+  async function tick({ digest = true } = {}) {
+    if (running) return 0; // never overlap ticks
+    running = true;
+    let n = 0;
+    try {
+      for (const x of bot.dueNudges()) {
+        store.markNotified(x.id); // mark first: a crash must not re-send forever
+        await send(x.to, x.text, 'nudge');
+        n++;
+      }
+      const cfg = services.config(), off = cfg.business.tzOffsetMin, key = localDateKey(now(), off);
+      if (digest && cfg.digest.hour >= 0 && localHour(now(), off) >= cfg.digest.hour && store.getMeta('digest_day') !== key) {
+        store.setMeta('digest_day', key);
+        for (const m of store.team()) { await send(m.phone, bot.digest(m), 'digest'); n++; }
+      }
+    } finally { running = false; }
+    return n;
+  }
+  return { tick };
+}
+
+return { createScheduler };
+})();
+// ---- src/core/operations.js
+__m["src/core/operations.js"] = (() => {
+
+// The single list of operations the UI can perform. The HTTP API dispatches these routes; the browser's remote adapter
+// builds requests from the same table and the local (demo) adapter calls OPS directly — so all three stay in step.
+const num = (v, d) => (v === undefined || v === null || v === '' ? d : Number(v));
+
+const OPS = {
+  kpis: (s, a) => s.kpis(a),
+  board: (s, a, x) => s.board(a, { q: x.q, owner: x.owner, filter: x.filter, sort: x.sort, limit: num(x.limit, 30) }),
+  lead: (s, a, x) => s.leadDetail(a, x.id),
+  addLead: (s, a, x) => s.addLead(a, { name: x.name, phone: x.phone, owner: x.owner, note: x.note }),
+  updateLead: (s, a, x) => s.updateLead(a, x.id, { name: x.name, phone: x.phone, owner: x.owner }),
+  moveStage: (s, a, x) => s.moveStage(a, x.id, { stage: x.stage, value: x.value, reason: x.reason }),
+  addNote: (s, a, x) => s.addNote(a, x.id, x.text),
+  scheduleReminder: (s, a, x) => s.scheduleReminder(a, x.id, { due: x.due, text: x.text, owner: x.owner }),
+  deleteLead: (s, a, x) => s.deleteLead(a, x.id),
+  rescheduleReminder: (s, a, x) => s.rescheduleReminder(a, x.id, { due: x.due, text: x.text, owner: x.owner }),
+  snoozeReminder: (s, a, x) => s.snoozeReminder(a, x.id, x.by),
+  completeReminder: (s, a, x) => s.completeReminder(a, x.id),
+  followUps: (s, a, x) => s.followUps(a, { group: x.group, owner: x.owner, limit: num(x.limit, 100) }),
+  outbox: (s, a, x) => s.outbox(a, { kind: x.kind, limit: num(x.limit, 80) }),
+  insights: (s, a) => s.insights(a),
+  activity: (s, a, x) => s.activity(a, { by: x.by, before: num(x.before, null), limit: num(x.limit, 50) }),
+  undo: (s, a) => s.undo(a),
+  settings: (s, a) => s.settings(a),
+  updateConfig: (s, a, x) => s.updateConfig(a, x),
+  exportCsv: (s, a) => s.exportCsv(a),
+  backup: (s, a) => s.backup(a),
+  restore: (s, a, x) => s.restore(a, x),
+};
+
+// [op, method, path]. `:id` segments become x.id; everything else comes from the query (GET) or JSON body.
+const ROUTES = [
+  ['kpis', 'GET', '/api/kpis'],
+  ['board', 'GET', '/api/board'],
+  ['addLead', 'POST', '/api/leads'],
+  ['lead', 'GET', '/api/leads/:id'],
+  ['updateLead', 'PATCH', '/api/leads/:id'],
+  ['deleteLead', 'DELETE', '/api/leads/:id'],
+  ['moveStage', 'POST', '/api/leads/:id/stage'],
+  ['addNote', 'POST', '/api/leads/:id/notes'],
+  ['scheduleReminder', 'POST', '/api/leads/:id/reminders'],
+  ['rescheduleReminder', 'PATCH', '/api/reminders/:id'],
+  ['snoozeReminder', 'POST', '/api/reminders/:id/snooze'],
+  ['completeReminder', 'POST', '/api/reminders/:id/done'],
+  ['followUps', 'GET', '/api/followups'],
+  ['outbox', 'GET', '/api/outbox'],
+  ['insights', 'GET', '/api/insights'],
+  ['activity', 'GET', '/api/activity'],
+  ['undo', 'POST', '/api/undo'],
+  ['settings', 'GET', '/api/settings'],
+  ['updateConfig', 'PUT', '/api/settings'],
+  ['exportCsv', 'GET', '/api/export.csv'],
+  ['backup', 'GET', '/api/backup'],
+  ['restore', 'POST', '/api/restore'],
+];
+
+const compiled = ROUTES.map(([op, method, path]) => {
+  const keys = [];
+  const re = new RegExp('^' + path.replace(/[.]/g, '\\.').replace(/:(\w+)/g, (_, k) => (keys.push(k), '(\\d+)')) + '$');
+  return { op, method, path, re, keys };
+});
+
+function matchRoute(method, pathname) {
+  let pathMatched = false;
+  for (const r of compiled) {
+    const m = pathname.match(r.re);
+    if (!m) continue;
+    pathMatched = true;
+    if (r.method !== method) continue;
+    return { op: r.op, params: Object.fromEntries(r.keys.map((k, i) => [k, Number(m[i + 1])])) };
+  }
+  return pathMatched ? { methodNotAllowed: true } : null;
+}
+
+/** For clients: turn (op, args) into { method, url, body }. */
+function buildRequest(op, args = {}) {
+  const r = compiled.find((x) => x.op === op);
+  if (!r) throw new Error(`Unknown operation ${op}`);
+  const rest = { ...args };
+  const url = r.path.replace(/:(\w+)/g, (_, k) => { const v = rest[k]; delete rest[k]; return encodeURIComponent(v); });
+  if (r.method === 'GET' || r.method === 'DELETE') {
+    const qs = new URLSearchParams(Object.entries(rest).filter(([, v]) => v !== undefined && v !== null && v !== '')).toString();
+    return { method: r.method, url: qs ? `${url}?${qs}` : url, body: undefined };
+  }
+  return { method: r.method, url, body: rest };
+}
+
+return { OPS, ROUTES, matchRoute, buildRequest };
+})();
+// ---- seed/demo.js
+__m["seed/demo.js"] = (() => {
+const { localDayRange } = __m["src/core/when.js"];
+// Demo seed data, kept apart from application code. The script is replayed through the real bot and scheduler, so the
+// resulting history, reminders and nudges are exactly what the product would have produced. Used by `npm run demo`
+// (server) and by the in-browser demo. Never loaded in production unless someone runs `cli.js seed-demo`.
+
+
+const DEMO_TEAM = [
+  { phone: '919800000001', name: 'Asha', role: 'owner' },
+  { phone: '919800000002', name: 'Ravi', role: 'member' },
+];
+const DEMO_PASSWORD = 'demo1234';
+const DEMO_CUSTOMERS = { '919845012345': 'Kavya Iyer', '919833344455': 'Meera Joshi', '919812300456': 'Tara Singh' };
+const DEMO_CONFIG = { business: { name: 'Lumen Crafts' }, joinCode: 'team' };
+
+const [ASHA, RAVI] = DEMO_TEAM.map((t) => t.phone);
+// [day relative to today, local time, sender, message]
+const DEMO_SCRIPT = [
+  [-6, '10:05', ASHA, 'add Priya Shah 98765 43210 wants 50 scented candles for Diwali gifting'],
+  [-6, '10:06', ASHA, 'remind Priya tomorrow 11am send catalogue'],
+  [-6, '12:30', RAVI, 'add Rohan Mehta 99887 76655 cafe owner, 200 diyas for the opening'],
+  [-6, '15:10', '919845012345', 'Hello! Saw your stall at the craft fair. Do you take custom orders?'],
+  [-6, '15:20', ASHA, 'Kavya wants 3 hampers with brass diyas'],
+  [-6, '15:21', ASHA, 'move Kavya talking'],
+  [-5, '11:02', ASHA, 'done Priya sent catalogue on WhatsApp'],
+  [-5, '11:05', ASHA, 'move Priya talking'],
+  [-5, '13:00', ASHA, 'add Sneha Kapoor 90040 11223 wedding return gifts, 120 pieces'],
+  [-5, '13:02', ASHA, 'move Sneha quoted'],
+  [-5, '13:03', ASHA, 'note Sneha quoted ₹180 per piece, waiting on her mother'],
+  [-4, '10:30', RAVI, 'add Dev Malhotra 98200 55443 corporate gifting for 40 staff'],
+  [-4, '10:31', RAVI, 'move Dev talking'],
+  [-4, '16:00', ASHA, 'won Kavya 18500'],
+  [-3, '12:00', RAVI, 'add Arjun Rao 97300 22110 wanted 500 candles at ₹40'],
+  [-3, '12:02', RAVI, 'lost Arjun Price, went with a wholesaler'],
+  [-3, '17:45', ASHA, 'add Fatima - walk-in, asked about bulk diyas'],
+  [-2, '11:20', '919833344455', 'Hi, do you do gift hampers for 30 people? Need them by the 20th'],
+  [-2, '11:25', ASHA, 'remind Meera tomorrow 11am send hamper options and prices'],
+  [-2, '18:00', RAVI, 'add Nikhil Bose 98111 22233 office Diwali order, 300 candles'],
+  [-2, '18:05', RAVI, 'move Nikhil quoted'],
+  [-1, '10:00', RAVI, 'won Nikhil 42k'],
+  [-1, '11:00', null, null], // just let the scheduler run (Meera's reminder fires)
+  [-1, '14:00', ASHA, 'move Priya quoted'],
+  [-1, '14:01', ASHA, 'Priya liked the lavender set, quote sent for 50 pcs'],
+  [-1, '14:02', ASHA, 'remind Priya tomorrow 5pm check if she approved the quote'],
+  [-1, '16:30', RAVI, 'Rohan wants samples before deciding'],
+  [-1, '16:31', RAVI, 'remind Rohan in 2 days drop samples at the cafe'],
+];
+
+/**
+ * Replays DEMO_SCRIPT into an empty store.
+ * clock.set(t) moves the shared clock; clock.reset() returns it to real time.
+ * hooks.message(from, text, result) lets the caller record chat threads (the browser demo does).
+ * Delivery goes through the scheduler's / caller's normal `send`.
+ */
+async function seedDemo({ store, bot, scheduler, clock, offsetMin, send, hooks = {} }) {
+  if (store.allContacts().length) throw new Error('Refusing to seed: the database already has leads.');
+  const start = clock.now();
+  const [midnight] = localDayRange(start, offsetMin);
+  const at = (d, hm) => { const [h, m] = hm.split(':').map(Number); return midnight + d * 864e5 + (h * 60 + m) * 6e4; };
+  clock.set(at(-7, '09:00'));
+  for (const t of DEMO_TEAM) if (!store.teamMember(t.phone)) store.addTeam(t.phone, t.name, clock.now(), t.role);
+  try {
+    for (const [d, hm, from, text] of DEMO_SCRIPT) {
+      clock.set(at(d, hm));
+      await scheduler.tick({ digest: false });
+      if (!text) continue;
+      const r = bot.handle(from, text, DEMO_CUSTOMERS[from]);
+      hooks.message?.(from, text, r);
+      for (const reply of r.replies) await send(from, reply, 'reply');
+      for (const n of r.notify) await send(n.to, n.text, 'alert');
+    }
+  } finally { clock.reset(); }
+}
+
+return { DEMO_TEAM, DEMO_PASSWORD, DEMO_CUSTOMERS, DEMO_CONFIG, DEMO_SCRIPT, seedDemo };
+})();
+// ---- web/js/adapters/local.js
+__m["web/js/adapters/local.js"] = (() => {
+const { openMemStore } = __m["src/data/memstore.js"];
+const { DEFAULT_CONFIG, mergeConfig } = __m["src/core/config.js"];
+const { createServices } = __m["src/core/services.js"];
+const { createBot } = __m["src/core/bot.js"];
+const { createScheduler } = __m["src/core/scheduler.js"];
+const { OPS } = __m["src/core/operations.js"];
+const { seedDemo, DEMO_TEAM, DEMO_CUSTOMERS, DEMO_CONFIG } = __m["seed/demo.js"];
+// Local backend: the real domain stack (memstore → services → bot → scheduler) running in the browser, persisted to
+// localStorage. Used by the standalone demo. It exposes the same interface as the remote adapter, so the views
+// cannot tell the difference.
+
+
+
+
+
+
+
+
+const KEY = 'nudge-demo-v3';
+const CUSTOMER = '919812300456';
+
+async function createLocalBackend({ storage = globalThis.localStorage } = {}) {
+  let skew = 0, fixed = null, actorPhone = DEMO_TEAM[0].phone;
+  const clock = { now: () => fixed ?? Date.now() + skew, set: (t) => { fixed = t; }, reset: () => { fixed = null; } };
+  const now = clock.now;
+  const off = -new Date().getTimezoneOffset(); // the demo runs in the viewer's own time zone
+  const listeners = { deliver: new Set(), message: new Set(), unauthenticated: new Set() };
+  const emit = (type, x) => listeners[type].forEach((fn) => fn(x));
+  let store, services, bot, scheduler, seedLog = null; // while seeding, events are collected instead of emitted
+
+  const send = async (to, text, kind) => {
+    store.logOut(to, text, now(), 'demo', kind);
+    const x = { to, text, kind, ts: now() };
+    if (seedLog) seedLog.push({ type: 'deliver', ...x }); else emit('deliver', x);
+  };
+  function build(saved) {
+    store = openMemStore(saved);
+    const stored = store.getMeta('config');
+    const base = [DEFAULT_CONFIG, DEMO_CONFIG, { business: { tzOffsetMin: off } }];
+    let config;
+    try { config = mergeConfig(...base, stored ? JSON.parse(stored) : {}); } catch { config = mergeConfig(...base); }
+    services = createServices({ store, config, now });
+    bot = createBot({ store, services, now });
+    scheduler = createScheduler({ store, bot, services, now, send });
+  }
+  // Writes are coalesced to one save per task, but never delayed by a timer: a reload right after a change keeps it.
+  let saveQueued = false;
+  const persist = () => {
+    if (saveQueued) return;
+    saveQueued = true;
+    queueMicrotask(() => {
+      saveQueued = false;
+      try { storage?.setItem(KEY, JSON.stringify({ v: 3, skew, store: store.toJSON() })); } catch { /* storage full or blocked */ }
+    });
+  };
+
+  async function seed() {
+    build();
+    seedLog = [];
+    await seedDemo({
+      store, bot, scheduler, clock, offsetMin: off, send,
+      hooks: { message: (from, text) => seedLog.push({ type: 'message', from, text, ts: now() }) },
+    }).finally(() => { pending = seedLog; seedLog = null; });
+    persist();
+  }
+  let pending = [];
+
+  let saved = null;
+  try { saved = JSON.parse(storage?.getItem(KEY) || 'null'); } catch { /* corrupt → reseed */ }
+  if (saved?.v === 3 && saved.store?.format === 'nudge-mem') { skew = saved.skew || 0; build(saved.store); }
+  else await seed();
+  const seededFresh = !(saved?.v === 3);
+
+  const actor = () => services.actor(actorPhone);
+  const wrap = (fn) => { try { return Promise.resolve(fn()); } catch (e) { return Promise.reject(e); } };
+
+  return {
+    kind: 'local',
+    seededFresh,
+    /** Chat history produced by seeding (so the demo's phone shows the conversation that built the data). */
+    takeSeedLog: () => { const l = pending; pending = []; return l; },
+    now,
+    on: (type, fn) => { listeners[type].add(fn); return () => listeners[type].delete(fn); },
+    personas: () => [
+      ...store.team().map((t) => ({ phone: t.phone, label: t.name, sub: t.role === 'owner' ? 'Owner' : 'Sales', staff: true })),
+      { phone: CUSTOMER, label: DEMO_CUSTOMERS[CUSTOMER].split(' ')[0], sub: 'A new customer', staff: false },
+    ],
+    customerName: (p) => DEMO_CUSTOMERS[p],
+    session: async () => ({ actor: actor(), mode: 'demo', simulate: true, business: services.config().business.name, local: true }),
+    // No passwords in the demo: "signing in" just switches which teammate you act as.
+    login: async (phone) => { if (!services.actor(phone)) throw new Error('Not on the team.'); actorPhone = phone; return actor(); },
+    logout: async () => {},
+    call: (op, args = {}) => wrap(() => {
+      const r = OPS[op](services, actor(), args);
+      if (!/^(kpis|board|lead|followUps|outbox|insights|activity|settings|exportCsv|backup)$/.test(op)) persist();
+      return op === 'exportCsv' || op === 'backup' || /^(kpis|board|lead|followUps|outbox|insights|activity|settings)$/.test(op)
+        ? r : { ...r, undoLabel: services.undoLabel(actor()) };
+    }),
+    simulate: (from, text) => wrap(() => {
+      const r = bot.handle(from, text, DEMO_CUSTOMERS[from]);
+      r.replies.forEach((t) => store.logOut(from, t, now(), 'demo', 'reply'));
+      r.notify.forEach((n) => store.logOut(n.to, n.text, now(), 'demo', 'alert'));
+      persist();
+      const me = services.actor(from);
+      return { ...r, undoLabel: me ? services.undoLabel(me) : null };
+    }),
+    tick: async () => { const n = await scheduler.tick(); if (n) persist(); return n; },
+    clock: {
+      skew: () => skew,
+      advance: async (ms) => { skew += ms; const n = await scheduler.tick(); persist(); return n; },
+      nextReminder: async () => {
+        const up = store.allOpenReminders().filter((r) => !r.notified && r.due > now())[0];
+        if (!up) return null;
+        skew += up.due - now() + 1000;
+        await scheduler.tick(); persist();
+        return up;
+      },
+    },
+    reset: async () => { try { storage?.removeItem(KEY); } catch { /* ignore */ } skew = 0; actorPhone = DEMO_TEAM[0].phone; await seed(); },
+  };
+}
+
+return { createLocalBackend };
+})();
+// ---- web/js/adapters/remote.js
+__m["web/js/adapters/remote.js"] = (() => {
+const { buildRequest } = __m["src/core/operations.js"];
+// Remote backend: the same interface as the local adapter, backed by the server's REST API. The browser holds no
+// authority: the session is an HttpOnly cookie and every request is authorised by the server.
+
+
+class ApiError extends Error {
+  constructor(status, code, message) { super(message); this.status = status; this.code = code; }
+}
+
+async function createRemoteBackend({ base = '', fetchImpl = globalThis.fetch.bind(globalThis) } = {}) {
+  let info = null;
+  const listeners = { deliver: new Set(), message: new Set(), unauthenticated: new Set() };
+
+  async function request(method, url, body) {
+    const res = await fetchImpl(base + url, {
+      method, credentials: 'same-origin',
+      headers: { 'X-Nudge': '1', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    const type = res.headers.get('content-type') || '';
+    const data = type.includes('json') ? await res.json().catch(() => ({})) : await res.text();
+    if (!res.ok) {
+      if (res.status === 401 && url !== '/api/login') listeners.unauthenticated.forEach((fn) => fn());
+      throw new ApiError(res.status, data?.error, data?.message || `Request failed (${res.status}).`);
+    }
+    return data;
+  }
+
+  const session = async () => (info = await request('GET', '/api/session'));
+  await session();
+
+  return {
+    kind: 'remote',
+    now: () => Date.now(),
+    on: (type, fn) => { listeners[type].add(fn); return () => listeners[type].delete(fn); },
+    // In the hosted app you are always yourself; the simulator can also play a customer.
+    personas: () => (info?.actor ? [
+      { phone: info.actor.phone, label: info.actor.name, sub: info.actor.role === 'owner' ? 'Owner · you' : 'You', staff: true },
+      ...(info.simulate ? [{ phone: '919812300456', label: 'Test customer', sub: 'Simulated', staff: false }] : []),
+    ] : []),
+    customerName: () => 'Test customer',
+    session,
+    login: async (phone, password) => { const r = await request('POST', '/api/login', { phone, password }); await session(); return r.actor; },
+    logout: async () => { await request('POST', '/api/logout').catch(() => {}); await session(); },
+    call: (op, args) => { const r = buildRequest(op, args); return request(r.method, r.url, r.body); },
+    simulate: (from, text) => request('POST', '/api/simulate', { from, text }),
+    tick: async () => 0, // the server's scheduler runs on its own
+    clock: null,
+    reset: null,
+  };
+}
+
+return { ApiError, createRemoteBackend };
+})();
+// ---- web/js/views/overlays.js
+__m["web/js/views/overlays.js"] = (() => {
+const { $, $$, esc } = __m["web/js/lib/dom.js"];
+// Toast, confirm dialog, card action menu, data (export/backup/restore/reset) and settings dialogs.
+
+
+function mountOverlays(ctx) {
+  const { st, be, f } = ctx;
+  let toastFn = null, toastTimer = 0, menuFor = null;
+
+  ctx.toast = (text, btn, fn) => {
+    $('#toastT').textContent = text; toastFn = fn || null;
+    $('#toastB').classList.toggle('hide', !btn); $('#toastB').textContent = btn || '';
+    $('#toast').classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 6000);
+  };
+  $('#toastB').addEventListener('click', () => { $('#toast').classList.remove('show'); toastFn?.(); });
+
+  const dlg = $('#dlg');
+  ctx.ask = (title, bodyHtml, ok, danger) => new Promise((res) => {
+    dlg.className = '';
+    $('#dlgT').textContent = title; $('#dlgB').innerHTML = bodyHtml; $('#dlgB').onclick = null;
+    $('#dlgA').innerHTML = `<button class="btn" value="0">Cancel</button><button class="btn ${danger ? 'warn' : 'p'}" value="1">${esc(ok)}</button>`;
+    $$('#dlgA button').forEach((b) => { b.onclick = () => { dlg.close(); res(b.value === '1'); }; });
+    dlg.onclose = () => res(false);
+    dlg.showModal(); $('#dlgA .btn').focus();
+  });
+
+  // ---------- card menu ----------
+  ctx.openMenu = (lead, btn) => {
+    const s = st.get(), cfg = s.settings.config, m = $('#menu');
+    menuFor = { id: lead.id, btn };
+    const canDel = ctx.can('lead.delete'), canAssign = ctx.can('lead.assign');
+    m.innerHTML = `<button role="menuitem" data-m="open">Open details</button><button role="menuitem" data-m="edit">Edit details</button><hr>
+      ${canAssign ? `<div class="lbl">Assign to</div>${s.settings.team.map((t) => `<button role="menuitem" data-m="own" data-v="${esc(t.phone)}">${esc(t.name)}${lead.owner === t.phone ? ' (current)' : ''}</button>`).join('')}<hr>` : ''}
+      <div class="lbl">Move to</div>${cfg.stages.filter((x) => x.id !== lead.stage).map((x) => `<button role="menuitem" data-m="stage" data-v="${esc(x.id)}">${esc(x.label)}</button>`).join('')}<hr>
+      <button role="menuitem" data-m="del" class="${canDel ? '' : 'muted'}" style="color:${canDel ? 'var(--red)' : ''}">${canDel ? 'Delete lead…' : 'Delete (owner only)'}</button>`;
+    m.classList.remove('hide');
+    const r = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+    m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+    m.style.top = (r.bottom + h + 8 > innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4) + 'px';
+    m.querySelector('button').focus();
+  };
+  const closeMenu = (refocus) => { if (!menuFor) return; $('#menu').classList.add('hide'); if (refocus) menuFor.btn?.focus(); menuFor = null; };
+  ctx.closeMenu = closeMenu;
+  $('#menu').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || !menuFor) return;
+    const { id } = menuFor, k = b.dataset.m, v = b.dataset.v; closeMenu();
+    const lead = findLead(id);
+    if (k === 'open') return ctx.actions.openLead(id);
+    if (k === 'edit') return ctx.actions.openLead(id, { edit: true });
+    if (k === 'own') { if (lead?.owner === v) return; return ctx.actions.run('updateLead', { id, owner: v }); }
+    if (k === 'stage') return ctx.moveTo(id, v);
+    if (k === 'del') return ctx.deleteLead(id);
+  });
+  document.addEventListener('click', (e) => { if (menuFor && !e.target.closest('#menu') && !e.target.closest('[data-menu]')) closeMenu(); });
+  document.addEventListener('keydown', (e) => {
+    if (menuFor && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault(); const items = $$('#menu button'), i = items.indexOf(document.activeElement);
+      const n = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items[n].focus(); return;
+    }
+    if (e.key === 'Escape' && menuFor) { e.stopImmediatePropagation(); closeMenu(true); }
+    if (e.key === 'Tab' && menuFor) closeMenu();
+  }, true);
+  addEventListener('scroll', () => closeMenu(), true);
+
+  const findLead = (id) => {
+    const s = st.get();
+    if (s.lead.detail?.id === id) return s.lead.detail;
+    for (const c of s.data.board?.columns || []) { const l = c.leads.find((x) => x.id === id); if (l) return l; }
+    return null;
+  };
+
+  // Shared lead actions used by the board, menu and drawer.
+  ctx.moveTo = (id, stage) => {
+    const lead = findLead(id); if (!lead || lead.stage === stage) return;
+    if (stage === 'won') return ctx.actions.openLead(id, { won: true });
+    if (stage === 'lost') return ctx.actions.openLead(id, { lost: st.get().settings.config.lostReasons[0] || '' });
+    return ctx.actions.run('moveStage', { id, stage });
+  };
+  ctx.deleteLead = async (id) => {
+    if (!ctx.can('lead.delete')) return ctx.toast('Only the owner can delete leads.');
+    const lead = st.get().lead.detail?.id === id ? st.get().lead.detail : await be.call('lead', { id }).catch(() => null);
+    if (!lead) return;
+    if (!(await ctx.ask(`Delete ${lead.name}?`, `<p>This removes the lead, ${lead.events.length} timeline entries and ${lead.reminders.length} open follow-up(s). You can undo right after.</p>`, 'Delete lead', true))) return;
+    if (st.get().lead.id === id) ctx.actions.closeLead();
+    ctx.actions.run('deleteLead', { id });
+  };
+
+  // ---------- downloads (artifact viewer capability, else a normal browser download) ----------
+  let dl = null;
+  if (globalThis.claude?.use) globalThis.claude.use('downloads').then((d) => { dl = d; }).catch(() => {});
+  async function download(name, text, type) {
+    if (dl) {
+      try { await dl.save({ filename: name, data: text }); ctx.toast(`Saved ${name}.`); }
+      catch (err) { ctx.toast(err?.code === 'declined' ? 'Download cancelled.' : err?.code === 'rate_limited' ? 'A save is already in progress. Try again in a moment.' : 'Saving files is not available here. Use Copy instead.'); }
+      return;
+    }
+    if (globalThis.claude?.use) return ctx.toast('Saving files is not available here. Use Copy instead.');
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); ctx.toast(`Downloaded ${name}.`); }
+    catch { ctx.toast('Download blocked. Use Copy instead.'); }
+  }
+  async function copy(text, what) {
+    try { await navigator.clipboard.writeText(text); ctx.toast(`${what} copied to the clipboard.`); }
+    catch { ctx.toast('Copy was blocked by the browser. Use Download instead.'); }
+  }
+
+  ctx.dataDialog = () => {
+    const s = st.get(), owner = ctx.can('data.backup'), local = be.kind === 'local';
+    const stamp = new Date(be.now()).toISOString().slice(0, 10);
+    dlg.className = '';
+    $('#dlgT').textContent = 'Your data';
+    $('#dlgB').innerHTML = `<p class="muted" style="margin-top:0">${s.data.kpis.openLeads} open leads. ${local ? 'Everything lives in this browser only.' : 'Stored on your Nudge server.'}</p>
+      <div class="sec" style="margin-top:8px">Export leads (spreadsheet)</div><div class="acts"><button class="btn" data-x="csvc">Copy CSV</button><button class="btn" data-x="csvd">Download CSV</button></div>
+      <div class="sec">Backup everything</div><div class="acts"><button class="btn" data-x="jsonc" ${owner ? '' : 'disabled'}>Copy backup</button><button class="btn" data-x="jsond" ${owner ? '' : 'disabled'}>Download backup</button><button class="btn" data-x="restore" ${ctx.can('data.restore') ? '' : 'disabled'}>Restore from file…</button></div>
+      ${owner ? '' : '<p class="why">Only the owner can back up or restore data.</p>'}
+      ${local ? `<div class="sec">Start over</div><div class="acts"><button class="btn warn" data-x="reset" ${owner ? '' : 'disabled'}>Reset demo data…</button></div>` : ''}`;
+    $('#dlgA').innerHTML = '<button class="btn p" value="0">Done</button>';
+    $('#dlgA button').onclick = () => dlg.close();
+    dlg.onclose = null;
+    $('#dlgB').onclick = async (e) => {
+      const k = e.target.closest('[data-x]')?.dataset.x; if (!k) return;
+      try {
+        if (k === 'csvc') copy(await be.call('exportCsv'), 'CSV');
+        if (k === 'csvd') download(`nudge-leads-${stamp}.csv`, await be.call('exportCsv'), 'text/csv');
+        if (k === 'jsonc') copy(JSON.stringify(await be.call('backup')), 'Backup');
+        if (k === 'jsond') download(`nudge-backup-${stamp}.json`, JSON.stringify(await be.call('backup')), 'application/json');
+      } catch (err) { ctx.toast(err.message); }
+      if (k === 'restore') { dlg.close(); $('#restoreF').click(); }
+      if (k === 'reset') { dlg.close(); if (await ctx.ask('Reset the demo?', '<p>This replaces everything with the original sample shop. Make a backup first if you want to keep your changes.</p>', 'Reset', true)) { ctx.actions.closeLead(); ctx.actions.reset(); } }
+    };
+    dlg.showModal();
+  };
+  $('#restoreF').addEventListener('change', async (e) => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    let data;
+    try { data = JSON.parse(await file.text()); } catch { return ctx.toast('Could not restore: that file is not valid JSON.'); }
+    if (data?.format !== 'nudge-backup') return ctx.toast('Could not restore: that file is not a Nudge backup.');
+    if (!(await ctx.ask('Restore this backup?', `<p>${data.data?.contacts?.length ?? 0} leads from <b>${esc(file.name)}</b> will replace what is here now.</p>`, 'Restore', true))) return;
+    ctx.actions.closeLead();
+    ctx.actions.run('restore', data);
+  });
+
+  // ---------- settings: business rules that used to be hard-coded ----------
+  ctx.settingsDialog = () => {
+    const c = st.get().settings.config, edit = ctx.can('config.update'), dis = edit ? '' : 'disabled';
+    const num = (name, v, label, min, max) => `<label class="f">${label}<input type="number" name="${name}" value="${esc(v)}" min="${min}" max="${max}" ${dis}></label>`;
+    dlg.className = 'wide';
+    $('#dlgT').textContent = 'Settings';
+    $('#dlgB').innerHTML = `<form class="set" id="setF">
+      ${edit ? '' : '<p class="why" style="margin:0">Only the owner can change settings.</p>'}
+      <fieldset><legend>Business</legend><label class="f">Name<input name="business.name" value="${esc(c.business.name)}" ${dis}></label>
+        <p class="why" style="margin:0">Currency ${esc(c.business.currency)}, time zone ${esc(f.tzLabel())} and country code +${esc(c.business.countryCode)} are set by whoever runs the server.</p></fieldset>
+      <fieldset><legend>Pipeline stages</legend><p class="why" style="margin:0">One per line as <code>id: Label</code>. Open stages first; the last two must be <code>won</code> and <code>lost</code>.</p>
+        <textarea name="stages" rows="5" ${dis}>${esc(c.stages.map((x) => `${x.id}: ${x.label}`).join('\n'))}</textarea></fieldset>
+      <fieldset><legend>Reasons a deal is lost</legend><textarea name="lostReasons" rows="3" ${dis}>${esc(c.lostReasons.join('\n'))}</textarea></fieldset>
+      <fieldset><legend>Reminders &amp; digest</legend><div class="two">
+        ${num('reminders.defaultHour', c.reminders.defaultHour, 'Default hour (“tomorrow”)', 0, 23)}${num('reminders.snoozeMinutes', c.reminders.snoozeMinutes, 'Snooze (minutes)', 5, 1440)}
+        ${num('digest.hour', c.digest.hour, 'Morning digest hour (-1 = off)', -1, 23)}${num('digest.staleDays', c.digest.staleDays, '“Going cold” after (days)', 1, 60)}</div></fieldset>
+      <fieldset><legend>Priority scoring</legend><div class="two">
+        ${num('scoring.hot', c.scoring.hot, 'Hot at score ≥', 1, 100)}${num('scoring.warm', c.scoring.warm, 'Warm at score ≥', 0, 99)}
+        ${num('scoring.overdue', c.scoring.overdue, 'Overdue follow-up adds', 0, 50)}${num('scoring.inbound', c.scoring.inbound, 'Customer reached out adds', 0, 50)}</div></fieldset>
+      <fieldset><legend>Auto-reply to customers</legend><textarea name="autoReply" rows="2" ${dis}>${esc(c.autoReply)}</textarea></fieldset>
+      <div id="setE" class="err hide" role="alert"></div></form>`;
+    $('#dlgA').innerHTML = `<button class="btn" value="0">${edit ? 'Cancel' : 'Close'}</button>${edit ? '<button class="btn p" value="1">Save settings</button>' : ''}`;
+    $$('#dlgA button').forEach((b) => { b.onclick = b.value === '1' ? save : () => dlg.close(); });
+    dlg.onclose = null; $('#dlgB').onclick = null;
+    dlg.showModal();
+    async function save() {
+      const fd = new FormData($('#setF')), n = (k) => Number(fd.get(k));
+      const old = new Map(c.stages.map((x) => [x.id, x]));
+      const stages = String(fd.get('stages')).split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
+        const [id, ...rest] = l.split(':'); const sid = id.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        const label = rest.join(':').trim() || sid, prev = old.get(sid);
+        return sid === 'won' || sid === 'lost' ? { id: sid, label } : { id: sid, label, open: true, score: prev?.score ?? 45 };
+      });
+      const patch = {
+        business: { name: String(fd.get('business.name')).trim() }, stages,
+        lostReasons: String(fd.get('lostReasons')).split('\n').map((x) => x.trim()).filter(Boolean),
+        reminders: { defaultHour: n('reminders.defaultHour'), snoozeMinutes: n('reminders.snoozeMinutes') },
+        digest: { hour: n('digest.hour'), staleDays: n('digest.staleDays') },
+        scoring: { hot: n('scoring.hot'), warm: n('scoring.warm'), overdue: n('scoring.overdue'), inbound: n('scoring.inbound') },
+        autoReply: String(fd.get('autoReply')),
+      };
+      try { await be.call('updateConfig', patch); dlg.close(); ctx.toast('Settings saved.'); await ctx.refresh(); }
+      catch (err) { $('#setE').textContent = err.message; $('#setE').classList.remove('hide'); }
+    }
+  };
+}
+
+return { mountOverlays };
+})();
+// ---- web/js/views/header.js
+__m["web/js/views/header.js"] = (() => {
+const { $, $$, esc, on } = __m["web/js/lib/dom.js"];
+// Header: business, clock (demo time controls), data, settings and sign-out. Also the narrow-screen Chat/Workspace switch.
+
+
+function mountHeader(ctx) {
+  const { st, be, f, actions } = ctx;
+  const el = $('#header');
+  const local = be.kind === 'local';
+
+  st.select((s) => ({ name: s.settings?.config.business.name, me: s.settings?.me, clock: s.clock, mode: s.session?.mode }), ({ name, me, mode }) => {
+    const skew = local ? be.clock.skew() : 0, h = Math.round(skew / 36e5);
+    el.innerHTML = `<div class="logo">nudge<span>.</span></div>
+      <div class="biz"><b>${esc(name)}</b>${local ? 'Sample workspace · saved only in this browser' : `Signed in as ${esc(me?.name)} · WhatsApp ${mode === 'live' ? 'live' : 'dry-run'}`}</div>
+      <div class="clock" aria-label="${local ? 'Simulated clock' : 'Clock'}">
+        <span class="now">${esc(f.date(be.now()))} · ${esc(f.time(be.now()))} ${esc(f.tzLabel())}</span>
+        ${local && h >= 1 ? `<span class="ahead">${h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h ahead` : `${h}h ahead`}</span>` : ''}
+        ${local ? '<button class="btn" data-skip="3600000">+1 hour</button><button class="btn" data-skip="86400000">+1 day</button><button class="btn" id="nextN">Next reminder</button>' : ''}
+        <button class="btn" id="dataB">Data</button><button class="btn" id="setB">Settings</button>
+        ${local ? '' : '<button class="btn" id="outB">Sign out</button>'}
+      </div>`;
+  });
+  on(el, 'click', 'button', (b) => {
+    if (b.dataset.skip) return actions.advance(+b.dataset.skip);
+    if (b.id === 'nextN') return actions.nextReminder();
+    if (b.id === 'dataB') return ctx.dataDialog();
+    if (b.id === 'setB') return ctx.settingsDialog();
+    if (b.id === 'outB') return actions.logout();
+  });
+
+  st.select((s) => s.view, (view) => {
+    document.body.dataset.view = view;
+    $$('.switch button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === view));
+  });
+  on($('.switch'), 'click', 'button', (b) => actions.setView(b.dataset.view));
+}
+
+return { mountHeader };
+})();
+// ---- web/js/views/chat.js
+__m["web/js/views/chat.js"] = (() => {
+const { $, esc, wa, on } = __m["web/js/lib/dom.js"];
+// The WhatsApp phone: persona switcher, thread, suggestion chips, compose box and action cards with Undo.
+
+
+const CHIPS = {
+  team: ['help', 'today', 'add Anita 98111 00000 wants 20 candles', 'remind Sneha tomorrow 11am ask about the date', 'Meera called, needs 30 hampers by the 20th', 'move Dev quoted', 'won Priya 9500', 'find Rohan', 'list quoted', 'undo'],
+  cust: ['Hi! Do you deliver candles to Pune?', 'What is the price for 100 diyas?', 'Can I visit the studio on Saturday?'],
+};
+const KIND = { reply: '', nudge: 'Reminder', digest: 'Morning digest', alert: 'Team alert' };
+
+/** Turn service effects into the structured "what changed" cards shown under a reply. */
+function cards(effects, f) {
+  const out = [];
+  for (const e of effects || []) {
+    const c = e.contact;
+    if (e.type === 'leadCreated') out.push({ t: 'Lead created', cid: c.id, rows: [['Name', c.name], ['Phone', f.phone(c.phone) || 'Not given'], ['Stage', f.stage(c.stage)], ['Owner', f.nameOf(c.owner, 'Unassigned')], ...(e.note ? [['Note', e.note]] : [])] });
+    if (e.type === 'stageChanged') out.push({ t: `Moved to ${f.stage(e.to)}`, cid: c.id, rows: [['Lead', c.name], ['Stage', `${f.stage(e.from)} → ${f.stage(e.to)}`], ...(e.value ? [['Deal value', f.money(e.value)]] : []), ...(e.reason ? [[e.to === 'lost' ? 'Reason' : 'Note', e.reason]] : []), ...(e.closed ? [['Follow-ups closed', String(e.closed)]] : [])] });
+    if (e.type === 'reminderScheduled') out.push({ t: 'Reminder scheduled', cid: c.id, rows: [['Lead', c.name], ['When', `${f.full(e.reminder.due)} (${f.rel(e.reminder.due)})`], ['Task', e.reminder.text || 'Follow up'], ['Nudge to', f.nameOf(e.reminder.owner)]] });
+    if (e.type === 'reminderMoved') out.push({ t: 'Follow-up moved', cid: e.reminder.contact_id, rows: [['Lead', e.reminder.cname], ['When', `${f.full(e.reminder.due)} (${f.rel(e.reminder.due)})`]] });
+    if (e.type === 'remindersClosed') out.push({ t: 'Follow-up closed', cid: c.id, rows: [['Lead', c.name], ['Closed', `${e.n} reminder${e.n > 1 ? 's' : ''}`]] });
+    if (e.type === 'noteAdded') out.push({ t: 'Note saved', cid: c.id, rows: [['Lead', c.name], ['Note', e.text]] });
+    if (e.type === 'leadUpdated') out.push({ t: 'Lead updated', cid: c.id, rows: [['Lead', c.name], ['Changed', e.changes.join(', ')]] });
+    if (e.type === 'leadDeleted') out.push({ t: 'Lead deleted', cid: null, rows: [['Lead', c.name]] });
+  }
+  return out;
+}
+
+function mountChat(ctx) {
+  const { st, be, f, actions } = ctx;
+  const msgs = $('#msgs'), say = $('#say');
+  let shown = { who: null, n: 0 };
+
+  st.select((s) => ({ persona: s.chat.persona, unread: s.chat.unread, chips: s.chat.chips, team: s.settings?.team }), ({ persona, unread, chips }) => {
+    const ps = be.personas(), me = ps.find((p) => p.phone === persona), cust = !me?.staff, biz = st.get().settings.config.business.name;
+    $('#who').style.gridTemplateColumns = `repeat(${ps.length},minmax(0,1fr))`;
+    $('#who').innerHTML = ps.map((p) => `<button data-who="${esc(p.phone)}" aria-pressed="${p.phone === persona}">${esc(p.label)}<small>${esc(p.sub)}</small>${unread[p.phone] ? `<span class="badge" aria-label="${unread[p.phone]} unread">${unread[p.phone]}</span>` : ''}</button>`).join('');
+    $('#barT').textContent = cust ? biz : `Nudge · ${biz}`;
+    $('#barS').textContent = cust ? `Business account · you are ${me?.label || 'a customer'}, a customer` : `Business number · you are ${me?.label}`;
+    say.placeholder = cust ? `Message ${biz}` : 'Type a command, e.g. remind Priya tomorrow 5pm';
+    $('#chips').classList.toggle('hide', !chips);
+    $('#suggT').textContent = chips ? 'Hide' : 'Show';
+    $('#suggT').setAttribute('aria-expanded', chips);
+    $('#suggL').textContent = chips ? 'Suggestions · tap to send' : 'Suggestions hidden';
+    $('#chips').innerHTML = CHIPS[cust ? 'cust' : 'team'].map((c) => `<button class="chip" type="button">${esc(c)}</button>`).join('');
+  });
+
+  // Only the active thread is rendered; messages already on screen do not animate again.
+  st.select((s) => ({ persona: s.chat.persona, th: s.chat.threads[s.chat.persona], undo: s.settings?.undoLabel, clock: s.clock }), ({ persona, th = [], undo }) => {
+    const me = be.personas().find((p) => p.phone === persona);
+    const from = shown.who === persona ? shown.n : th.length;
+    shown = { who: persona, n: th.length };
+    const lastUndoable = [...th].reverse().find((m) => m.undoLabel && !m.undone);
+    let last = '', html = `<div class="m sys">${!me?.staff ? 'You are a customer messaging the shop. Nudge turns you into a lead and alerts the team.' : 'This is the shop’s WhatsApp number. Tap a suggestion below or type <b>help</b>.'}</div>`;
+    th.forEach((m, i) => {
+      const d = f.day(m.ts), fr = i >= from ? ' fresh' : '';
+      if (d !== last) { html += `<div class="day">${esc(d)}</div>`; last = d; }
+      if (m.who === 'sys') { html += `<div class="m sys${fr}">${esc(m.text)}</div>`; return; }
+      const label = m.hint ? 'Needs more detail' : KIND[m.kind] || '';
+      html += `<div class="m ${m.who}${m.hint ? ' hint' : ''}${fr}">${label ? `<span class="k">${label}</span>` : ''}${wa(m.text)}<span class="t">${esc(f.time(m.ts))}</span></div>`;
+      const cs = cards(m.effects, f);
+      const canUndo = m === lastUndoable && undo === m.undoLabel;
+      html += cs.map((a, k) => `<div class="act${m.undone ? ' undone' : ''}${fr}"><h4>${esc(a.t)}${m.undone ? ' · undone' : ''}</h4><dl>${a.rows.map(([dt, dd]) => `<dt>${esc(dt)}</dt><dd>${esc(dd)}</dd>`).join('')}</dl>
+        ${m.undone ? '' : `<div class="row2">${a.cid ? `<button class="btn sm" data-open="${a.cid}">Open lead</button>` : ''}${canUndo && k === cs.length - 1 ? '<button class="btn sm" data-undo="1">Undo</button>' : ''}</div>`}</div>`).join('');
+    });
+    msgs.innerHTML = html;
+    msgs.scrollTop = 1e9;
+  });
+
+  const grow = () => { say.style.height = 'auto'; say.style.height = Math.min(124, say.scrollHeight + 2) + 'px'; $('#sendB').disabled = !say.value.trim(); };
+  const sendBox = () => { const text = say.value.trim(); if (!text) return; say.value = ''; grow(); actions.send(text); say.focus({ preventScroll: true }); };
+  say.addEventListener('input', grow);
+  say.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendBox(); } });
+  $('#compose').addEventListener('submit', (e) => { e.preventDefault(); sendBox(); });
+  on($('#who'), 'click', '[data-who]', (b) => actions.persona(b.dataset.who));
+  on($('#chips'), 'click', '.chip', (b) => actions.send(b.textContent));
+  $('#suggT').addEventListener('click', actions.toggleChips);
+  on(msgs, 'click', '[data-undo]', () => actions.undo());
+  on(msgs, 'click', '[data-open]', (b) => { actions.setView('work'); actions.openLead(+b.dataset.open); });
+  grow();
+}
+
+return { mountChat };
+})();
+// ---- web/js/views/workspace.js
+__m["web/js/views/workspace.js"] = (() => {
+const { $, esc, on } = __m["web/js/lib/dom.js"];
+// Workspace frame: who you are, KPI tiles and tabs. Each tab view renders itself into #view when active.
+
+
+const TABS = [
+  ['board', 'Pipeline', 'Every lead by stage. Drag a card, or use its ⋯ menu, to move, assign, edit or delete it.'],
+  ['follow', 'Follow-ups', 'Reminders the team set in chat or here. Nudge messages the owner at the due time; overdue ones also appear in the morning digest.'],
+  ['outbox', 'Sent by Nudge', 'Every WhatsApp message Nudge sent: replies, reminders, team alerts and morning digests, with delivery status.'],
+  ['insights', 'Insights', 'How leads convert, where they come from and who is closing them.'],
+  ['activity', 'Activity', 'Who changed what, across all leads, newest first.'],
+];
+
+function mountWorkspace(ctx) {
+  const { st, f, actions } = ctx;
+
+  st.select((s) => s.settings?.me, (me) => {
+    $('#actor').innerHTML = me ? `<span class="muted">Working as</span> <b>${esc(me.name)}</b> <span class="role ${me.role === 'owner' ? '' : 'mem'}">${me.role === 'owner' ? 'Owner' : 'Member'}</span>` : '';
+  });
+
+  st.select((s) => ({ k: s.data.kpis, cfg: s.settings?.config }), ({ k, cfg }) => {
+    if (!k) return;
+    const open = cfg.stages.filter((x) => x.open).map((x) => x.label).join(', ');
+    $('#kpis').innerHTML = [
+      ['', k.openLeads, 'Open leads', open, 'kpi-open'],
+      [k.overdue ? 'r' : '', k.overdue, 'Overdue', 'Past their due time', 'kpi-over'],
+      [k.dueToday ? 'a' : '', k.dueToday, 'Due later today', 'Still to happen today', 'kpi-today'],
+      ['g', f.money(k.wonValue), 'Won', `${k.won} deal${k.won === 1 ? '' : 's'} closed`, 'kpi-won'],
+      ['', k.cold, 'Going cold', `Quiet for ${cfg.digest.staleDays}+ days`, 'kpi-cold'],
+    ].map(([c, v, l, sub, id]) => `<button class="kpi ${c}" id="${id}"><b>${esc(v)}</b><span>${l}</span><small>${esc(sub)}</small></button>`).join('');
+  });
+
+  st.select((s) => ({ tab: s.tab, k: s.data.kpis }), ({ tab, k }) => {
+    const cnt = k ? { board: k.openLeads, follow: k.openFollowUps, outbox: k.sent } : {};
+    $('#tabs').innerHTML = TABS.map(([id, l]) => `<button class="tab" role="tab" id="tab-${id}" aria-selected="${tab === id}" aria-controls="view" tabindex="${tab === id ? 0 : -1}" data-tab="${id}">${l}${cnt[id] != null ? `<i>${cnt[id]}</i>` : ''}</button>`).join('');
+    $('#desc').textContent = TABS.find((t) => t[0] === tab)[2];
+    $('#view').setAttribute('aria-labelledby', 'tab-' + tab);
+  });
+
+  on($('#kpis'), 'click', '.kpi', async (b) => {
+    const go = {
+      'kpi-open': ['board', { board: { filter: 'all', q: '', owner: 'all' } }], 'kpi-over': ['follow', { fu: { group: 'overdue' } }],
+      'kpi-today': ['follow', { fu: { group: 'today' } }], 'kpi-won': ['insights', {}], 'kpi-cold': ['board', { board: { filter: 'cold' } }],
+    }[b.id];
+    await actions.setTab(...go);
+    $('#tab-' + st.get().tab)?.focus();
+  });
+  on($('#tabs'), 'click', '[data-tab]', (b) => actions.setTab(b.dataset.tab));
+  $('#tabs').addEventListener('keydown', async (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const i = TABS.findIndex((t) => t[0] === st.get().tab), n = (i + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
+    await actions.setTab(TABS[n][0]);
+    $('#tab-' + TABS[n][0])?.focus();
+  });
+}
+
+return { TABS, mountWorkspace };
+})();
+// ---- web/js/views/board.js
+__m["web/js/views/board.js"] = (() => {
+const { $, $$, esc, on, morph } = __m["web/js/lib/dom.js"];
+// Pipeline board: server-side filtering/sorting, per-column paging ("Show more"), drag and drop, add-lead form.
+
+
+function mountBoard(ctx) {
+  const { st, be, f, actions } = ctx;
+  const view = $('#view');
+  const active = () => st.get().tab === 'board';
+  let qTimer = 0;
+
+  const ownerOpts = (team, sel) => team.map((t) => `<option value="${esc(t.phone)}" ${t.phone === sel ? 'selected' : ''}>${esc(t.name)}</option>`).join('');
+
+  function card(c) {
+    const late = c.next_due != null && c.next_due < be.now(), s = c.score;
+    return `<div class="card" draggable="true" data-id="${c.id}">
+      <div class="top"><button class="nm" data-cardopen="${c.id}" aria-label="${esc(c.name)}, ${esc(f.stage(c.stage))}${c.next_due ? ', follow-up ' + esc(f.when(c.next_due)) : ''}">${esc(c.name)}</button><button class="kebab" data-menu="${c.id}" aria-label="Actions for ${esc(c.name)}" aria-haspopup="menu">···</button></div>
+      <div class="sub">${c.phone ? esc(f.phone(c.phone)) : 'No number'} · ${c.source === 'whatsapp' ? 'via WhatsApp' : 'added by team'}</div>
+      <div class="foot">${c.owner ? `<span class="ownr" title="Owner: ${esc(f.nameOf(c.owner))}" aria-label="Owner ${esc(f.nameOf(c.owner))}">${esc(f.nameOf(c.owner)[0])}</span>` : '<span class="ownr" title="Unassigned" aria-label="Unassigned">?</span>'}${s ? `<span class="tag ${s.label.toLowerCase()}" title="Priority ${s.n}: ${esc(s.why.join(', '))}">${s.label}</span>` : ''}
+        ${c.next_due ? `<span class="tag ${late ? 'late' : 'due'}">${late ? 'Overdue · ' : 'Next: '}${esc(f.when(c.next_due))}</span>` : ''}
+        ${c.value ? `<span class="tag val">${esc(f.money(c.value))}</span>` : ''}${c.cold ? '<span class="tag cold">Going cold</span>' : ''}${c.lost_reason ? `<span class="tag cool">${esc(c.lost_reason)}</span>` : ''}</div></div>`;
+  }
+
+  st.select((s) => ({ tab: s.tab, data: s.data.board, ui: s.board, add: s.addPane, team: s.settings?.team, me: s.settings?.me, clock: s.clock }), ({ data, ui, add, team, me }) => {
+    if (!active() || !data) return;
+    const cols = data.columns, cur = ui.stage || cols[0].stage;
+    morph(view, `
+      <div class="bar2">
+        <input type="search" id="q" placeholder="Search name or number" value="${esc(ui.q)}" aria-label="Search leads">
+        <select id="fOwner" aria-label="Owner"><option value="all">Everyone’s leads</option>${ownerOpts(team, ui.owner)}<option value="none" ${ui.owner === 'none' ? 'selected' : ''}>Unassigned</option></select>
+        <select id="fFilter" aria-label="Show">${[['all', 'All leads'], ['hot', 'Hot priority'], ['overdue', 'Follow-up overdue'], ['cold', 'Going cold']].map(([k, l]) => `<option value="${k}" ${ui.filter === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <select id="fSort" aria-label="Sort by">${[['priority', 'Sort: priority'], ['due', 'Sort: next follow-up'], ['recent', 'Sort: recent activity'], ['value', 'Sort: deal value'], ['name', 'Sort: name']].map(([k, l]) => `<option value="${k}" ${ui.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        ${data.filtered ? '<button class="btn" id="clearF">Clear filters</button>' : ''}
+        ${ctx.can('lead.create') ? `<button class="btn p" id="addT" aria-expanded="${!!add}">${add ? 'Close' : 'Add lead'}</button>` : ''}
+      </div>
+      ${add ? `<form class="addl" id="addF">
+        <label class="f">Name<input id="aName" name="name" required maxlength="80" value="${esc(add.name)}"></label>
+        <label class="f">WhatsApp number<input id="aPhone" name="phone" inputmode="tel" value="${esc(add.phone)}"></label>
+        <label class="f">Owner<select name="owner" ${ctx.can('lead.assign') ? '' : 'disabled'}>${ownerOpts(team, me.phone)}</select></label>
+        <label class="f">Note<input id="aNote" name="note" value="${esc(add.note)}"></label>
+        <button class="btn p">Save lead</button>
+        <div id="dupe" class="dupe ${add.dupe ? (add.dupe.block ? 'block' : '') : 'hide'}" role="alert">${add.dupe?.html || ''}</div></form>` : ''}
+      <div class="stagebar" role="group" aria-label="Stage">${cols.map((c) => `<button class="btn sm" data-stagebar="${esc(c.stage)}" aria-pressed="${cur === c.stage}">${esc(c.label)} ${c.total}</button>`).join('')}</div>
+      <div class="board" style="--cols:${cols.length}">${cols.map((c) => `<div class="col ${cur === c.stage ? 'cur' : ''}" data-col="${esc(c.stage)}" aria-label="${esc(c.label)}"><h3>${esc(c.label)}<span>${c.total}${data.filtered ? ' shown' : ''}</span></h3><div class="drop">Drop to move to ${esc(c.label)}</div>
+        ${c.leads.map(card).join('') || `<div class="empty">${data.filtered ? 'No leads match' : 'Nobody here yet'}</div>`}
+        ${c.total > c.leads.length ? `<button class="btn sm more" data-more="1">Show ${Math.min(30, c.total - c.leads.length)} more of ${c.total}</button>` : ''}</div>`).join('')}</div>`);
+  });
+
+  // Duplicate check while typing, against the server's indexed search (not a full client-side scan).
+  async function checkDupe() {
+    const add = st.get().addPane; if (!add) return null;
+    const name = add.name.trim(), phone = f.normPhone(add.phone);
+    let dupe = null;
+    if (phone && phone.length >= 10) {
+      const hit = (await be.call('board', { q: phone.slice(-10), limit: 1 })).columns.flatMap((c) => c.leads).find((c) => c.phone === phone);
+      if (hit) dupe = { block: true, id: hit.id, html: `<b>${esc(hit.name)}</b> already has this number. <button class="btn sm" type="button" data-open="${hit.id}">Open ${esc(hit.name)}</button>` };
+    }
+    const first = name.split(/\s+/)[0];
+    if (!dupe && first.length >= 3) {
+      const hits = (await be.call('board', { q: first, limit: 3 })).columns.flatMap((c) => c.leads).filter((c) => c.name.toLowerCase().split(/\s+/)[0] === first.toLowerCase());
+      if (hits.length) dupe = { block: false, html: `Possible duplicate: ${hits.slice(0, 3).map((c) => `<button class="btn sm" type="button" data-open="${c.id}">${esc(c.name)} ${c.phone ? '· ' + esc(f.phone(c.phone).slice(-5)) : ''}</button>`).join(' ')} You can still save a new lead.` };
+    }
+    if (st.get().addPane) st.patch('addPane', { dupe });
+    return dupe;
+  }
+  let dupeTimer = 0;
+
+  on(view, 'input', '#q', (el) => { if (!active()) return; st.patch('board', { q: el.value }); clearTimeout(qTimer); qTimer = setTimeout(() => ctx.refresh({ lead: false }), 200); });
+  on(view, 'input', '#addF input', () => {
+    const fm = $('#addF'); st.patch('addPane', { name: fm.name.value, phone: fm.phone.value, note: fm.note.value });
+    clearTimeout(dupeTimer); dupeTimer = setTimeout(checkDupe, 250);
+  });
+  on(view, 'change', '#fOwner,#fFilter,#fSort', (el) => {
+    if (!active()) return;
+    actions.setFilter('board', { [{ fOwner: 'owner', fFilter: 'filter', fSort: 'sort' }[el.id]]: el.value, limit: 30 });
+  });
+  on(view, 'click', 'button', (b, e) => {
+    if (!active()) return;
+    if (b.id === 'clearF') return actions.setFilter('board', { q: '', owner: 'all', filter: 'all', limit: 30 });
+    if (b.id === 'addT') { st.set({ addPane: st.get().addPane ? null : { name: '', phone: '', note: '', dupe: null } }); if (st.get().lead.id) actions.closeLead(); $('#aName')?.focus(); return; }
+    if (b.dataset.stagebar) return st.patch('board', { stage: b.dataset.stagebar });
+    if (b.dataset.more) return actions.setFilter('board', { limit: st.get().board.limit + 30 });
+    if (b.dataset.menu) { e.stopPropagation(); const id = +b.dataset.menu; const lead = st.get().data.board.columns.flatMap((c) => c.leads).find((c) => c.id === id); return ctx.openMenu(lead, b); }
+    if (b.dataset.cardopen) return actions.openLead(+b.dataset.cardopen);
+    if (b.dataset.open) return actions.openLead(+b.dataset.open);
+  });
+  on(view, 'click', '.card', (c, e) => { if (active() && !e.target.closest('button')) actions.openLead(+c.dataset.id); });
+  on(view, 'submit', '#addF', async (fm, e) => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(fm));
+    if (!v.name.trim()) return;
+    if ((await checkDupe())?.block) return $('#dupe button')?.focus();
+    const r = await actions.run('addLead', { name: v.name, phone: v.phone, owner: v.owner || undefined, note: v.note }, { then: () => st.set({ addPane: null }) });
+    if (r?.contact) actions.openLead(r.contact.id);
+  });
+
+  // Drag a card between columns.
+  view.addEventListener('dragstart', (e) => { const c = e.target.closest?.('.card'); if (c) { e.dataTransfer.setData('text/plain', c.dataset.id); e.dataTransfer.effectAllowed = 'move'; c.classList.add('dragging'); } });
+  view.addEventListener('dragend', () => $$('.dragging,.over').forEach((x) => x.classList.remove('dragging', 'over')));
+  view.addEventListener('dragover', (e) => { const col = e.target.closest?.('.col'); if (col) { e.preventDefault(); $$('.col.over').forEach((x) => x !== col && x.classList.remove('over')); col.classList.add('over'); } });
+  view.addEventListener('dragleave', (e) => { const col = e.target.closest?.('.col'); if (col && !col.contains(e.relatedTarget)) col.classList.remove('over'); });
+  view.addEventListener('drop', (e) => {
+    const col = e.target.closest?.('.col'); if (!col) return;
+    e.preventDefault(); col.classList.remove('over');
+    const id = +e.dataTransfer.getData('text/plain');
+    if (!st.get().data.board.columns.some((c) => c.leads.some((l) => l.id === id))) return ctx.toast('That lead no longer exists. Nothing was changed.');
+    ctx.moveTo(id, col.dataset.col);
+  });
+}
+
+return { mountBoard };
+})();
+// ---- web/js/views/reminders.js
+__m["web/js/views/reminders.js"] = (() => {
+const { esc, on } = __m["web/js/lib/dom.js"];
+// A follow-up row (used by the Follow-ups tab and the lead drawer) and its actions.
+
+
+function reminderRow(ctx, r, { inDrawer = false, editing = false } = {}) {
+  const { f, be, st } = ctx, now = be.now(), cfg = st.get().settings.config;
+  const status = r.done ? '<span class="tag ok">Completed</span>'
+    : r.due >= now ? `<span class="tag due">Scheduled · nudge to ${esc(f.nameOf(r.owner))}</span>`
+      : r.notified ? '<span class="tag late">Overdue · nudge delivered</span>' : '<span class="tag late">Due now · sending</span>';
+  const can = ctx.can('reminder.manage');
+  return `<div class="row"><div class="g">${inDrawer ? '' : `<b>${esc(r.cname)}</b> `}<span class="when ${!r.done && r.due < now ? 'late' : ''}">${esc(f.when(r.due))}</span> ${status}<small>${esc(r.text || 'Follow up')} · ${esc(f.nameOf(r.owner))}</small></div>
+    ${r.done || !can ? (inDrawer || r.done ? '' : `<div class="acts"><button class="btn sm" data-open="${r.contact_id}">Open lead</button></div>`) : `<div class="acts"><button class="btn sm p" data-rdone="${r.id}">Done</button><button class="btn sm" data-snooze="${r.id}" data-by="snooze">+${cfg.reminders.snoozeMinutes >= 60 ? cfg.reminders.snoozeMinutes / 60 + ' hour' + (cfg.reminders.snoozeMinutes > 60 ? 's' : '') : cfg.reminders.snoozeMinutes + ' min'}</button><button class="btn sm" data-snooze="${r.id}" data-by="tomorrow">Tomorrow ${cfg.reminders.tomorrowHour % 12 || 12} ${cfg.reminders.tomorrowHour < 12 ? 'AM' : 'PM'}</button><button class="btn sm" data-resch="${r.id}" aria-expanded="${editing}">Reschedule</button>${inDrawer ? '' : `<button class="btn sm" data-open="${r.contact_id}">Open lead</button>`}</div>`}
+    ${editing ? `<form class="resch" data-rid="${r.id}"><input type="datetime-local" name="due" value="${f.toInput(r.due < now ? now + 36e5 : r.due)}" required aria-label="New time"><input name="text" value="${esc(r.text)}" placeholder="What to do" class="grow" aria-label="Task" style="flex:1 1 140px"><select name="owner" aria-label="Nudge to">${st.get().settings.team.map((t) => `<option value="${esc(t.phone)}" ${t.phone === r.owner ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select><button class="btn sm p">Save</button><button class="btn sm" type="button" data-resch="0">Cancel</button></form>` : ''}</div>`;
+}
+
+/** Wire reminder actions inside root. `isActive()` lets several views share #view safely. */
+function wireReminders(ctx, root, isActive = () => true) {
+  const { st, f, actions } = ctx;
+  on(root, 'click', '[data-rdone]', (b) => isActive() && actions.run('completeReminder', { id: +b.dataset.rdone }));
+  on(root, 'click', '[data-snooze]', (b) => isActive() && actions.run('snoozeReminder', { id: +b.dataset.snooze, by: b.dataset.by }));
+  on(root, 'click', '[data-resch]', (b) => isActive() && st.set({ resch: +b.dataset.resch || null }));
+  on(root, 'submit', 'form.resch', (fm, e) => {
+    e.preventDefault(); if (!isActive()) return;
+    const v = Object.fromEntries(new FormData(fm)), due = f.fromInput(v.due);
+    if (!Number.isFinite(due)) return ctx.toast('Pick a valid date and time.');
+    st.set({ resch: null });
+    actions.run('rescheduleReminder', { id: +fm.dataset.rid, due, text: v.text, owner: v.owner });
+  });
+}
+
+return { reminderRow, wireReminders };
+})();
+// ---- web/js/views/followups.js
+__m["web/js/views/followups.js"] = (() => {
+const { $, esc, on, morph } = __m["web/js/lib/dom.js"];
+const { reminderRow, wireReminders } = __m["web/js/views/reminders.js"];
+
+
+
+const GROUPS = [['overdue', 'Overdue'], ['today', 'Later today'], ['upcoming', 'Upcoming'], ['all', 'All open'], ['done', 'Completed']];
+const EMPTY = { overdue: 'Nothing overdue. Nice.', today: 'Nothing else due today.', upcoming: 'Nothing scheduled after today.', all: 'No open follow-ups. In the chat, try “remind Sneha tomorrow 11am”.', done: 'No completed follow-ups yet.' };
+
+function mountFollowUps(ctx) {
+  const { st, actions } = ctx;
+  const view = $('#view'), active = () => st.get().tab === 'follow';
+  st.select((s) => ({ tab: s.tab, data: s.data.follow, ui: s.fu, resch: s.resch, team: s.settings?.team, clock: s.clock }), ({ data, ui, resch, team }) => {
+    if (!active() || !data) return;
+    const c = data.counts, n = { ...c, all: c.overdue + c.today + c.upcoming };
+    morph(view, `<div class="bar2"><div class="pills" style="margin:0" role="group" aria-label="Show">${GROUPS.map(([k, l]) => `<button class="btn sm" data-fu="${k}" aria-pressed="${ui.group === k}">${l} ${n[k]}</button>`).join('')}</div>
+      <select id="fuOwner" aria-label="Whose follow-ups"><option value="all">Everyone</option>${team.map((t) => `<option value="${esc(t.phone)}" ${t.phone === ui.owner ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>
+      <div class="panel">${data.items.map((r) => reminderRow(ctx, r, { editing: resch === r.id })).join('') || `<div class="empty">${EMPTY[ui.group]}</div>`}</div>`);
+  });
+  on(view, 'click', '[data-fu]', (b) => active() && actions.setFilter('fu', { group: b.dataset.fu }));
+  on(view, 'change', '#fuOwner', (el) => active() && actions.setFilter('fu', { owner: el.value }));
+  on(view, 'click', '[data-open]', (b) => active() && actions.openLead(+b.dataset.open));
+  wireReminders(ctx, view, active);
+}
+
+return { mountFollowUps };
+})();
+// ---- web/js/views/outbox.js
+__m["web/js/views/outbox.js"] = (() => {
+const { $, esc, wa, on, morph } = __m["web/js/lib/dom.js"];
+
+
+const KINDS = [['all', 'All'], ['nudge', 'Reminders'], ['digest', 'Digests'], ['alert', 'Team alerts'], ['reply', 'Replies']];
+const LABEL = { reply: 'Reply', nudge: 'Reminder', digest: 'Morning digest', alert: 'Team alert' };
+const STATUS = (s) => (s === 'sent' ? ['ok', 'Delivered'] : s === 'dry' ? ['cool', 'Dry run (not sent)'] : s === 'demo' ? ['ok', 'Delivered (demo)'] : ['late', s.replace(/^error:/, 'Failed: ')]);
+
+function mountOutbox(ctx) {
+  const { st, f, actions } = ctx;
+  const view = $('#view'), active = () => st.get().tab === 'outbox';
+  st.select((s) => ({ tab: s.tab, data: s.data.outbox, ui: s.ob }), ({ data, ui }) => {
+    if (!active() || !data) return;
+    const total = Object.values(data.counts).reduce((a, n) => a + n, 0);
+    morph(view, `<div class="pills" role="group" aria-label="Type">${KINDS.map(([k, l]) => `<button class="btn sm" data-ob="${k}" aria-pressed="${ui.kind === k}">${l} ${k === 'all' ? total : data.counts[k] || 0}</button>`).join('')}</div>
+      <div class="panel">${data.items.map((o) => { const [cls, txt] = STATUS(o.status); return `<div class="row" style="align-items:flex-start"><div class="g"><span class="kind ${esc(o.kind)}">${LABEL[o.kind] || esc(o.kind)}</span> to <b>${esc(f.nameOf(o.to_phone, ctx.be.customerName(o.to_phone)))}</b> <span class="muted" style="font-size:var(--t-xs)">· ${esc(f.full(o.ts))} · <span class="tag ${cls}">${esc(txt)}</span></span><div class="ob">${wa(o.text)}</div></div></div>`; }).join('')
+        || `<div class="empty">Nothing of this type sent yet.${ctx.be.clock ? ' Use “Next reminder” to fast-forward to one.' : ''}</div>`}</div>`);
+  });
+  on(view, 'click', '[data-ob]', (b) => active() && actions.setFilter('ob', { kind: b.dataset.ob }));
+}
+
+return { mountOutbox };
+})();
+// ---- web/js/views/insights.js
+__m["web/js/views/insights.js"] = (() => {
+const { $, esc, morph } = __m["web/js/lib/dom.js"];
+
+
+function mountInsights(ctx) {
+  const { st, f } = ctx;
+  const view = $('#view'), active = () => st.get().tab === 'insights';
+  st.select((s) => ({ tab: s.tab, d: s.data.insights }), ({ d }) => {
+    if (!active() || !d) return;
+    const closed = d.won + d.lost, maxS = Math.max(1, ...d.byStage.map((x) => x.n));
+    const src = ['whatsapp', 'team'].map((k) => d.bySource.find((x) => x.source === k) || { source: k, n: 0, won: 0, value: 0 });
+    const lostTotal = d.lostReasons.reduce((a, r) => a + r.n, 0);
+    morph(view, `<div class="grid2">
+      <div class="panel"><h3>Win rate</h3><div class="big">${d.winRate == null ? '—' : d.winRate + '%'}</div><p class="muted" style="margin:4px 0 0">${closed ? `${d.won} won of ${closed} closed deals · average won deal ${esc(f.money(d.avgWon))}` : 'No deals closed yet.'}</p></div>
+      <div class="panel"><h3>Leads by stage</h3><div class="hb">${d.byStage.map((x) => `<span>${esc(x.label)}</span><span class="tr"><span class="fl ${x.stage === 'lost' ? 'l' : ''}" style="display:block;width:${(x.n / maxS) * 100}%"></span></span><b>${x.n}</b>`).join('')}</div></div>
+      <div class="panel"><h3>Where leads come from</h3><div class="scroll"><table><thead><tr><th>Source</th><th class="n">Leads</th><th class="n">Won</th><th class="n">Value</th></tr></thead><tbody>${src.map((x) => `<tr><td>${x.source === 'whatsapp' ? 'Messaged on WhatsApp' : 'Added by team'}</td><td class="n">${x.n}</td><td class="n">${x.won}</td><td class="n">${esc(f.money(x.value))}</td></tr>`).join('')}</tbody></table></div></div>
+      <div class="panel"><h3>Why deals were lost</h3>${d.lostReasons.length ? `<div class="hb">${d.lostReasons.map((r) => `<span>${esc(r.reason)}</span><span class="tr"><span class="fl l" style="display:block;width:${(r.n / lostTotal) * 100}%"></span></span><b>${r.n}</b>`).join('')}</div>` : '<div class="empty">No lost deals yet.</div>'}</div>
+      <div class="panel" style="grid-column:1/-1"><h3>Team</h3><div class="scroll"><table><thead><tr><th>Person</th><th class="n">Open leads</th><th class="n">Won</th><th class="n">Won value</th><th class="n">Follow-ups</th><th class="n">Overdue</th></tr></thead><tbody>${d.team.map((t) => `<tr><td>${esc(t.name)}</td><td class="n">${t.open}</td><td class="n">${t.won}</td><td class="n">${esc(f.money(t.value))}</td><td class="n">${t.followUps}</td><td class="n">${t.overdue ? `<span class="tag late">${t.overdue}</span>` : '0'}</td></tr>`).join('')}</tbody></table></div></div></div>`);
+  });
+}
+
+return { mountInsights };
+})();
+// ---- web/js/views/activity.js
+__m["web/js/views/activity.js"] = (() => {
+const { $, esc, on, morph } = __m["web/js/lib/dom.js"];
+
+
+const VERB = { created: 'created', note: 'noted', inbound: 'messaged', stage: 'moved', reminder: 'scheduled' };
+
+function mountActivity(ctx) {
+  const { st, f, actions } = ctx;
+  const view = $('#view'), active = () => st.get().tab === 'activity';
+  st.select((s) => ({ tab: s.tab, data: s.data.activity, ui: s.act, team: s.settings?.team }), ({ data, ui, team }) => {
+    if (!active() || !data) return;
+    const who = [['all', 'Everyone'], ...team.map((t) => [t.phone, t.name]), ['system', 'Customers & system']];
+    morph(view, `<div class="pills" role="group" aria-label="Person">${who.map(([k, l]) => `<button class="btn sm" data-who2="${esc(k)}" aria-pressed="${ui.by === k}">${esc(l)}</button>`).join('')}</div>
+      <div class="panel">${data.items.map((e) => `<div class="row"><div class="g"><b>${e.by ? esc(f.nameOf(e.by)) : e.kind === 'inbound' ? esc(e.cname || 'Customer') : 'Nudge'}</b> <span class="muted">${VERB[e.kind] || esc(e.kind)}</span> ${e.cname ? `<button class="btn sm" data-open="${e.contact_id}">${esc(e.cname)}</button>` : ''}<small>${esc(e.text)} · ${esc(f.full(e.ts))}</small></div></div>`).join('') || '<div class="empty">No activity yet.</div>'}
+      ${data.more ? '<button class="btn more" data-actmore="1">Show older activity</button>' : ''}</div>`);
+  });
+  on(view, 'click', '[data-who2]', (b) => active() && actions.setFilter('act', { by: b.dataset.who2, limit: 50 }));
+  on(view, 'click', '[data-actmore]', () => active() && actions.setFilter('act', { limit: st.get().act.limit + 50 }));
+  on(view, 'click', '[data-open]', (b) => active() && actions.openLead(+b.dataset.open));
+}
+
+return { mountActivity };
+})();
+// ---- web/js/views/drawer.js
+__m["web/js/views/drawer.js"] = (() => {
+const { $, esc, on } = __m["web/js/lib/dom.js"];
+const { reminderRow, wireReminders } = __m["web/js/views/reminders.js"];
+// Lead detail drawer: details, priority reasons, stage (won/lost forms), follow-ups, notes, timeline, delete.
+
+
+
+function mountDrawer(ctx) {
+  const { st, f, actions } = ctx;
+  const el = $('#drawer');
+  const open = () => st.get().lead.id != null;
+
+  st.select((s) => ({ lead: s.lead, resch: s.resch, settings: s.settings, clock: s.clock }), ({ lead, resch, settings }) => {
+    el.classList.toggle('open', lead.id != null);
+    if (lead.id == null) { el.innerHTML = ''; return; }
+    const c = lead.detail, P = lead.pane || {};
+    if (!c) { el.innerHTML = '<p class="muted">Loading…</p>'; return; }
+    const cfg = settings.config, team = settings.team, s = c.score;
+    const ownerOpts = (sel) => team.map((t) => `<option value="${esc(t.phone)}" ${t.phone === sel ? 'selected' : ''}>${esc(t.name)}</option>`).join('');
+    const canDel = ctx.can('lead.delete');
+    const focusId = document.activeElement && el.contains(document.activeElement) ? document.activeElement.id : null;
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h2 id="dTitle">${esc(c.name)}</h2><button class="btn" id="closeD">Close</button></div>
+      <div class="meta">${c.phone ? esc(f.phone(c.phone)) : 'No number yet'} · ${c.source === 'whatsapp' ? 'Messaged on WhatsApp' : 'Added by team'} · Owner: ${c.owner ? esc(f.nameOf(c.owner)) : 'unassigned'}<br>Created ${esc(f.full(c.created))} · last activity ${esc(f.rel(c.last_touch))}</div>
+      <div class="acts">${c.phone ? `<a class="btn p" style="text-decoration:none" href="https://wa.me/${esc(c.phone)}" target="_blank" rel="noopener">Open chat in WhatsApp</a>` : ''}${ctx.can('lead.update') ? `<button class="btn" id="editT" aria-expanded="${!!P.edit}">Edit details</button>` : ''}</div>
+      ${P.edit ? `<form class="fm" id="editF"><label class="f grow">Name<input name="name" value="${esc(c.name)}" required maxlength="80"></label><label class="f grow">WhatsApp number<input name="phone" inputmode="tel" value="${esc(c.phone || '')}"></label><label class="f">Owner<select name="owner" ${ctx.can('lead.assign') ? '' : 'disabled'}><option value="">Unassigned</option>${ownerOpts(c.owner)}</select></label><div class="acts" style="width:100%"><button class="btn p">Save changes</button><button class="btn" type="button" id="editT2">Cancel</button></div><div id="editE" class="dupe block ${P.error ? '' : 'hide'}" role="alert" style="width:100%">${esc(P.error || '')}</div></form>` : ''}
+      ${s ? `<div class="why"><span class="tag ${s.label.toLowerCase()}">${s.label} · priority ${s.n}</span> ${esc(s.why.join(' · '))}</div>` : ''}
+      <div class="sec">Stage</div>
+      <div class="stg" role="group" aria-label="Stage">${cfg.stages.map((x) => `<button class="btn" data-stage="${esc(x.id)}" aria-pressed="${c.stage === x.id}">${esc(x.label)}</button>`).join('')}</div>
+      ${P.won ? `<form class="fm" id="wonF"><input id="wonV" name="value" inputmode="numeric" placeholder="Deal value in ${esc(cfg.business.currency)}" value="${c.value || ''}" class="grow" aria-label="Deal value"><button class="btn p">Mark won</button><button class="btn" type="button" data-cancel="1">Cancel</button></form>` : ''}
+      ${P.lost != null ? `<form class="fm" id="lostF"><div class="pills" style="width:100%;margin:0" role="group" aria-label="Reason">${cfg.lostReasons.map((r) => `<button type="button" class="btn sm" data-reason="${esc(r)}" aria-pressed="${P.lost === r}">${esc(r)}</button>`).join('')}</div><input name="text" id="lostT" placeholder="Details (optional)" aria-label="Details"><button class="btn p">Mark lost</button><button class="btn" type="button" data-cancel="1">Cancel</button></form>` : ''}
+      ${c.stage === 'lost' && c.lost_reason ? `<div class="why">Lost because: ${esc(c.lost_reason)}</div>` : ''}
+      <div class="sec">Follow-ups</div>
+      ${c.reminders.map((r) => reminderRow(ctx, { ...r, cname: c.name }, { inDrawer: true, editing: resch === r.id })).join('') || '<div class="empty" style="padding:0 0 6px">None scheduled.</div>'}
+      ${ctx.can('reminder.manage') ? `<form class="fm" id="remF"><input id="rDue" type="datetime-local" name="due" value="${f.toInput(f.atHour(1, cfg.reminders.defaultHour))}" required aria-label="When"><input id="rText" name="text" placeholder="What to do" aria-label="What to do"><select id="rOwner" name="owner" aria-label="Nudge to">${ownerOpts(c.owner || settings.me.phone)}</select><button class="btn p">Set reminder</button></form>` : ''}
+      <div class="sec">Timeline</div>
+      ${ctx.can('lead.note') ? '<form class="fm" id="noteF"><input id="nText" name="text" placeholder="Add a note" required aria-label="Note" maxlength="2000"><button class="btn p">Save note</button></form>' : ''}
+      <ul class="tl">${c.events.map((e) => `<li class="${esc(e.kind)}">${e.kind === 'inbound' ? '“' + esc(e.text) + '”' : esc(e.text)}<small>${esc(f.full(e.ts))}${e.by ? ' · ' + esc(f.nameOf(e.by)) : e.kind === 'inbound' ? ' · on WhatsApp' : ''}</small></li>`).join('')}</ul>
+      <div class="sec">Danger zone</div>
+      <button class="btn warn" id="delC" ${canDel ? '' : 'disabled'}>Delete lead</button>${canDel ? '' : '<p class="why">Only the owner can delete leads.</p>'}`;
+    const want = focusId && document.getElementById(focusId);
+    if (want) want.focus({ preventScroll: true });
+    else if (P.won) $('#wonV')?.focus(); else if (P.lost != null) $('#lostT')?.focus(); else if (P.edit) el.querySelector('#editF input')?.focus();
+    else if (!el.contains(document.activeElement)) $('#closeD').focus();
+  });
+
+  const id = () => st.get().lead.id, pane = () => st.get().lead.pane || {};
+  on(el, 'click', 'button', (b) => {
+    if (b.id === 'closeD') return actions.closeLead();
+    if (b.id === 'editT' || b.id === 'editT2') return actions.leadPane(pane().edit ? null : { edit: true });
+    if (b.dataset.cancel) return actions.leadPane(null);
+    if (b.dataset.reason) return actions.leadPane({ lost: b.dataset.reason });
+    if (b.dataset.stage) {
+      const stg = b.dataset.stage, c = st.get().lead.detail;
+      if (stg === 'won') return actions.leadPane({ won: true });
+      if (stg === 'lost') return actions.leadPane({ lost: st.get().settings.config.lostReasons[0] || '' });
+      if (c.stage !== stg) { actions.leadPane(null); actions.run('moveStage', { id: id(), stage: stg }); }
+      return;
+    }
+    if (b.id === 'delC') return ctx.deleteLead(id());
+  });
+  on(el, 'submit', 'form', async (fm, e) => {
+    e.preventDefault();
+    if (fm.classList.contains('resch')) return; // handled by wireReminders
+    const v = Object.fromEntries(new FormData(fm));
+    if (fm.id === 'editF') {
+      try {
+        await ctx.be.call('updateLead', { id: id(), name: v.name, phone: v.phone, ...(v.owner !== undefined ? { owner: v.owner || null } : {}) })
+          .then((r) => { actions.leadPane(null); ctx.toast(r.label, r.undoLabel ? 'Undo' : null, () => actions.undo()); });
+        await ctx.refresh();
+      } catch (err) { actions.leadPane({ edit: true, error: err.message }); }
+      return;
+    }
+    if (fm.id === 'wonF') { const n = Number(String(v.value).replace(/[^\d.]/g, '')); actions.leadPane(null); return actions.run('moveStage', { id: id(), stage: 'won', value: n || null }); }
+    if (fm.id === 'lostF') { const reason = [pane().lost, v.text.trim()].filter(Boolean).join(', '); actions.leadPane(null); return actions.run('moveStage', { id: id(), stage: 'lost', reason }); }
+    if (fm.id === 'noteF') return actions.run('addNote', { id: id(), text: v.text });
+    if (fm.id === 'remF') {
+      const due = f.fromInput(v.due);
+      if (!Number.isFinite(due)) return ctx.toast('Pick a valid date and time.');
+      await actions.run('scheduleReminder', { id: id(), due, text: v.text, owner: v.owner });
+      return actions.tick();
+    }
+  });
+  wireReminders(ctx, el, open);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open() && !$('#dlg').open) actions.closeLead(); });
+}
+
+return { mountDrawer };
+})();
+// ---- web/js/views/login.js
+__m["web/js/views/login.js"] = (() => {
+const { $, esc } = __m["web/js/lib/dom.js"];
+// Sign-in for the hosted app. The server sets an HttpOnly session cookie; the page never sees the token.
+
+
+function mountLogin(ctx, session, done) {
+  const el = $('#login');
+  el.classList.remove('hide');
+  el.innerHTML = `<div class="login panel">
+    <div class="logo">nudge<span>.</span></div>
+    <h1>Sign in to ${esc(session.business)}</h1>
+    <p class="muted" style="margin:0">Use the WhatsApp number you are registered with and the password your owner set.</p>
+    <form id="loginF">
+      <label class="f">WhatsApp number<input name="phone" inputmode="tel" autocomplete="username" required id="lPhone"></label>
+      <label class="f">Password<input name="password" type="password" autocomplete="current-password" required id="lPass"></label>
+      <div id="lErr" class="err hide" role="alert"></div>
+      <button class="btn p">Sign in</button>
+    </form></div>`;
+  $('#lPhone').focus();
+  $('#loginF').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(e.target)), btn = e.target.querySelector('button');
+    btn.disabled = true;
+    try { await ctx.be.login(v.phone, v.password); done(); }
+    catch (err) { $('#lErr').textContent = err.message; $('#lErr').classList.remove('hide'); btn.disabled = false; $('#lPass').select(); }
+  });
+}
+
+return { mountLogin };
+})();
+// ---- web/js/main.js
+__m["web/js/main.js"] = (() => {
+const { createState } = __m["web/js/lib/state.js"];
+const { $, esc } = __m["web/js/lib/dom.js"];
+const { createFormat } = __m["web/js/lib/format.js"];
+const { createLocalBackend } = __m["web/js/adapters/local.js"];
+const { createRemoteBackend } = __m["web/js/adapters/remote.js"];
+const { mountOverlays } = __m["web/js/views/overlays.js"];
+const { mountHeader } = __m["web/js/views/header.js"];
+const { mountChat } = __m["web/js/views/chat.js"];
+const { mountWorkspace } = __m["web/js/views/workspace.js"];
+const { mountBoard } = __m["web/js/views/board.js"];
+const { mountFollowUps } = __m["web/js/views/followups.js"];
+const { mountOutbox } = __m["web/js/views/outbox.js"];
+const { mountInsights } = __m["web/js/views/insights.js"];
+const { mountActivity } = __m["web/js/views/activity.js"];
+const { mountDrawer } = __m["web/js/views/drawer.js"];
+const { mountLogin } = __m["web/js/views/login.js"];
+// App shell: picks a backend (local demo or remote server), owns the state, loads data and exposes actions.
+// Views only read state and call actions; none of them touches the store, the bot or the network directly.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const TAB_LOADERS = {
+  board: (s) => ['board', { q: s.board.q, owner: s.board.owner, filter: s.board.filter, sort: s.board.sort, limit: s.board.limit }],
+  follow: (s) => ['followUps', { group: s.fu.group, owner: s.fu.owner }],
+  outbox: (s) => ['outbox', { kind: s.ob.kind }],
+  insights: () => ['insights', {}],
+  activity: (s) => ['activity', { by: s.act.by, limit: s.act.limit }],
+};
+
+const initialState = () => ({
+  session: null, settings: null, view: 'chat', tab: 'board',
+  board: { q: '', owner: 'all', filter: 'all', sort: 'priority', limit: 30, stage: null },
+  fu: { group: 'overdue', owner: 'all' }, ob: { kind: 'all' }, act: { by: 'all', limit: 50 },
+  data: { kpis: null, board: null, follow: null, outbox: null, insights: null, activity: null },
+  lead: { id: null, detail: null, pane: null },
+  addPane: null, resch: null,
+  chat: { persona: null, threads: {}, unread: {}, chips: true, mid: 0 },
+  clock: 0, // bumps every tick so the clock and relative times re-render
+});
+
+async function pickBackend() {
+  if (globalThis.NUDGE_MODE === 'local') return createLocalBackend();
+  try { return await createRemoteBackend(); }
+  catch { return createLocalBackend(); } // opened without a server (file:// or static hosting): run the demo locally
+}
+
+async function boot() {
+  const be = await pickBackend();
+  const st = createState(initialState());
+  const cfg = () => st.get().settings?.config;
+  const f = createFormat(cfg, () => st.get().settings?.team || [], be.now);
+  const uiKey = be.kind === 'local' ? 'nudge-ui-v3' : 'nudge-ui-remote';
+  const uiStore = be.kind === 'local' ? globalThis.localStorage : globalThis.sessionStorage;
+  const ctx = { st, be, f, can: (p) => !!st.get().settings?.permissions.includes(p) };
+
+  // ---------- loading ----------
+  let seq = 0;
+  async function refresh({ lead = true } = {}) {
+    const my = ++seq, s = st.get();
+    const [op, args] = TAB_LOADERS[s.tab](s);
+    const jobs = [be.call('kpis'), be.call('settings'), be.call(op, args), lead && s.lead.id ? be.call('lead', { id: s.lead.id }).catch(() => null) : Promise.resolve(s.lead.detail)];
+    try {
+      const [kpis, settings, tabData, detail] = await Promise.all(jobs);
+      if (my !== seq) return; // a newer refresh is in flight
+      st.batch(() => {
+        st.set({ settings, data: { ...st.get().data, kpis, [s.tab]: tabData } });
+        if (s.lead.id && !detail) st.set({ lead: { id: null, detail: null, pane: null } });
+        else if (s.lead.id) st.patch('lead', { detail });
+      });
+    } catch (e) { ctx.toast(e.message || 'Could not load data.'); }
+  }
+  ctx.refresh = refresh;
+
+  // ---------- chat threads (UI state, not business data) ----------
+  const saveUi = () => { try { const { chat, view, tab } = st.get(); uiStore?.setItem(uiKey, JSON.stringify({ chat, view, tab })); } catch { /* ignore */ } };
+  function push(to, msg) {
+    const c = st.get().chat, id = c.mid + 1;
+    const threads = { ...c.threads, [to]: [...(c.threads[to] || []), { ...msg, id }].slice(-300) };
+    const unread = to !== c.persona && msg.who === 'bot' ? { ...c.unread, [to]: (c.unread[to] || 0) + 1 } : c.unread;
+    st.patch('chat', { threads, unread, mid: id });
+    return id;
+  }
+  ctx.push = push;
+  const KIND = { reply: 'Reply', nudge: 'Reminder', digest: 'Morning digest', alert: 'Team alert' };
+  const isPersona = (p) => be.personas().some((x) => x.phone === p);
+  be.on('deliver', (d) => {
+    if (!isPersona(d.to)) return;
+    push(d.to, { who: 'bot', text: d.text, ts: d.ts, kind: d.kind });
+    if (d.to !== st.get().chat.persona) ctx.toast(`${f.nameOf(d.to)} got a ${KIND[d.kind].toLowerCase()}`, 'View', () => actions.persona(d.to));
+  });
+  be.on('unauthenticated', () => location.reload());
+  function replaySeed() {
+    for (const e of be.takeSeedLog?.() || []) {
+      if (e.type === 'message') { if (isPersona(e.from)) push(e.from, { who: 'me', text: e.text, ts: e.ts }); }
+      else if (isPersona(e.to)) push(e.to, { who: 'bot', text: e.text, ts: e.ts, kind: e.kind });
+    }
+    st.patch('chat', { unread: {} });
+  }
+
+  // ---------- actions ----------
+  const actions = {
+    /** Run a business operation, then refresh. Toasts the outcome with Undo when the server says it can be undone. */
+    async run(op, args, { toast = true, then } = {}) {
+      try {
+        const r = await be.call(op, args);
+        then?.(r);
+        await refresh();
+        if (toast && r?.label) ctx.toast(r.label, r.undoLabel ? 'Undo' : null, r.undoLabel ? () => actions.undo() : null);
+        saveUi();
+        return r;
+      } catch (e) {
+        ctx.toast(e.message || 'Something went wrong.');
+        await refresh();
+        return null;
+      }
+    },
+    async undo() {
+      const r = await actions.run('undo', {}, { toast: false });
+      if (!r) return;
+      const label = r.label.replace(/^Undone: /, '');
+      const c = st.get().chat;
+      for (const [to, th] of Object.entries(c.threads)) {
+        const m = [...th].reverse().find((x) => x.undoLabel === label && !x.undone);
+        if (m) {
+          st.patch('chat', { threads: { ...c.threads, [to]: th.map((x) => (x === m ? { ...x, undone: true } : x)) } });
+          push(to, { who: 'sys', text: r.label, ts: be.now() });
+          break;
+        }
+      }
+      ctx.toast(r.label);
+      saveUi();
+    },
+    openLead: async (id, pane = null) => {
+      if (!st.get().lead.id) ctx.lastFocus = document.activeElement;
+      st.set({ lead: { id, detail: st.get().lead.id === id ? st.get().lead.detail : null, pane }, addPane: null });
+      try { st.patch('lead', { detail: await be.call('lead', { id }) }); }
+      catch (e) { ctx.toast(e.message); st.set({ lead: { id: null, detail: null, pane: null } }); }
+    },
+    closeLead: () => { st.set({ lead: { id: null, detail: null, pane: null } }); ctx.lastFocus?.focus?.(); },
+    leadPane: (pane) => st.patch('lead', { pane }),
+    setTab: async (tab, patch = {}) => { st.batch(() => { st.set({ tab, view: 'work' }); for (const [k, v] of Object.entries(patch)) st.patch(k, v); }); saveUi(); await refresh({ lead: false }); },
+    setFilter: async (key, patch) => { st.patch(key, patch); await refresh({ lead: false }); },
+    setView: (view) => { st.set({ view }); saveUi(); },
+    async persona(phone) {
+      const p = be.personas().find((x) => x.phone === phone);
+      if (!p) return;
+      if (p.staff && be.kind === 'local') await be.login(phone);
+      st.batch(() => { st.patch('chat', { persona: phone, unread: { ...st.get().chat.unread, [phone]: 0 } }); st.set({ view: 'chat' }); });
+      if (p.staff) await refresh();
+      saveUi();
+      $('#say')?.focus({ preventScroll: true });
+    },
+    async send(text) {
+      const from = st.get().chat.persona;
+      push(from, { who: 'me', text, ts: be.now() });
+      try {
+        const r = await be.simulate(from, text);
+        const isStaff = be.personas().find((p) => p.phone === from)?.staff;
+        r.replies.forEach((t, i) => push(from, {
+          who: 'bot', text: t, ts: be.now(), kind: 'reply',
+          ...(i === 0 && isStaff ? { effects: r.effects, undoLabel: r.effects.length ? r.undoLabel : null, hint: !r.effects.length && /^(Which one|I don't know|Who |When\?|What should|Try:|Hmm|No match|Who should|No open follow-ups|⚠️)/.test(t) } : {}),
+        }));
+        for (const n of r.notify) if (isPersona(n.to) && n.to !== from) push(n.to, { who: 'bot', text: n.text, ts: be.now(), kind: 'alert' });
+      } catch (e) { push(from, { who: 'sys', text: e.message, ts: be.now() }); }
+      saveUi();
+      await refresh();
+    },
+    toggleChips: () => { st.patch('chat', { chips: !st.get().chat.chips }); saveUi(); },
+    async tick() { const n = await be.tick(); st.set({ clock: st.get().clock + 1 }); if (n) await refresh(); },
+    async advance(ms) { await be.clock.advance(ms); st.set({ clock: st.get().clock + 1 }); await refresh(); saveUi(); },
+    async nextReminder() {
+      const r = await be.clock.nextReminder();
+      st.set({ clock: st.get().clock + 1 });
+      await refresh(); saveUi();
+      if (!r) return ctx.toast('No upcoming reminders. Set one in the chat first.');
+      ctx.toast(`Jumped to ${f.full(be.now())}: reminder for ${r.cname} sent to ${f.nameOf(r.owner)}.`, 'View', () => actions.persona(r.owner));
+    },
+    async reset() {
+      await be.reset();
+      st.set({ chat: { ...initialState().chat, persona: be.personas()[0].phone }, lead: initialState().lead });
+      replaySeed();
+      await refresh(); saveUi();
+      ctx.toast('Demo reset to the sample data.');
+    },
+    async logout() { await be.logout(); try { uiStore?.removeItem(uiKey); } catch { /* ignore */ } location.reload(); },
+  };
+  ctx.actions = actions;
+
+  // ---------- start ----------
+  mountOverlays(ctx);
+  const session = await be.session();
+  if (be.kind === 'remote' && !session.actor) {
+    mountLogin(ctx, session, async () => { location.reload(); });
+    return;
+  }
+  st.set({ session });
+  let saved = null;
+  try { saved = JSON.parse(uiStore?.getItem(uiKey) || 'null'); } catch { /* ignore */ }
+  const personas = be.personas();
+  if (saved?.chat && !be.seededFresh) {
+    const persona = personas.some((p) => p.phone === saved.chat.persona) ? saved.chat.persona : personas[0]?.phone;
+    st.set({ chat: { ...initialState().chat, ...saved.chat, persona }, view: saved.view || 'chat', tab: TAB_LOADERS[saved.tab] ? saved.tab : 'board' });
+  } else {
+    st.patch('chat', { persona: personas[0]?.phone });
+    replaySeed();
+  }
+  const persona = personas.find((p) => p.phone === st.get().chat.persona);
+  if (be.kind === 'local' && persona?.staff) await be.login(persona.phone);
+  await refresh();
+
+  $('#shell').classList.remove('hide');
+  const chatOn = !!session.simulate;
+  $('#app').classList.toggle('nochat', !chatOn);
+  document.body.classList.toggle('nochat', !chatOn);
+  if (!chatOn) st.set({ view: 'work' });
+
+  mountHeader(ctx);
+  if (chatOn) mountChat(ctx);
+  mountWorkspace(ctx);
+  mountBoard(ctx); mountFollowUps(ctx); mountOutbox(ctx); mountInsights(ctx); mountActivity(ctx);
+  mountDrawer(ctx);
+  saveUi();
+
+  // The local demo's clock keeps running, so reminders fire on their own. The hosted app polls for changes.
+  setInterval(() => (be.kind === 'local' ? actions.tick() : refresh().then(() => st.set({ clock: st.get().clock + 1 }))), be.kind === 'local' ? 10e3 : 20e3);
+  globalThis.__nudge = ctx; // handy for debugging and for end-to-end tests
+}
+
+boot().catch((e) => {
+  console.error(e);
+  document.body.innerHTML = `<div class="login"><h1>Nudge could not start</h1><p class="err">${esc(e.message)}</p></div>`;
+});
+
+return {  };
+})();
+})();
+</script>
+</body>
+</html>
