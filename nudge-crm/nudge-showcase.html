@@ -24,7 +24,7 @@
   --red:light-dark(#a63a2b,#ef8f7e);--red-soft:light-dark(#f8e6e1,#321b17);
   --wall:light-dark(#f2efe8,#0b0e0d);--mine:light-dark(#dff3e7,#173a2a);--theirs:light-dark(#ffffff,#1a1f1c);
   --shadow:light-dark(0 12px 32px -18px rgba(22,27,24,.25),0 12px 32px -18px rgba(0,0,0,.7));
-  --r:10px;--r2:18px;--hd:60px;--ease:cubic-bezier(.2,.7,.2,1);
+  --r2:18px;--hd:60px;--ease:cubic-bezier(.2,.7,.2,1);
   --t-xs:12px;--t-s:13.5px;--t-m:15px;--t-l:18px;--t-xl:28px}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -135,7 +135,6 @@ label.f>span{letter-spacing:.01em}
 .mcard ul{margin:2px 0 0;padding-left:16px;font-size:13px}
 .mc-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .mc-acts .btn{height:28px;font-size:12px;padding:0 9px}
-.undone{font-size:11.5px;color:var(--faint);font-style:italic}
 .cmdbar{border-top:1px solid var(--line);background:var(--panel)}
 .cmdtog{display:flex;width:100%;align-items:center;justify-content:space-between;border:0;background:none;padding:7px 14px;font-size:11.5px;font-weight:600;color:var(--mute);letter-spacing:.03em;text-transform:uppercase}
 .cmdtog svg{width:14px;height:14px;transition:transform .2s var(--ease)}
@@ -157,6 +156,7 @@ label.f>span{letter-spacing:.01em}
 .whead p{font-size:var(--t-s);color:var(--mute);margin-top:4px}
 .whead .acts{margin-left:auto;display:flex;gap:6px}
 .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r2);background:var(--panel);margin-bottom:22px;overflow:hidden}
+.kpi:focus-visible{outline-offset:-3px}   /* .kpis clips its edges (rounded corners, shared borders), so the ring sits inside */
 @media(max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:last-child{grid-column:span 2}}
 .kpi{border:0;background:none;text-align:left;padding:14px 18px 16px;display:grid;gap:3px;align-content:start;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0;transition:background .15s}
@@ -213,7 +213,7 @@ label.f>span{letter-spacing:.01em}
 }
 
 /* lists */
-.list{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.list{border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .list+.list,.sect+.sect{margin-top:18px}
 .sect h3{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin:0 0 8px;display:flex;gap:8px;align-items:center}
 .sect h3.red{color:var(--red)}.sect h3.amber{color:var(--amber)}
@@ -228,7 +228,8 @@ label.f>span{letter-spacing:.01em}
 .linkish{border:0;background:none;padding:0;font-weight:600;color:var(--ink);text-align:left;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 .linkish:hover{text-decoration-color:var(--acc)}
 .empty{padding:28px 16px;text-align:center;color:var(--mute);font-size:var(--t-s)}
-.out-txt{white-space:pre-wrap;font-size:13px;color:var(--ink)!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.out-txt{white-space:pre-wrap;font-size:13px;color:var(--ink)!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;border-radius:4px}
+.out-txt[aria-expanded=true]{display:block;-webkit-line-clamp:unset;overflow:visible}
 .ev-ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--sub);border:1px solid var(--line);flex:none;color:var(--mute)}
 .ev-ic svg{width:14px;height:14px}
 .ev-ic.acc{background:var(--acc-soft);color:var(--acc-text);border-color:transparent}
@@ -999,7 +1000,9 @@ define('core/when', [], () => {
   function parseWhen(input, now, opts = {}) {
     const defaultHour = opts.defaultHour ?? 10;
     // Keep `orig` and `low` the same length so the leftover text keeps its casing.
-    let orig = ' ' + String(input || '').replace(/(\d)\.(\d{2})\b/g, '$1:$2').replace(/[,;]/g, ' ') + ' ';
+    // "4.30pm" / "at 4.30" are times; "12.50k", "₹12.50", "2.50 lakh" are amounts and stay as they are.
+    let orig = ' ' + String(input || '').replace(/[,;]/g, ' ')
+      .replace(/(^|[^\d.₹$])(\d{1,2})\.([0-5]\d)(?=\s?(?:am|pm)\b|\s|$)(?!\s*(?:k|l|lacs?|lakhs?|cr|crores?|thousand|rs|inr)\b)/gi, '$1$2:$3') + ' ';
     let low = orig.toLowerCase();
     if (low.length !== orig.length) low = orig = orig.toLowerCase();
     let rel = null, dayOffset = null, date = null, time = null, tonight = false, explicitDay = false;
@@ -1253,6 +1256,8 @@ define('data/memstore', [], () => {
       }),
       outbox: () => outbox,
       addOutbox: item => write(() => { const v = freeze(item); outbox = [...outbox, v]; log(() => { outbox = outbox.filter(o => o !== v); }); return v; }),
+      outboxFor: cid => outbox.filter(o => o.contactId === cid),
+      removeOutboxFor: cid => write(() => { const prev = outbox, gone = prev.filter(o => o.contactId === cid); if (gone.length) { outbox = prev.filter(o => o.contactId !== cid); log(() => { outbox = prev; }); } return gone; }),
       // key/value meta (config, team, digest bookkeeping)
       meta: k => meta.get(k),
       setMeta: (k, v) => write(() => { const had = meta.has(k), prev = meta.get(k); meta.set(k, v); log(() => had ? meta.set(k, prev) : meta.delete(k)); }),
@@ -1339,15 +1344,21 @@ define('core/services', ['core/errors', 'core/when', 'core/format', 'core/scorin
           if (!store.getContact(op.id)) throw E.conflict('That lead was already removed.');
           store.remindersFor(op.id).forEach(r => store.deleteReminder(r.id));
           store.eventsFor(op.id).forEach(e => store.removeEvent(e.id));
+          store.removeOutboxFor(op.id);
           store.deleteContact(op.id); break;
         }
         case 'restoreContact': {
           if (store.getContact(op.contact.id)) throw E.conflict('That lead already exists.');
           if (op.contact.phone && store.contactByPhone(op.contact.phone)) throw E.conflict('Another lead now uses that number.');
-          store.putContact(op.contact); op.reminders.forEach(r => store.putReminder(r)); op.events.forEach(e => store.addEvent(e)); break;
+          store.putContact(op.contact); op.reminders.forEach(r => store.putReminder(r)); op.events.forEach(e => store.addEvent(e)); (op.outbox || []).forEach(o => store.addOutbox(o)); break;
         }
         case 'updateContact': { const c = mustContact(op.id); store.putContact({ ...c, ...op.patch }); break; }
-        case 'setStage': { const c = mustContact(op.id); const { type, id, ...fields } = op; store.putContact({ ...c, ...fields }); break; }
+        case 'setStage': {
+          const c = mustContact(op.id); const { type, id, ...fields } = op;
+          // The stage may have been removed in Settings since: fall back to the first open stage.
+          if (fields.stage && !cfg().stages.some(s => s.id === fields.stage)) { const first = cfg().stages.find(s => s.type === 'open') || cfg().stages[0]; fields.stage = first.id; }
+          store.putContact({ ...c, ...fields }); break;
+        }
         case 'reopenReminders': op.ids.forEach(id => { const r = store.reminder(id); if (r) store.putReminder({ ...r, status: 'open', doneAt: null, closedBy: null }); }); break;
         case 'removeEvent': store.removeEvent(op.id); break;
         case 'deleteReminder': store.deleteReminder(op.id); break;
@@ -1508,13 +1519,14 @@ define('core/services', ['core/errors', 'core/when', 'core/format', 'core/scorin
 
     function deleteLead(actorId, { id } = {}) {
       const actor = actorOf(actorId); perms.assertCan(actor, 'lead.delete');
-      const c = mustContact(id), rems = store.remindersFor(id), evs = store.eventsFor(id);
+      const c = mustContact(id), rems = store.remindersFor(id), evs = store.eventsFor(id), obs = store.outboxFor(id);
       return store.transaction(() => {
         rems.forEach(r => store.deleteReminder(r.id));
         evs.forEach(e => store.removeEvent(e.id));
+        store.removeOutboxFor(id);   // its messages would otherwise link to a lead that no longer exists
         store.deleteContact(id);
         const e = store.addEvent({ id: uid('e'), at: clock.now(), contactId: null, contactName: c.name, actorId: actor.id, actorName: actor.name, type: 'deleted', text: `Deleted ${c.name}`, data: null });
-        return { contact: c, undoId: pushUndo(actor, `delete ${c.name}`, [{ type: 'removeEvent', id: e.id }, { type: 'restoreContact', contact: c, reminders: rems, events: evs }]) };
+        return { contact: c, undoId: pushUndo(actor, `delete ${c.name}`, [{ type: 'removeEvent', id: e.id }, { type: 'restoreContact', contact: c, reminders: rems, events: evs, outbox: obs }]) };
       });
     }
 
@@ -1654,7 +1666,8 @@ define('core/services', ['core/errors', 'core/when', 'core/format', 'core/scorin
     }
     function outboxQuery(actorId, { kind = 'all', limit = 20 } = {}) {
       actorOf(actorId);
-      const all = store.outbox().filter(o => kind === 'all' || o.kind === kind).slice().sort((a, b) => b.at - a.at);
+      // Older saves may hold messages for leads deleted before cleanup existed: never link to those.
+      const all = store.outbox().filter(o => kind === 'all' || o.kind === kind).map(o => o.contactId && !store.getContact(o.contactId) ? { ...o, contactId: null } : o).sort((a, b) => b.at - a.at);
       return { items: all.slice(0, limit), total: all.length, hasMore: all.length > limit };
     }
     function insights(actorId) {
@@ -1668,13 +1681,12 @@ define('core/services', ['core/errors', 'core/when', 'core/format', 'core/scorin
         const days = won.map(c => ((c.wonAt || now) - c.createdAt) / W.DAY);
         const reasons = {}; lost.forEach(c => { const r = c.lostReason || 'Other'; reasons[r] = (reasons[r] || 0) + 1; });
         const sources = {}; all.forEach(c => { sources[c.source || 'Manual'] = (sources[c.source || 'Manual'] || 0) + 1; });
-        const reached = {}; // leads that ever reached each stage (by events)
         const people = team().filter(t => t.role !== 'customer').map(t => {
           const mineAll = all.filter(c => c.ownerId === t.id), open = mineAll.filter(c => c.stageType === 'open');
           return { id: t.id, name: t.name, role: t.role, open: open.length, pipeline: open.reduce((s, c) => s + c.value, 0), won: mineAll.filter(c => c.stageType === 'won').reduce((s, c) => s + c.value, 0), overdue: open.filter(c => c.overdue).length };
         });
         return {
-          funnel, reached,
+          funnel,
           won30: { count: won30.length, value: won30.reduce((s, c) => s + c.value, 0) },
           lost30: { count: lost30.length, value: lost30.reduce((s, c) => s + c.value, 0) },
           winRate: won30.length + lost30.length ? won30.length / (won30.length + lost30.length) : null,
@@ -2181,7 +2193,10 @@ define('ui/adapters/local', ['data/memstore', 'core/config', 'core/permissions',
       restore: a => { const r = services.restore(a.actorId, a); clock.live(); scheduler.tick(); return r; },
       reset: ({ actorId, demo = true }) => { perms.assertCan(services.actor(actorId), 'data.reset'); return { report: freshWorkspace(demo) }; },
       bot: ({ actorId, text, name }) => { const replies = deliver(actorId, text, { name }); scheduler.tick(); return { replies }; },
-      inbound: ({ phone, name, text }) => { deliver('cust:' + phone, text, { name }); return { ok: true }; },
+      inbound: ({ phone, name, text }) => {
+        if (!phone) throw E.validation('A WhatsApp number is required.', { field: 'phone' });
+        deliver('cust:' + phone, text, { name }); scheduler.tick(); return { ok: true };
+      },
       clock: clockOp, tick: () => scheduler.tick(),
     };
     for (const op of Object.keys(Ops.ROUTES)) if (!H[op]) throw new Error(`Local adapter is missing "${op}"`);
@@ -2319,6 +2334,8 @@ define('ui/dom', [], () => {
   function toast(msg, { action, onAction, tone, ms = 5200 } = {}) {
     const el = $('#toast');
     el.className = 'toast on' + (tone === 'error' ? ' error' : '');
+    el.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+    el.setAttribute('aria-live', tone === 'error' ? 'assertive' : 'polite');
     el.innerHTML = `<span>${esc(msg)}</span>${action ? `<button type="button">${esc(action)}</button>` : ''}`;
     if (action) el.querySelector('button').onclick = () => { hide(); onAction && onAction(); };
     clearTimeout(toastTimer);
@@ -2599,8 +2616,8 @@ define('ui/views/header', ['ui/dom', 'core/when', 'ui/views/dialogs'], (D, W, Dl
   mount(ctx) {
     const el = D.$('#hdr'), { esc, icon } = D;
     const tzName = (() => { try { return new Intl.DateTimeFormat('en', { timeZoneName: 'short' }).formatToParts(new Date()).find(p => p.type === 'timeZoneName').value; } catch { return 'Local'; } })();
-    const effTheme = () => { const t = ctx.state.get().theme; return t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t; };
-    ctx.state.select(s => ({ ws: s.config.workspaceName, theme: s.theme, perms: s.perms }), ({ ws, perms }) => {
+    const effTheme = () => { const s = ctx.state.get(); return s.theme === 'auto' ? (s.osDark ? 'dark' : 'light') : s.theme; };
+    ctx.state.select(s => ({ ws: s.config.workspaceName, theme: s.theme, osDark: s.osDark, perms: s.perms }), ({ ws, perms }) => {
       const dark = effTheme() === 'dark', canClock = !!perms['clock.control'];
       el.innerHTML = `<div class="hdr-in">
         <div class="brand"><span class="logo" aria-label="nudge">nudge<i>.</i></span><span class="ws"><b>${esc(ws)}</b><br>Sales workspace</span></div>
@@ -2747,7 +2764,11 @@ define('ui/views/chat', ['ui/dom', 'core/when', 'core/format'], (D, W, F) => ({
       const cust = s.persona === 'customer' ? s.customers.find(c => c.phone === s.customer) : null;
       history.push(text);
       say.value = ''; autosize();
-      try { await ctx.api.call('bot', { actorId: who, text, name: cust ? cust.name : undefined }); }
+      try {
+        // Customers are not team members: their messages go through the WhatsApp webhook, not the bot.
+        if (cust) await ctx.api.call('inbound', { phone: cust.phone, name: cust.name, text });
+        else await ctx.api.call('bot', { actorId: who, text });
+      }
       catch (e) { D.toast(e.message || 'Message failed', { tone: 'error' }); say.value = text; autosize(); }
     }
     D.$('#compose').addEventListener('submit', e => { e.preventDefault(); send(say.value); });
@@ -2956,18 +2977,22 @@ define('ui/views/outbox', ['ui/dom', 'core/when'], (D, W) => ({
     const { esc } = D;
     const KINDS = [['all', 'All'], ['auto-reply', 'Auto-replies'], ['reminder', 'Follow-up nudges'], ['digest', 'Morning digests']];
     const TAG = { 'auto-reply': ['acc', 'Auto-reply'], reminder: ['amber', 'Nudge'], digest: ['', 'Digest'] };
+    const openTxt = new Set();   // messages expanded by the reader survive re-renders
     el.innerHTML = `<div class="toolbar"><div class="seg" role="group" aria-label="Message type" id="obSeg"></div></div><div id="obBody"></div>`;
     const off = ctx.bind(s => ({ v: s.version, a: s.actorId, o: s.outbox }), ({ a, o }) => ctx.api.call('outbox', { actorId: a, ...o }), (r, { o }) => {
       D.$('#obSeg', el).innerHTML = KINDS.map(([k, l]) => `<button type="button" aria-pressed="${o.kind === k}" data-kind="${k}">${l}</button>`).join('');
       if (!r) return;
       const now = ctx.api.now();
       D.$('#obBody', el).innerHTML = `<div class="list">${r.items.length ? r.items.map(m => `<div class="row"><span class="tag ${TAG[m.kind][0]}">${TAG[m.kind][1]}</span>
-        <div class="main"><b>To ${esc(m.toName || m.to)}${m.kind === 'auto-reply' ? ` <span class="faint" style="font-weight:400">· ${esc(m.to)}</span>` : ''}</b><span class="out-txt">${esc(m.text)}</span></div>
+        <div class="main"><b>To ${esc(m.toName || m.to)}${m.kind === 'auto-reply' ? ` <span class="faint" style="font-weight:400">· ${esc(m.to)}</span>` : ''}</b><span class="out-txt" role="button" tabindex="0" data-ob-id="${esc(m.id)}" aria-expanded="${openTxt.has(m.id)}" title="${openTxt.has(m.id) ? 'Show less' : 'Show full message'}">${esc(m.text)}</span></div>
         <span class="when" title="${esc(new Date(m.at).toLocaleString())}">${esc(W.formatWhen(m.at, now))}</span>${m.contactId ? `<div class="acts"><button type="button" class="btn sm ghost" data-open="${esc(m.contactId)}">Lead</button></div>` : ''}</div>`).join('') : '<div class="empty">Nothing sent yet. Message the business as a new customer, or fast-forward the clock.</div>'}</div>
         ${r.hasMore ? `<div style="text-align:center;margin-top:10px"><button type="button" class="more" data-obmore>Show more (${r.total - r.items.length} left)</button></div>` : ''}`;
     });
     D.on(el, 'click', '[data-kind]', (e, b) => ctx.state.set({ outbox: { kind: b.dataset.kind, limit: 20 } }));
     D.on(el, 'click', '[data-obmore]', () => ctx.state.setIn('outbox.limit', n => n + 20));
+    const toggleTxt = t => { const id = t.dataset.obId, open = !openTxt.has(id); if (open) openTxt.add(id); else openTxt.delete(id); t.setAttribute('aria-expanded', String(open)); t.title = open ? 'Show less' : 'Show full message'; };
+    D.on(el, 'click', '.out-txt', (e, t) => toggleTxt(t));
+    D.on(el, 'keydown', '.out-txt', (e, t) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleTxt(t); } });
     D.on(el, 'click', '[data-open]', (e, b) => ctx.openLead(b.dataset.open));
     return off;
   },
@@ -3085,7 +3110,7 @@ define('ui/views/drawer', ['ui/dom', 'core/when', 'core/format', 'ui/views/activ
     dr.addEventListener('keydown', e => {
       if (e.key === 'Escape' && !D.$('#dlg').open) { e.stopPropagation(); close(); }
       if (e.key === 'Tab') {   // keep focus inside the open drawer
-        const f = D.$$('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea,a[href],summary', dr).filter(n => n.offsetParent !== null);
+        const f = D.$$('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href],summary,[tabindex]:not([tabindex="-1"])', dr).filter(n => n.offsetParent !== null);
         if (!f.length) return;
         if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
         else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
@@ -3329,6 +3354,24 @@ define('tests/suite', ['core/when', 'core/format', 'core/scoring', 'core/permiss
     eq(Ops.buildRequest('deleteLead', { id: 'c 2' }).url, '/api/leads/c%202');
   });
   t('operations', 'routes match back to ops', () => { eq(Ops.matchRoute('PATCH', '/api/reminders/r9'), { op: 'rescheduleReminder', params: { rid: 'r9' } }); eq(Ops.matchRoute('GET', '/api/leads/abc?x=1').op, 'leadDetail'); eq(Ops.matchRoute('GET', '/nope'), null); });
+  t('when', 'decimal amounts are not times; dotted times still are', () => {
+    eq(W.parseWhen('tomorrow 12.50k', T0).rest, '12.50k'); eq(d(W.parseWhen('tomorrow 12.50k', T0).at), [2026, 12, 9, 10, 0]);
+    eq(W.parseWhen('send ₹12.50 quote', T0), null); eq(W.parseWhen('2.50 lakh deal', T0), null);
+    eq(d(W.parseWhen('tomorrow at 4.30pm', T0).at), [2026, 12, 9, 16, 30]); eq(d(W.parseWhen('tomorrow 4.30', T0).at), [2026, 12, 9, 4, 30]);
+  });
+  t('services', 'deleting a lead removes its outbox messages; undo brings them back', () => {
+    const h = harness(), r = h.svc.inbound('cust:+919811100001', { name: 'Ira', text: 'hi' });
+    eq(h.store.outbox().length, 1); h.svc.deleteLead('o', { id: r.contact.id }); eq(h.store.outbox().length, 0);
+    h.svc.undo('o'); eq(h.store.outbox().length, 1); eq(h.store.outbox()[0].contactId, r.contact.id);
+  });
+  t('undo', 'stage removed in Settings → undo falls back to a valid stage', () => {
+    const h = harness(), c = h.add('A', null, { stage: 'quoted' });
+    h.svc.moveStage('o', { id: c.id, stage: 'won', value: 1000 });
+    h.svc.updateConfig('o', { config: { stages: C.DEFAULT_CONFIG.stages.filter(s => s.id !== 'quoted') } });
+    const stack = h.svc.undoPeek('o');
+    ok(stack, 'move is still undoable'); h.svc.undo('o', { undoId: stack.id });
+    eq(h.store.getContact(c.id).stage, 'new');
+  });
   t('adapters', 'remote: cookie session, no token, typed errors', async () => {
     const calls = [];
     const fake = async (url, opts) => { calls.push({ url, opts }); return url.includes('/leads/x') ? { ok: false, status: 403, headers: new Map(), json: async () => ({ error: { code: 'FORBIDDEN', message: 'nope' } }) } : { ok: true, status: 200, headers: new Map(), json: async () => ({ fine: true }) }; };
@@ -3384,7 +3427,7 @@ define('ui/app', ['ui/state', 'ui/dom', 'core/format', 'ui/adapters/local', 'ui/
     (saved.customers || []).forEach(c => { if (c && c.phone && !customers.some(x => x.phone === c.phone)) customers.push(c); });
     const state = St.createState({
       version: 0, minute: Math.floor(api.now() / 6e4), config, team: session.team || [], customers, perms: {}, actorId: null,
-      theme: saved.theme || 'auto', view: saved.view || 'chat', tab: saved.tab || 'pipeline',
+      theme: saved.theme || 'auto', osDark: matchMedia('(prefers-color-scheme: dark)').matches, view: saved.view || 'chat', tab: saved.tab || 'pipeline',
       persona: saved.persona || 'owner', workPersona: saved.workPersona || 'owner', customer: saved.customer || (customers[0] || {}).phone || '',
       chipsOpen: saved.chipsOpen ?? true,
       filters: { owner: 'all', tier: 'all', sort: 'priority', ...(saved.filters || {}), q: '' },
@@ -3438,7 +3481,7 @@ define('ui/app', ['ui/state', 'ui/dom', 'core/format', 'ui/adapters/local', 'ui/
       if (r) await run('rescheduleReminder', { rid, at: r.at }, { success: x => `Moved to ${requireModule('core/when').formatWhen(x.reminder.at, api.now())}` });
     }
     async function dataAction(k) {
-      if (k === 'csv') { const r = await run('exportCsv'); if (r) { D.download(r.filename, '﻿' + r.csv, 'text/csv;charset=utf-8'); D.toast(`Exported ${r.csv.split('\r\n').length - 1} leads`); } }
+      if (k === 'csv') { const r = await run('exportCsv'); if (r) { D.download(r.filename, '\uFEFF' + r.csv, 'text/csv;charset=utf-8'); D.toast(`Exported ${r.csv.split('\r\n').length - 1} leads`); } }
       if (k === 'backup') { const r = await run('backup'); if (r) { D.download(r.filename, JSON.stringify(r.backup, null, 2), 'application/json'); D.toast('Backup downloaded'); } }
       if (k === 'reset' || k === 'empty') {
         const demo = k === 'reset';
@@ -3493,7 +3536,7 @@ define('ui/app', ['ui/state', 'ui/dom', 'core/format', 'ui/adapters/local', 'ui/
     // theme, view switch, persistence
     const mq = matchMedia('(prefers-color-scheme: dark)');
     state.select(s => s.theme, t => { if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; });
-    mq.addEventListener && mq.addEventListener('change', () => state.get().theme === 'auto' && state.set({ config: { ...state.get().config } }));
+    mq.addEventListener && mq.addEventListener('change', e => state.set({ osDark: e.matches }));
     state.select(s => s.view, v => { document.body.dataset.view = v; D.$$('#viewSwitch [data-view]').forEach(b => { b.setAttribute('aria-selected', String(b.dataset.view === v)); }); });
     D.on(D.$('#viewSwitch'), 'click', '[data-view]', (e, b) => state.set({ view: b.dataset.view }));
     let saveT = null;
@@ -3581,7 +3624,8 @@ define('ui/showcase', ['core/when', 'core/scoring', 'core/permissions', 'core/bo
         toWork();
         requestAnimationFrame(() => { const ta = $('#compose textarea'); if (!ta) return; ta.value = s.dataset.say; ta.dispatchEvent(new Event('input')); $('#compose').requestSubmit(); });
       }
-      if (e.target.closest('[data-launch]') && innerWidth < 980) ctx.state.set({ view: 'chat' });
+      // On narrow screens the mat shows one pane at a time: launching always opens the workspace pane.
+      if (e.target.closest('[data-launch]') && innerWidth < 980) ctx.state.set({ view: 'work' });
     });
   }
 
