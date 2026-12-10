@@ -486,45 +486,45 @@ define('core/config', ['core/permissions'], (P) => {
   const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
   function validateConfig(input, base = DEFAULT_CONFIG) {
     const c = deepMerge(base, input || {});
-    const errors = [];
-    const need = (ok, msg) => { if (!ok) errors.push(msg); };
-    need(typeof c.workspaceName === 'string' && c.workspaceName.trim().length > 0 && c.workspaceName.length <= 60, 'Workspace name must be 1–60 characters.');
-    need(/^[A-Z]{3}$/.test(c.currency || ''), 'Currency must be a 3-letter code such as INR.');
-    if (!Array.isArray(c.stages)) errors.push('Stages must be a list.');
+    const errors = [], issues = [];   // issues: [{ path, message }] so a form can point at the field
+    const need = (ok, msg, path = '') => { if (!ok) { errors.push(msg); issues.push({ path, message: msg }); } };
+    need(typeof c.workspaceName === 'string' && c.workspaceName.trim().length > 0 && c.workspaceName.length <= 60, 'Workspace name must be 1–60 characters.', 'workspaceName');
+    need(/^[A-Z]{3}$/.test(c.currency || ''), 'Currency must be a 3-letter code such as INR.', 'currency');
+    if (!Array.isArray(c.stages)) need(false, 'Stages must be a list.', 'stages');
     else {
-      need(c.stages.length >= 3 && c.stages.length <= 10, 'Use between 3 and 10 pipeline stages.');
+      need(c.stages.length >= 3 && c.stages.length <= 10, 'Use between 3 and 10 pipeline stages.', 'stages');
       const ids = new Set();
       c.stages.forEach((s, i) => {
-        need(s && /^[a-z][a-z0-9-]{0,23}$/.test(s.id || ''), `Stage ${i + 1} needs a short lowercase id.`);
-        need(s && typeof s.label === 'string' && s.label.trim() && s.label.length <= 24, `Stage ${i + 1} needs a label (24 characters max).`);
-        need(s && ['open', 'won', 'lost'].includes(s.type), `Stage ${i + 1} type must be open, won or lost.`);
-        if (s && ids.has(s.id)) errors.push(`Stage id "${s.id}" is used twice.`);
+        need(s && /^[a-z][a-z0-9-]{0,23}$/.test(s.id || ''), `Stage ${i + 1} needs a short lowercase id.`, `stages.${i}.label`);
+        need(s && typeof s.label === 'string' && s.label.trim() && s.label.length <= 24, `Stage ${i + 1} needs a label (24 characters max).`, `stages.${i}.label`);
+        need(s && ['open', 'won', 'lost'].includes(s.type), `Stage ${i + 1} type must be open, won or lost.`, `stages.${i}.type`);
+        need(!(s && ids.has(s.id)), `Stage id "${s.id}" is used twice.`, `stages.${i}.label`);
         if (s) ids.add(s.id);
       });
       const count = t => c.stages.filter(s => s && s.type === t).length;
-      need(count('open') >= 1, 'Keep at least one open stage.');
-      need(count('won') === 1, 'Exactly one stage must be the Won stage.');
-      need(count('lost') === 1, 'Exactly one stage must be the Lost stage.');
+      need(count('open') >= 1, 'Keep at least one open stage.', 'stages.type.open');
+      need(count('won') === 1, 'Exactly one stage must be the Won stage.', 'stages.type.won');
+      need(count('lost') === 1, 'Exactly one stage must be the Lost stage.', 'stages.type.lost');
     }
     need(Array.isArray(c.lostReasons) && c.lostReasons.length >= 1 && c.lostReasons.length <= 12
-      && c.lostReasons.every(r => typeof r === 'string' && r.trim() && r.length <= 40), 'Lost reasons: between 1 and 12, each under 40 characters.');
-    need(int(c.reminders && c.reminders.defaultHour, 0, 23), 'Default reminder hour must be 0–23.');
-    need(int(c.reminders && c.reminders.defaultOffsetDays, 0, 14), 'Default reminder offset must be 0–14 days.');
-    need(int(c.reminders && c.reminders.snoozeMinutes, 5, 10080), 'Snooze must be 5–10080 minutes.');
-    need(int(c.digestHour, 0, 23), 'Morning digest hour must be 0–23.');
-    need(int(c.coldDays, 1, 90), 'Cold-lead threshold must be 1–90 days.');
+      && c.lostReasons.every(r => typeof r === 'string' && r.trim() && r.length <= 40), 'Lost reasons: between 1 and 12, each under 40 characters.', 'lostReasons');
+    need(int(c.reminders && c.reminders.defaultHour, 0, 23), 'Default reminder hour must be 0–23.', 'reminders.defaultHour');
+    need(int(c.reminders && c.reminders.defaultOffsetDays, 0, 14), 'Default reminder offset must be 0–14 days.', 'reminders.defaultOffsetDays');
+    need(int(c.reminders && c.reminders.snoozeMinutes, 5, 10080), 'Snooze must be 5–10080 minutes.', 'reminders.snoozeMinutes');
+    need(int(c.digestHour, 0, 23), 'Morning digest hour must be 0–23.', 'digestHour');
+    need(int(c.coldDays, 1, 90), 'Cold-lead threshold must be 1–90 days.', 'coldDays');
     const w = c.scoring || {}, keys = ['value', 'recency', 'stage', 'urgency'];
-    need(keys.every(k => typeof w[k] === 'number' && w[k] >= 0 && w[k] <= 100), 'Scoring weights must be numbers from 0 to 100.');
-    need(keys.reduce((s, k) => s + (+w[k] || 0), 0) > 0, 'At least one scoring weight must be above 0.');
-    need(typeof w.valueCap === 'number' && w.valueCap > 0, 'Scoring value cap must be above 0.');
-    need(typeof c.autoReply === 'string' && c.autoReply.length <= 500, 'Auto-reply must be 500 characters or fewer.');
+    need(keys.every(k => typeof w[k] === 'number' && w[k] >= 0 && w[k] <= 100), 'Scoring weights must be numbers from 0 to 100.', 'scoring.weights');
+    need(keys.reduce((s, k) => s + (+w[k] || 0), 0) > 0, 'At least one scoring weight must be above 0.', 'scoring.weights');
+    need(typeof w.valueCap === 'number' && w.valueCap > 0, 'Scoring value cap must be above 0.', 'scoring.valueCap');
+    need(typeof c.autoReply === 'string' && c.autoReply.length <= 500, 'Auto-reply must be 500 characters or fewer.', 'autoReply');
     const perms = c.permissions || {}, known = Object.keys(P.CATALOG);
-    for (const role of P.ROLES) need(Array.isArray(perms[role]) && perms[role].every(p => p === '*' || known.includes(p)), `Permissions for "${role}" contain an unknown entry.`);
-    need(Array.isArray(perms.owner) && (perms.owner.includes('*') || perms.owner.includes('config.update')), 'Owners must keep the right to change settings.');
-    need(int(c.boardPageSize, 2, 50), 'Board page size must be 2–50.');
-    need(int(c.activityPageSize, 5, 100), 'Activity page size must be 5–100.');
-    need(int(c.undoDepth, 1, 100), 'Undo depth must be 1–100.');
-    return { ok: errors.length === 0, errors, value: errors.length ? null : deepFreeze(c) };
+    for (const role of P.ROLES) need(Array.isArray(perms[role]) && perms[role].every(p => p === '*' || known.includes(p)), `Permissions for "${role}" contain an unknown entry.`, 'permissions');
+    need(Array.isArray(perms.owner) && (perms.owner.includes('*') || perms.owner.includes('config.update')), 'Owners must keep the right to change settings.', 'permissions');
+    need(int(c.boardPageSize, 2, 50), 'Board page size must be 2–50.', 'boardPageSize');
+    need(int(c.activityPageSize, 5, 100), 'Activity page size must be 5–100.', 'activityPageSize');
+    need(int(c.undoDepth, 1, 100), 'Undo depth must be 1–100.', 'undoDepth');
+    return { ok: errors.length === 0, errors, issues, value: errors.length ? null : deepFreeze(c) };
   }
   const slugify = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').replace(/^(\d)/, 's$1').slice(0, 24) || 'stage';
   return { DEFAULT_CONFIG, validateConfig, deepMerge, deepFreeze, clone, slugify };
@@ -972,10 +972,10 @@ define('core/services', ['core/errors', 'core/when', 'core/format', 'core/scorin
         patch.phone = phone ? fmt.normPhone(phone) : null;
         if (phone && !patch.phone) throw E.validation(`"${phone}" doesn't look like a phone number.`, { field: 'phone' });
         const dup = patch.phone && store.contactByPhone(patch.phone);
-        if (dup && dup.id !== id) throw E.conflict(`${dup.name} already uses that number.`);
+        if (dup && dup.id !== id) throw E.conflict(`${dup.name} already uses that number.`, { id: dup.id, field: 'phone' });
       }
       if (value !== undefined) patch.value = checkValue(value) || 0;
-      if (ownerId !== undefined) { if (!team().some(t => t.id === ownerId)) throw E.validation('Unknown team member.'); patch.ownerId = ownerId; }
+      if (ownerId !== undefined) { if (!team().some(t => t.id === ownerId)) throw E.validation('Unknown team member.', { field: 'ownerId' }); patch.ownerId = ownerId; }
       const changed = Object.keys(patch).filter(k => patch[k] !== c[k]);
       if (!changed.length) return { contact: c, undoId: null };
       const prev = Object.fromEntries([...changed, 'updatedAt'].map(k => [k, c[k] ?? null]));
@@ -1093,7 +1093,7 @@ define('core/services', ['core/errors', 'core/when', 'core/format', 'core/scorin
     function updateConfig(actorId, { config } = {}) {
       const actor = actorOf(actorId); perms.assertCan(actor, 'config.update');
       const res = C.validateConfig(config, cfg());
-      if (!res.ok) throw E.validation(res.errors[0], { errors: res.errors });
+      if (!res.ok) throw E.validation(res.errors[0], { errors: res.errors, issues: res.issues });
       const ids = new Set(res.value.stages.map(s => s.id));
       const orphans = store.contacts().filter(c => !ids.has(c.stage));
       if (orphans.length) {
@@ -1959,7 +1959,28 @@ define('ui/dom', [], () => {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  return { esc, $, $$, on, icon, rich, toast, menu, closeMenu, dialog, download };
+  /**
+   * Mark field(s) invalid: red border + a message (linked via aria-describedby) after `opts.after`
+   * or the first field. Clears itself when any of the fields is edited.
+   */
+  let ferrSeq = 0;
+  function markInvalid(els, msg, { after, focus = true } = {}) {
+    els = [].concat(els).filter(Boolean);
+    if (!els.length && !after) return false;
+    els.forEach(clearInvalid);
+    const note = document.createElement('p');
+    note.className = 'ferr'; note.id = `ferr-${++ferrSeq}`; note.textContent = msg;
+    // Often inside the field's <label>: hide it from the name; aria-describedby still reads it (spec: directly referenced).
+    note.setAttribute('aria-hidden', 'true');
+    (after || els[0]).insertAdjacentElement('afterend', note);
+    const off = () => { els.forEach(el => { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); el.removeEventListener('input', off); el.removeEventListener('change', off); delete el._ferr; }); note.remove(); };
+    els.forEach(el => { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', note.id); el._ferr = off; el.addEventListener('input', off); el.addEventListener('change', off); });
+    if (focus && els[0]) els[0].focus();
+    return true;
+  }
+  const clearInvalid = el => { el && el._ferr && el._ferr(); };
+  const clearAllInvalid = root => { $$('[aria-invalid=true]', root).forEach(clearInvalid); };
+  return { esc, $, $$, on, icon, rich, toast, menu, closeMenu, dialog, download, markInvalid, clearInvalid, clearAllInvalid };
 });
 
 /* ─── ui/views/dialogs · modal flows (add lead, lost/won, settings, data) ─── */
@@ -1972,31 +1993,8 @@ define('ui/views/dialogs', ['ui/dom', 'core/when', 'core/format', 'core/config',
     box.innerHTML = errors.length > 1 ? `Please fix:<ul>${errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul>` : esc(errors[0]);
     box.scrollIntoView({ block: 'nearest' });
   };
-  /** Mark one field invalid: red border, message under it (linked via aria-describedby), focus it.
-   *  The mark clears as soon as the user edits that field. */
-  const fieldError = (form, name, msg) => {
-    const el = form.elements[name];
-    if (!el) return false;
-    const id = `ferr-${name}`;
-    let note = form.querySelector('#' + id);
-    // Inside the <label>, so hide it from the field's name; aria-describedby still reads it (spec: directly referenced).
-    if (!note) { note = document.createElement('p'); note.className = 'ferr'; note.id = id; note.setAttribute('aria-hidden', 'true'); el.insertAdjacentElement('afterend', note); }
-    note.textContent = msg;
-    el.setAttribute('aria-invalid', 'true');
-    el.setAttribute('aria-describedby', id);
-    el.addEventListener('input', () => clearField(form, name), { once: true });
-    el.focus();
-    return true;
-  };
-  const clearField = (form, name) => {
-    const el = form.elements[name]; if (!el) return;
-    el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby');
-    const note = form.querySelector('#ferr-' + name); note && note.remove();
-  };
-  const clearErrors = form => {
-    form.querySelectorAll('[aria-invalid=true]').forEach(el => clearField(form, el.name));
-    const box = form.querySelector('.errs'); box && box.remove();
-  };
+  const fieldError = (form, name, msg) => D.markInvalid(form.elements[name], msg);
+  const clearErrors = form => { D.clearAllInvalid(form); const box = form.querySelector('.errs'); box && box.remove(); };
   /** Show an error on its field when we know which one; otherwise in the banner. */
   const showError = (form, err, field) => {
     const f = field || (err && err.details && err.details.field);
@@ -2104,16 +2102,23 @@ define('ui/views/dialogs', ['ui/dom', 'core/when', 'core/format', 'core/config',
       actions: editable ? [{ label: 'Restore defaults', value: 'defaults', left: true }, { label: 'Cancel', value: 'cancel' }, { label: 'Save settings', value: 'ok', primary: true }] : [{ label: 'Close', value: 'cancel' }],
       onOpen: dlg => {
         const box = dlg.querySelector('#stages');
-        D.on(box, 'click', '[data-rm]', (e, b) => { if (box.children.length > 3) b.closest('.stg').remove(); else D.toast('Keep at least 3 stages.'); });
+        const rows = () => [...box.querySelectorAll('.stg')];   // the box also holds error notes
+        D.on(box, 'click', '[data-rm]', (e, b) => {
+          if (rows().length <= 3) return D.toast('Keep at least 3 stages.');
+          const row = b.closest('.stg');
+          row.querySelectorAll('[aria-invalid=true]').forEach(D.clearInvalid);
+          row.remove();
+        });
         const add = dlg.querySelector('#addStage');
         add && add.addEventListener('click', () => {
-          const rows = [...box.children], won = rows.find(r => r.querySelector('[name=stType]').value !== 'open');
-          const tmp = document.createElement('div'); tmp.innerHTML = stageRow({ id: '', label: 'New stage', type: 'open' }, rows.length);
-          box.insertBefore(tmp.firstElementChild, won || null);
-          const inp = (won ? won.previousElementSibling : box.lastElementChild).querySelector('input'); inp.focus(); inp.select();
+          const all = rows(), won = all.find(r => r.querySelector('[name=stType]').value !== 'open');
+          const tmp = document.createElement('div'); tmp.innerHTML = stageRow({ id: '', label: 'New stage', type: 'open' }, all.length);
+          const row = box.insertBefore(tmp.firstElementChild, won || null);
+          const inp = row.querySelector('input'); inp.focus(); inp.select();
         });
       },
       onSubmit: async (form, value) => {
+        clearErrors(form);
         const f = n => form.elements[n].value, n = k => Number(f(k));
         let config;
         if (value === 'defaults') config = { ...C.clone(C.DEFAULT_CONFIG), workspaceName: cfg.workspaceName };
@@ -2139,9 +2144,43 @@ define('ui/views/dialogs', ['ui/dom', 'core/when', 'core/format', 'core/config',
           };
         }
         try { await ctx.api.call('updateConfig', { actorId: ctx.actorId(), config }); D.toast(value === 'defaults' ? 'Settings restored to defaults' : 'Settings saved'); return true; }
-        catch (e) { errBox(form, (e.details && e.details.errors) || [e.message]); return false; }
+        catch (e) { showConfigErrors(form, e); return false; }
       },
     });
+  }
+  /** Put each validateConfig issue on its field(s); whatever has no field goes in the banner. */
+  function showConfigErrors(form, e) {
+    const issues = (e.details && e.details.issues) || [{ path: '', message: e.message }];
+    const el = name => form.elements[name];
+    const rows = [...form.querySelectorAll('#stages .stg')], box = form.querySelector('#stages');
+    const SIMPLE = { workspaceName: 'workspaceName', currency: 'currency', lostReasons: 'lostReasons', 'reminders.defaultHour': 'defaultHour',
+      'reminders.defaultOffsetDays': 'defaultOffsetDays', 'reminders.snoozeMinutes': 'snoozeMinutes', digestHour: 'digestHour', coldDays: 'coldDays',
+      'scoring.valueCap': 'valueCap', autoReply: 'autoReply', boardPageSize: 'boardPageSize', activityPageSize: 'activityPageSize', undoDepth: 'undoDepth' };
+    const target = path => {
+      if (SIMPLE[path]) return { els: el(SIMPLE[path]) };
+      if (path === 'scoring.weights') { const ws = ['wValue', 'wRecency', 'wStage', 'wUrgency'].map(el); return { els: ws, after: ws[0].closest('.g4') }; }
+      if (path === 'stages') return { els: rows.map(r => r.querySelector('[name=stLabel]')), after: box };
+      const ty = /^stages\.type\.(open|won|lost)$/.exec(path);
+      if (ty) {   // mark the stages causing it (two Won stages → both); if none has that type, all of them
+        const sel = rows.map(r => r.querySelector('[name=stType]')), hit = ty[1] === 'open' ? [] : sel.filter(x => x.value === ty[1]);
+        return { els: hit.length > 1 ? hit : sel, after: box };
+      }
+      const m = /^stages\.(\d+)\.(label|type)$/.exec(path), row = m && rows[+m[1]];
+      if (row) return { els: row.querySelector(m[2] === 'label' ? '[name=stLabel]' : '[name=stType]'), after: row };
+      return null;
+    };
+    const banner = [], seen = new Set();
+    issues.forEach(({ path, message }) => {
+      const t = target(path);
+      if (!t) return banner.push(message);
+      const key = [].concat(t.els)[0];
+      if (seen.has(key)) return;   // one message per field: the first is the one to fix
+      seen.add(key);
+      D.markInvalid(t.els, message, { after: t.after, focus: false });
+    });
+    if (banner.length) errBox(form, banner);
+    const first = form.querySelector('[aria-invalid=true]');
+    if (first) first.focus();
   }
 
   /* — Data & diagnostics, including the in-browser test runner — */
@@ -2648,6 +2687,8 @@ define('ui/views/drawer', ['ui/dom', 'core/when', 'core/format', 'ui/views/activ
       const keep = {}; D.$$('[data-keep]', dr).forEach(n => { keep[n.id] = n.value; });
       const hadFocus = document.activeElement && dr.contains(document.activeElement) ? document.activeElement.id : null;
       render(d);
+      if (bad && bad.lead !== id) bad = null;
+      if (bad) markField(bad.elId, bad.msg, bad.typed, hadFocus === bad.elId);
       Object.entries(keep).forEach(([k, v]) => { const n = D.$('#' + k, dr); if (n) { n.value = v; n.dispatchEvent(new Event('input')); } });
       show(true);
       const want = ctx.consumeFocus() || (hadFocus && '#' + hadFocus);
@@ -2686,6 +2727,24 @@ define('ui/views/drawer', ['ui/dom', 'core/when', 'core/format', 'ui/views/activ
     }
     const id = () => dr.dataset.id;
     const close = () => ctx.state.set({ drawer: null });
+    /* Field errors in the Deal section. The drawer re-renders (minute tick, other edits), so the
+       bad value and its message are remembered and put back until the user edits that field. */
+    const FIELD_EL = { value: 'dValue', phone: 'dPhone', ownerId: 'dOwner' };
+    let bad = null;   // { lead, elId, msg, typed }
+    const markField = (elId, msg, typed, focus = true) => {
+      const el = D.$('#' + elId, dr); if (!el) return;
+      bad = { lead: id(), elId, msg, typed };
+      if (typed != null) el.value = typed;
+      D.markInvalid(el, msg, { focus });
+      el.addEventListener('input', () => { if (bad && bad.elId === elId) bad = null; }, { once: true });
+    };
+    const fieldErr = (e, field) => {
+      const f = (e.details && e.details.field) || field, elId = FIELD_EL[f];
+      if (!elId || !e.code) return false;   // not a field problem: let run() toast it
+      const el = D.$('#' + elId, dr);
+      markField(elId, e.message, el && el.tagName === 'INPUT' ? el.value : null);
+      return true;
+    };
     scrim.addEventListener('click', close);
     D.on(dr, 'click', '[data-close]', close);
     dr.addEventListener('keydown', e => {
@@ -2700,12 +2759,12 @@ define('ui/views/drawer', ['ui/dom', 'core/when', 'core/format', 'ui/views/activ
     dr.addEventListener('change', async e => {
       const t = e.target;
       if (t.id === 'dStage') { const ok = await ctx.moveLead(id(), t.value); if (!ok) t.value = dr.dataset.stage; }
-      if (t.id === 'dOwner') ctx.run('updateLead', { id: id(), ownerId: t.value }, { success: r => `Owner: ${t.options[t.selectedIndex].text}` });
-      if (t.id === 'dPhone') ctx.run('updateLead', { id: id(), phone: t.value.trim() || null }, { success: 'Phone updated' });
+      if (t.id === 'dOwner') ctx.run('updateLead', { id: id(), ownerId: t.value }, { success: r => `Owner: ${t.options[t.selectedIndex].text}`, onError: e => fieldErr(e, 'ownerId') });
+      if (t.id === 'dPhone') ctx.run('updateLead', { id: id(), phone: t.value.trim() || null }, { success: 'Phone updated', onError: e => fieldErr(e, 'phone') });
       if (t.id === 'dValue') {
         const v = t.value.trim() ? F.parseAmount(t.value) : 0;
-        if (v == null) { D.toast('Enter an amount like 25k or 25000.', { tone: 'error' }); return; }
-        ctx.run('updateLead', { id: id(), value: v }, { success: r => `Value: ${ctx.fmt.money(r.contact.value)}` });
+        if (v == null) return markField('dValue', 'Enter an amount like 25k or 25000.', t.value);
+        ctx.run('updateLead', { id: id(), value: v }, { success: r => `Value: ${ctx.fmt.money(r.contact.value)}`, onError: e => fieldErr(e, 'value') });
       }
     });
     dr.addEventListener('input', e => {
@@ -3028,6 +3087,7 @@ define('ui/app', ['ui/state', 'ui/dom', 'core/format', 'ui/adapters/local', 'ui/
         }
         return res;
       } catch (e) {
+        if (opts.onError && opts.onError(e)) return null;   // caller showed it (e.g. on the field)
         D.toast((e && e.message) || 'Something went wrong.', { tone: 'error' });
         if (!e || !e.code) console.error(e);
         return null;
