@@ -140,10 +140,8 @@ test.describe('reduced motion', () => {
   });
 });
 
-test('in-app motion preference persists', async ({ page }) => {
+test('settings explains the dashboard', async ({ page }) => {
   await signInAs(page, 'Rohan Mehta', '/app/settings');
-  await page.getByRole('radio', { name: 'Reduced' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+  await expect(page.getByRole('heading', { name: 'About this dashboard' })).toBeVisible();
+  await expect(page.getByText('Match system')).toHaveCount(0);
 });

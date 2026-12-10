@@ -7,7 +7,7 @@ The concept is **"Intelligent Retail. In Motion."** Motion exists to show change
 1. **Motion follows the data.** Animations play when the backend confirms something: a stock change, a PO step, a created draft. Nothing is shown as done before it is done.
 2. **Never delay essential actions.** Page transitions are entrance-only (no exit animation to wait for). Buttons respond on press. Staggers finish within about 400ms.
 3. **No bounce, particles or heavy glass.** Easing is critically damped, springs are tuned not to overshoot, and blur is limited to sticky headers.
-4. **Reduced motion is a first-class mode.** It respects the OS setting and has an in-app override.
+4. **Reduced motion is a first-class mode.** It follows the OS setting.
 5. **Loading is honest.** The boot screen lists real steps that tick when real promises settle. There is no simulated progress bar.
 
 ## Tokens (`src/motion/tokens.ts`)
@@ -65,7 +65,7 @@ All values sit inside the ranges in the brief: button 120–180, card 180–220,
 - The forecast recommendation appears without its delay.
 - CSS transitions and the skeleton shimmer are disabled by `@media (prefers-reduced-motion)` and by `[data-motion='reduced']` on `<html>`.
 
-**Settings → Motion** offers *Match system*, *Reduced* or *Full*, stored in `localStorage` (`retailmind.motion`).
+Motion follows the device's reduced-motion setting. There is no separate in-app control; an older stored override (`retailmind.motion`) is cleared on load.
 
 ## Performance notes
 

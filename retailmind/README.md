@@ -45,7 +45,7 @@ In the dev server, the landing page is at `/`. **Explore Dashboard** opens the d
 | Assistant | Answers from records only, with insight cards, mini charts, source references and suggested questions. It abstains when the data can't answer. Proposed actions (draft POs) need confirmation, and success is reported only after the save. |
 | Notifications | Stockouts, late deliveries and receipts, with read/unread state and an action link. |
 | Reports | Six CSV reports built from current records. |
-| Settings | Profile, team roles (admin), motion preference and demo reset. |
+| Settings | Profile, an overview of how the dashboard works, team roles (admin) and demo reset. |
 
 ## Commands
 

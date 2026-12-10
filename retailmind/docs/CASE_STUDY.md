@@ -63,7 +63,7 @@ The visual concept, "Intelligent Retail. In Motion.", could easily have become d
 - A purchase order's stepper advances only after the database accepts the transition. There is no optimistic jump that might need to be undone.
 - The boot screen lists real steps that tick off as each request completes. There is no fake progress bar.
 
-Durations follow a token scale (150ms for buttons up to 800ms for charts). Page transitions are entrance-only, so navigation never waits on an animation. Reduced motion is respected from the OS, with an in-app override.
+Durations follow a token scale (150ms for buttons up to 800ms for charts). Page transitions are entrance-only, so navigation never waits on an animation. Reduced motion follows the OS setting.
 
 ### 4. Security in the database, not just the interface
 

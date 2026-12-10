@@ -53,7 +53,7 @@ These tests found a real hole during development. The original migration relied 
 - **Assistant**: the suggested question returns an answer with provenance and sources. Draft POs are created only after confirmation, and the "Created PO-…" line appears only afterwards. An off-topic question abstains.
 - **RBAC**: a viewer has no "Add product" button, and Assistant and Reports show the no-access state.
 - **Reports**: the CSV download has the expected file name and a confirmation toast.
-- **Reduced motion**: with the OS setting emulated, `data-motion="reduced"` is set and pages work. The in-app preference persists across reloads.
+- **Reduced motion**: with the OS setting emulated, `data-motion="reduced"` is set and pages work. Settings shows the "About this dashboard" write-up.
 
 The suite runs against the production build (`vite build` and `vite preview`), so it exercises the same chunks users get.
 

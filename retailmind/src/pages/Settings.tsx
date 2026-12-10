@@ -8,14 +8,12 @@ import { Button } from '@/components/ui/button.tsx';
 import { Card, CardBody, CardHeader } from '@/components/ui/card.tsx';
 import { Select } from '@/components/ui/form.tsx';
 import { ConfirmDialog } from '@/components/ui/overlay.tsx';
-import { Segmented } from '@/components/ui/segmented.tsx';
 import { ErrorState, PermissionNote, Skeleton } from '@/components/ui/states.tsx';
 import { useToast } from '@/components/ui/toast.tsx';
 import { useOrganization, useTeam, useUpdateMemberRole } from '@/data/queries.ts';
 import { useRepository } from '@/data/RepositoryContext.tsx';
 import { ROLE_DESCRIPTIONS, ROLE_LABELS } from '@/domain/permissions.ts';
 import type { Role } from '@/domain/types.ts';
-import { useMotionPreference, type MotionPreference } from '@/motion/MotionProvider.tsx';
 
 const ROLES: Role[] = ['admin', 'manager', 'analyst', 'viewer'];
 
@@ -27,7 +25,6 @@ export default function Settings() {
   const org = useOrganization();
   const team = useTeam();
   const updateRole = useUpdateMemberRole();
-  const motion = useMotionPreference();
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetting, setResetting] = useState(false);
   const isAdmin = can('settings:manage');
@@ -56,8 +53,8 @@ export default function Settings() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Your profile, team access and display preferences." />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <PageHeader title="Settings" description="Your profile, team access and how this dashboard works." />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card>
           <CardHeader title="Profile" />
           <CardBody className="space-y-3 text-sm">
@@ -69,21 +66,7 @@ export default function Settings() {
           </CardBody>
         </Card>
 
-        <Card>
-          <CardHeader title="Motion" />
-          <CardBody className="space-y-3">
-            <p className="text-[13px] text-muted">
-              Animation helps you follow changes. Reduce it if movement is distracting; essential feedback stays as simple fades. “Match system” follows your device’s reduced-motion setting.
-            </p>
-            <Segmented<MotionPreference>
-              label="Motion preference"
-              value={motion.preference}
-              onChange={motion.setPreference}
-              options={[{ value: 'system', label: 'Match system' }, { value: 'reduced', label: 'Reduced' }, { value: 'full', label: 'Full' }]}
-            />
-            <p className="text-xs text-muted" role="status">Currently: {motion.reduced ? 'reduced motion' : 'full motion'}.</p>
-          </CardBody>
-        </Card>
+        <AboutDashboard />
 
         <Card className="lg:col-span-2">
           <CardHeader title="Team and roles" />
@@ -148,5 +131,34 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
       <span className="text-muted">{label}</span>
       <span className="text-right font-medium">{value}</span>
     </div>
+  );
+}
+
+const ABOUT: [string, string][] = [
+  ['Dashboard', 'Six KPIs for the selected period, each compared with the period before: revenue, gross profit, orders, average order value, inventory valuation and stockout risk.'],
+  ['Inventory and procurement', 'Stock status, days of cover and reorder points for every product. Purchase orders move from draft to closed, and receipts go straight into stock.'],
+  ['Forecasting', 'A 28-day demand forecast per product with an 80% range, backtested on the last two weeks so you can see how far to trust it.'],
+  ['Assistant', 'Answers questions from your records and lists its sources. If the data can’t answer, it says so. It only creates anything after you confirm.'],
+];
+
+function AboutDashboard() {
+  return (
+    <Card>
+      <CardHeader title="About this dashboard" />
+      <CardBody className="space-y-4">
+        <p className="type-body text-muted">
+          RetailMind brings sales, stock, forecasts and suppliers into one workspace for retail teams. Every figure is calculated from your own orders, products and purchase orders, so you can trace any number back to the records behind it.
+        </p>
+        <dl className="space-y-3">
+          {ABOUT.map(([term, detail]) => (
+            <div key={term}>
+              <dt className="type-label text-ink">{term}</dt>
+              <dd className="type-body mt-0.5 text-muted">{detail}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="type-meta text-muted">Periods are complete days, so today’s partial sales never skew a comparison. Amounts are in Indian rupees (₹).</p>
+      </CardBody>
+    </Card>
   );
 }
