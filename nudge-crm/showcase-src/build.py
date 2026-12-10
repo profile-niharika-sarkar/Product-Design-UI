@@ -1,5 +1,5 @@
 # Usage: python3 nudge-crm/showcase-src/build.py
-# Builds nudge-showcase.html = showcase head + design-system CSS + page markup + CRM engine JS + showcase JS.
+# Builds nudge-showcase.html = showcase head + gallery CSS (OFF+BRAND layout + motion layer) + page markup + CRM engine JS + showcase JS.
 # The CRM engine (modules, services, views) is taken verbatim from nudge-crm.html so both pages share one
 # implementation; the showcase replaces only the CRM's stylesheet with its own design system.
 import pathlib
@@ -14,11 +14,11 @@ head='''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nudge · Close deals straight from WhatsApp</title>
 <meta name="description" content="Nudge is a WhatsApp-driven sales CRM and pipeline workspace. Try the live demo: type add, remind or won in chat and watch the pipeline update.">
-<meta name="theme-color" content="#F7F8F6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F1513" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8f7f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1110" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 '''
 out=head+css+'</style>\n</head>\n'+body+'<script>'+js+sx_js+'</script>\n</body>\n</html>\n'
