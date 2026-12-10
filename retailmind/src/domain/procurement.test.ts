@@ -38,8 +38,8 @@ describe('procurement state machine', () => {
     expect(deliveryState(po({ receivedAt: '2026-01-15T00:00:00Z', status: 'received' }), new Date())).toBe('late');
   });
 
-  it('counts on-order units excluding drafts', () => {
-    const m = onOrderByProduct([po(), po({ id: 'd', status: 'draft' })]);
-    expect(m.get('a')).toBe(10);
+  it('counts on-order units for open orders, including drafts, but not closed ones', () => {
+    const m = onOrderByProduct([po(), po({ id: 'd', status: 'draft' }), po({ id: 'c', status: 'closed' })]);
+    expect(m.get('a')).toBe(20);
   });
 });

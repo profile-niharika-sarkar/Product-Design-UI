@@ -2,7 +2,8 @@ import { periodFor } from './dates.ts';
 import { change, dailySeries, productPerformance, totals } from './metrics.ts';
 import type { Order } from './types.ts';
 
-const now = new Date('2026-03-10T15:00:00Z');
+// Periods are complete days ending at the start of today, so 'today' here is 11 March.
+const now = new Date('2026-03-11T15:00:00Z');
 const order = (day: string, productId: string, qty: number, price = 10, cost = 6): Order => ({
   id: `${day}-${productId}`, orderNumber: 'x', placedAt: `${day}T10:00:00Z`, channel: 'store',
   items: [{ productId, quantity: qty, unitPrice: price, unitCost: cost }],
@@ -22,6 +23,11 @@ describe('metrics', () => {
     expect(s).toHaveLength(7);
     expect(s.at(-1)!.revenue).toBe(20);
     expect(s.reduce((x, d) => x + d.previous, 0)).toBe(50);
+  });
+
+  it('leaves the partial current day out of the period', () => {
+    const withToday = [...orders, order('2026-03-11', 'a', 9)];
+    expect(totals(withToday, current).revenue).toBe(30);
   });
 
   it('ranks products and remembers previous rank', () => {

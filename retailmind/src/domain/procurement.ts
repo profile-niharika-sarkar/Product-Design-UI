@@ -59,11 +59,14 @@ export function isOpen(po: Pick<PurchaseOrder, 'status'>): boolean {
   return OPEN_STATUSES.includes(po.status);
 }
 
-/** Units on order (submitted or later, not yet received) per product. Drafts don't count. */
+/**
+ * Units on order per product: open orders not yet received. Drafts count too,
+ * so a recommendation disappears once someone has drafted the order for it.
+ */
 export function onOrderByProduct(pos: PurchaseOrder[]): Map<string, number> {
   const map = new Map<string, number>();
   for (const po of pos) {
-    if (!['submitted', 'confirmed', 'partially_received'].includes(po.status)) continue;
+    if (!OPEN_STATUSES.includes(po.status)) continue;
     for (const l of po.lines) {
       const out = Math.max(0, l.quantity - l.receivedQuantity);
       if (out > 0) map.set(l.productId, (map.get(l.productId) ?? 0) + out);

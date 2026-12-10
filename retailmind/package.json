@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "e2e": "playwright test --trace off",
     "check": "npm run typecheck && npm test && npm run build",
-    "db:seed-sql": "tsx scripts/generate-seed-sql.ts"
+    "db:seed-sql": "tsx scripts/generate-seed-sql.ts",
+    "test:db": "bash scripts/test-db.sh"
   },
   "engines": {
     "node": ">=20"

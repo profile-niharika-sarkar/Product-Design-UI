@@ -15,6 +15,7 @@ export default defineConfig({
         manualChunks(id: string) {
           if (id.includes('node_modules/recharts') || id.includes('node_modules/d3-')) return 'charts';
           if (id.includes('node_modules/@supabase')) return 'supabase';
+          if (/node_modules\/(react|react-dom|react-router|scheduler)\//.test(id)) return 'react';
           if (id.includes('node_modules/framer-motion') || id.includes('node_modules/motion-')) return 'motion';
           return undefined;
         },

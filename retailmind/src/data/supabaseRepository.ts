@@ -155,7 +155,7 @@ export class SupabaseRepository implements Repository {
     const row = check<Row>(
       await this.sb.from('products').insert({
         org_id: me.orgId, sku: input.sku.trim().toUpperCase(), name: input.name.trim(), category_id: input.categoryId,
-        supplier_id: input.supplierId, unit_cost: input.unitCost, unit_price: input.unitPrice, stock_on_hand: 0,
+        supplier_id: input.supplierId, unit_cost: input.unitCost, unit_price: input.unitPrice,
       }).select().single(),
     );
     if (input.stockOnHand > 0) {

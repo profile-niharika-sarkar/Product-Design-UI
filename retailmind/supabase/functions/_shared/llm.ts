@@ -53,15 +53,18 @@ class OpenAiCompatibleProvider implements LlmProvider {
 
 /**
  * LLM_PROVIDER = anthropic | openai-compatible | none (default none).
- * With none, the assistant answers with the built-in analyst's wording.
+ * A provider also needs LLM_API_KEY and LLM_MODEL (and LLM_BASE_URL for
+ * openai-compatible). If any is missing the assistant falls back to the
+ * built-in analyst's wording rather than guessing a model.
  */
 export function providerFromEnv(): LlmProvider | null {
   const provider = Deno.env.get('LLM_PROVIDER') ?? 'none';
   const key = Deno.env.get('LLM_API_KEY') ?? '';
-  if (provider === 'anthropic' && key) return new AnthropicProvider(key, Deno.env.get('LLM_MODEL') ?? 'claude-opus-5-5');
-  if (provider === 'openai-compatible' && key && Deno.env.get('LLM_BASE_URL')) {
-    return new OpenAiCompatibleProvider(Deno.env.get('LLM_BASE_URL')!, key, Deno.env.get('LLM_MODEL') ?? '');
-  }
+  const model = Deno.env.get('LLM_MODEL') ?? '';
+  if (!key || !model) return null;
+  if (provider === 'anthropic') return new AnthropicProvider(key, model);
+  const baseUrl = Deno.env.get('LLM_BASE_URL');
+  if (provider === 'openai-compatible' && baseUrl) return new OpenAiCompatibleProvider(baseUrl, key, model);
   return null;
 }
 

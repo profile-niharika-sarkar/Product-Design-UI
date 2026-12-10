@@ -1,0 +1,71 @@
+name: RetailMind
+
+on:
+  push:
+    paths: ['retailmind/**', '.github/workflows/retailmind.yml']
+  pull_request:
+    paths: ['retailmind/**', '.github/workflows/retailmind.yml']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: retailmind
+
+jobs:
+  check:
+    name: Typecheck, unit tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: retailmind/package-lock.json
+      - run: npm ci
+      - run: npm run check
+
+  database:
+    name: Migrations, RLS and workflow tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: retailmind/package-lock.json
+      - run: npm ci
+      - run: npm run test:db
+
+  e2e:
+    name: End-to-end (desktop, tablet, mobile)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: retailmind/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+        env:
+          CI: 'true'

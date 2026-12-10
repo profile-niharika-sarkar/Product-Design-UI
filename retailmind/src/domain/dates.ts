@@ -41,10 +41,13 @@ export interface Period {
   days: number;
 }
 
-/** The current period ends at the start of tomorrow (includes today). */
+/**
+ * Periods cover complete UTC days and end at the start of today, so a
+ * half-finished today is never compared against a full previous day.
+ */
 export function periodFor(preset: RangePreset, now: Date): { current: Period; previous: Period } {
   const days = RANGE_DAYS[preset];
-  const end = addDays(startOfDayUTC(now), 1);
+  const end = startOfDayUTC(now);
   const start = addDays(end, -days);
   return {
     current: { start, end, days },

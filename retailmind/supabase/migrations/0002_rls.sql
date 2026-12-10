@@ -58,8 +58,18 @@ create policy "manager updates products" on public.products for update
 create policy "member marks read" on public.notifications for update
   using (org_id = public.current_org()) with check (org_id = public.current_org());
 
--- Stock quantity and PO status are guarded columns: direct updates are revoked,
--- so the only path is the audited functions below.
-revoke update (stock_on_hand) on public.products from authenticated;
-revoke insert, update, delete on public.purchase_orders, public.purchase_order_lines, public.po_events, public.stock_movements from authenticated;
+-- Column privileges. Supabase grants ALL on public tables to the API roles, and
+-- Postgres ignores a column-level REVOKE while a table-level grant remains. So
+-- table-level write grants are revoked and only the columns the app edits are
+-- granted back. Stock quantity, PO status and the audit tables are reachable
+-- only through the SECURITY DEFINER functions in 0003 (tested in supabase/tests).
+revoke insert, update, delete, truncate on all tables in schema public from anon, authenticated;
+grant select on all tables in schema public to authenticated;
+
+grant update (role) on public.profiles to authenticated;
+grant insert (org_id, name, contact_name, email, phone, lead_time_days, terms, country) on public.suppliers to authenticated;
+grant update (name, contact_name, email, phone, lead_time_days, terms, country) on public.suppliers to authenticated;
+grant insert (org_id, sku, name, category_id, supplier_id, unit_cost, unit_price, status) on public.products to authenticated;
+grant update (sku, name, category_id, supplier_id, unit_cost, unit_price, status, updated_at) on public.products to authenticated;
+grant update (read_at) on public.notifications to authenticated;
 -- po_events and stock_movements are append-only: no update or delete for anyone through the API.

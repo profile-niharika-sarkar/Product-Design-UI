@@ -1,0 +1,398 @@
+import { motion, useReducedMotion } from 'framer-motion';
+import {
+  ArrowRight, Bell, Bot, Boxes, ChartLine, Check, ClipboardList, FileDown, Lock, Menu, PackageSearch, ShieldCheck, Sparkles, Truck, X, type LucideIcon,
+} from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Logo } from '@/components/brand/Logo.tsx';
+import { Button } from '@/components/ui/button.tsx';
+import { Reveal } from '@/motion/primitives.tsx';
+import { duration, ease } from '@/motion/tokens.ts';
+
+/*
+ * Public landing page. Deliberately light: no data adapter, no chart library.
+ * The hero preview is an illustration drawn in SVG, labelled as such, so the
+ * page never presents invented numbers as real results.
+ */
+
+const NAV = [
+  { href: '#features', label: 'Features' },
+  { href: '#how', label: 'How it works' },
+  { href: '#assistant', label: 'Assistant' },
+  { href: '#security', label: 'Security' },
+];
+
+export default function Landing() {
+  return (
+    <div className="min-h-dvh bg-canvas text-ink">
+      <a href="#top" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
+      <SiteHeader />
+      <main id="top">
+        <Hero />
+        <Connects />
+        <Problem />
+        <Features />
+        <HowItWorks />
+        <ForecastSection />
+        <AssistantSection />
+        <WorkflowSection />
+        <SecuritySection />
+        <FinalCta />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function SiteHeader() {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="sticky top-0 z-40 border-b border-line/70 bg-canvas/90 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
+        <Link to="/" aria-label="RetailMind home"><Logo /></Link>
+        <nav aria-label="Main" className="ml-4 hidden gap-6 md:flex">
+          {NAV.map((n) => <a key={n.href} href={n.href} className="text-sm text-muted transition-colors duration-150 hover:text-ink">{n.label}</a>)}
+        </nav>
+        <div className="ml-auto hidden items-center gap-2 md:flex">
+          <Button asChild variant="ghost" size="sm"><Link to="/login">Sign in</Link></Button>
+          <Button asChild size="sm"><Link to="/app">Explore Dashboard</Link></Button>
+        </div>
+        <Button variant="ghost" size="icon" className="ml-auto md:hidden" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="landing-menu" onClick={() => setOpen((o) => !o)}>
+          {open ? <X /> : <Menu />}
+        </Button>
+      </div>
+      {open && (
+        <motion.nav id="landing-menu" aria-label="Main" className="border-t border-line bg-surface px-5 py-3 md:hidden" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: duration.dropdown, ease: ease.out }}>
+          {NAV.map((n) => <a key={n.href} href={n.href} onClick={() => setOpen(false)} className="block py-2.5 text-[15px]">{n.label}</a>)}
+          <div className="mt-2 flex gap-2 border-t border-line pt-3">
+            <Button asChild variant="secondary" size="sm" className="flex-1"><Link to="/login">Sign in</Link></Button>
+            <Button asChild size="sm" className="flex-1"><Link to="/app">Explore Dashboard</Link></Button>
+          </div>
+        </motion.nav>
+      )}
+    </header>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="relative overflow-hidden" aria-labelledby="hero-title">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-14 md:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:pb-24">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: ease.out }}>
+          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-brand">
+            <Sparkles className="size-3.5" aria-hidden /> Intelligent Retail. In Motion.
+          </p>
+          <h1 id="hero-title" className="mt-5 font-display text-[40px] font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-[56px]">
+            Turn Retail Data Into Smarter Decisions.
+          </h1>
+          <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-muted">
+            RetailMind brings sales, stock, forecasts and suppliers into one workspace. See what’s selling, what’s about to run out and what to reorder, with every number traceable to your own records.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button asChild size="lg"><Link to="/app">Explore Dashboard <ArrowRight /></Link></Button>
+            <Button asChild size="lg" variant="secondary"><a href="#features">Discover Features</a></Button>
+          </div>
+          <p className="mt-4 text-[13px] text-muted">Opens a demo workspace with sample data. No sign-up needed.</p>
+        </motion.div>
+        <HeroPreview />
+      </div>
+    </section>
+  );
+}
+
+/** Illustrative product preview. Shapes only; no figures that could be mistaken for results. */
+function HeroPreview() {
+  const reduce = useReducedMotion();
+  const bars = [0.55, 0.8, 0.42, 0.66, 0.9, 0.5];
+  return (
+    <motion.figure
+      className="relative"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, ease: ease.out, delay: 0.15 }}
+    >
+      <div className="rounded-[20px] border border-line bg-surface p-4 shadow-[var(--shadow-raised)] sm:p-5">
+        <div className="flex items-center gap-1.5" aria-hidden>
+          <span className="size-2.5 rounded-full bg-line" /><span className="size-2.5 rounded-full bg-line" /><span className="size-2.5 rounded-full bg-line" />
+        </div>
+        <div className="mt-4 grid grid-cols-3 gap-2.5" aria-hidden>
+          {['Revenue', 'Gross profit', 'Stockout risk'].map((k, i) => (
+            <motion.div key={k} className="rounded-xl border border-line p-3" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + i * 0.07, duration: 0.3, ease: ease.out }}>
+              <p className="text-[11px] text-muted">{k}</p>
+              <div className={`mt-2 h-3 rounded ${i === 2 ? 'w-8 bg-warning/30' : 'w-16 bg-ink/80'}`} />
+              <div className="mt-2 h-2 w-10 rounded bg-soft" />
+            </motion.div>
+          ))}
+        </div>
+        <div className="mt-3 grid grid-cols-[1.6fr_1fr] gap-2.5" aria-hidden>
+          <div className="rounded-xl border border-line p-3">
+            <p className="text-[11px] text-muted">Demand forecast</p>
+            <svg viewBox="0 0 240 110" className="mt-2 w-full">
+              <path d="M150 58 C 175 50, 200 40, 240 30 L 240 70 C 200 76, 175 82, 150 80 Z" fill="#52B788" fillOpacity=".16" />
+              <motion.path d="M0 86 C 25 80, 40 90, 60 76 S 100 70, 120 66 S 140 60, 150 68" fill="none" stroke="#176B52" strokeWidth="2.2" strokeLinecap="round"
+                initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8, delay: 0.55, ease: ease.out }} />
+              <motion.path d="M150 68 C 175 64, 200 56, 240 50" fill="none" stroke="#176B52" strokeWidth="2.2" strokeDasharray="5 5" strokeLinecap="round"
+                initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4, delay: 1.3 }} />
+              <line x1="150" x2="150" y1="10" y2="104" stroke="#66736C" strokeDasharray="2 4" />
+              <text x="146" y="16" textAnchor="end" fontSize="9" fill="#66736C">History</text>
+              <text x="154" y="16" fontSize="9" fill="#66736C">Forecast</text>
+            </svg>
+          </div>
+          <div className="rounded-xl border border-line p-3">
+            <p className="text-[11px] text-muted">Sales by category</p>
+            <div className="mt-3 flex h-[78px] items-end gap-1.5">
+              {bars.map((b, i) => (
+                <motion.span key={i} className="flex-1 rounded-t-[4px] bg-brand" style={{ height: `${b * 100}%`, transformOrigin: 'bottom' }}
+                  initial={reduce ? false : { scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: 0.6 + i * 0.05, duration: 0.5, ease: ease.out }} />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <motion.div
+        className="absolute -bottom-5 -left-3 hidden max-w-[250px] rounded-xl border border-line bg-surface p-3 text-[13px] shadow-[var(--shadow-raised)] sm:block"
+        initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1, duration: 0.3, ease: ease.out }}
+      >
+        <p className="flex items-center gap-1.5 font-semibold"><Bot className="size-4 text-brand" aria-hidden /> Assistant</p>
+        <p className="mt-1 text-muted">Answers cite the products, orders and suppliers they come from.</p>
+      </motion.div>
+      <figcaption className="sr-only">Illustration of the RetailMind dashboard: KPI cards, a demand forecast separating history from forecast, and sales by category.</figcaption>
+    </motion.figure>
+  );
+}
+
+function Connects() {
+  const items: [LucideIcon, string][] = [[ChartLine, 'Sales'], [Boxes, 'Inventory'], [PackageSearch, 'Forecasts'], [Truck, 'Suppliers'], [ClipboardList, 'Purchase orders'], [FileDown, 'Reports']];
+  return (
+    <section aria-label="What RetailMind connects" className="border-y border-line bg-surface">
+      <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-y-4 px-5 py-6 sm:grid-cols-3 md:grid-cols-6">
+        {items.map(([Icon, label]) => (
+          <li key={label} className="flex items-center justify-center gap-2 text-sm font-medium text-muted"><Icon className="size-4 text-brand" aria-hidden />{label}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function SectionHeading({ eyebrow, title, body, id }: { eyebrow: string; title: string; body?: string; id: string }) {
+  return (
+    <div className="max-w-2xl">
+      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand">{eyebrow}</p>
+      <h2 id={id} className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-[34px]">{title}</h2>
+      {body && <p className="mt-4 text-[16px] leading-relaxed text-muted">{body}</p>}
+    </div>
+  );
+}
+
+function Problem() {
+  const pains = [
+    { t: 'Stock decisions made on gut feel', b: 'Reorders happen when a shelf looks empty, not when the numbers say demand will outrun supply.' },
+    { t: 'Reports that arrive too late', b: 'Spreadsheets get stitched together weekly, so slow movers and late suppliers are spotted after the damage.' },
+    { t: 'AI answers you can’t check', b: 'Generic chatbots sound confident but can’t show where a number came from, so nobody acts on them.' },
+  ];
+  return (
+    <section className="mx-auto max-w-6xl px-5 py-20" aria-labelledby="problem-title">
+      <Reveal><SectionHeading id="problem-title" eyebrow="The problem" title="Retail teams have the data. They don’t have the answers in time." /></Reveal>
+      <div className="mt-10 grid gap-4 md:grid-cols-3">
+        {pains.map((p, i) => (
+          <Reveal key={p.t} delay={i * 0.06}>
+            <div className="h-full rounded-[var(--radius-lg)] border border-line bg-surface p-6">
+              <p className="font-display text-lg font-semibold">{p.t}</p>
+              <p className="mt-2 text-[15px] text-muted">{p.b}</p>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Features() {
+  const items: { icon: LucideIcon; t: string; b: string }[] = [
+    { icon: ChartLine, t: 'Live dashboard', b: 'Revenue, profit, orders, basket size, stock value and stockout risk, each compared with the previous period.' },
+    { icon: Boxes, t: 'Inventory control', b: 'Reorder points and safety stock from real demand. Adjust stock and every metric updates at once.' },
+    { icon: PackageSearch, t: 'Demand forecasting', b: '28-day forecasts with an 80% range, backtested so you know how far to trust them.' },
+    { icon: Truck, t: 'Supplier performance', b: 'On-time rate, lead times and overdue orders for each supplier, side by side.' },
+    { icon: ClipboardList, t: 'Procurement workflow', b: 'Purchase orders move from draft to closed, with partial receipts booked straight into stock.' },
+    { icon: Bot, t: 'Grounded assistant', b: 'Ask in plain English. Answers come from your records, list their sources, and never take action without you.' },
+    { icon: Bell, t: 'Notifications', b: 'Stockouts, late deliveries and received orders surface as they happen, with a link to act.' },
+    { icon: FileDown, t: 'Reports', b: 'Sales, valuation, reorder and supplier reports as CSV, built from current data.' },
+    { icon: ShieldCheck, t: 'Roles and permissions', b: 'Admins, managers, analysts and viewers each see and do exactly what their role allows.' },
+  ];
+  return (
+    <section id="features" className="scroll-mt-20 bg-surface py-20" aria-labelledby="features-title">
+      <div className="mx-auto max-w-6xl px-5">
+        <Reveal><SectionHeading id="features-title" eyebrow="Features" title="Everything a store team needs to decide, in one place" body="Each module reads from the same records, so a stock adjustment, a sale or a delivery shows up everywhere it matters." /></Reveal>
+        <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((f, i) => (
+            <Reveal key={f.t} delay={(i % 3) * 0.05}>
+              <f.icon className="size-5 text-brand" aria-hidden />
+              <h3 className="mt-3 font-display text-[17px] font-semibold">{f.t}</h3>
+              <p className="mt-1.5 text-[15px] text-muted">{f.b}</p>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HowItWorks() {
+  const steps = [
+    { t: 'Connect your records', b: 'Products, sales and suppliers live in Postgres, protected by row-level security for each organisation.' },
+    { t: 'RetailMind does the maths', b: 'Demand, safety stock, reorder points and supplier reliability are calculated from that history.' },
+    { t: 'Your team decides', b: 'Recommendations come with their reasoning. Raising an order is always a confirmed, human step.' },
+  ];
+  return (
+    <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20" aria-labelledby="how-title">
+      <Reveal><SectionHeading id="how-title" eyebrow="How it works" title="From raw records to a confident decision" /></Reveal>
+      <ol className="mt-12 grid gap-6 md:grid-cols-3">
+        {steps.map((s, i) => (
+          <Reveal key={s.t} delay={i * 0.08}>
+            <li className="relative h-full rounded-[var(--radius-lg)] border border-line bg-surface p-6">
+              <span className="num grid size-8 place-items-center rounded-full bg-ink text-sm text-white">{i + 1}</span>
+              <p className="mt-4 font-display text-lg font-semibold">{s.t}</p>
+              <p className="mt-2 text-[15px] text-muted">{s.b}</p>
+            </li>
+          </Reveal>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function ForecastSection() {
+  const reduce = useReducedMotion();
+  return (
+    <section className="bg-ink py-20 text-white" aria-labelledby="forecast-title">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 lg:grid-cols-2">
+        <Reveal>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-accent">Forecasting</p>
+          <h2 id="forecast-title" className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-[34px]">Forecasts that show their uncertainty</h2>
+          <p className="mt-4 text-[16px] leading-relaxed text-white/70">Every forecast separates what happened from what’s expected, shows an 80% range, and reports its accuracy on the last two weeks it didn’t see. Forecasts are recalculated from stored history when you open them, not streamed live.</p>
+          <ul className="mt-6 space-y-2.5 text-[15px]">
+            {['Trend plus day-of-week pattern', 'Range widens the further ahead it looks', 'Turns into a reorder quantity you can act on'].map((t) => (
+              <li key={t} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />{t}</li>
+            ))}
+          </ul>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <figure className="rounded-[20px] border border-white/10 bg-white/[0.04] p-5">
+            <svg viewBox="0 0 480 240" className="w-full" role="img" aria-label="Illustration: solid history line, then a dashed forecast line inside a widening shaded range.">
+              {[40, 90, 140, 190].map((y) => <line key={y} x1="0" x2="480" y1={y} y2={y} stroke="#fff" strokeOpacity=".06" />)}
+              <motion.path d="M290 120 C 340 112, 400 100, 480 88 L 480 168 C 400 160, 340 150, 290 140 Z" fill="#52B788" fillOpacity=".18"
+                initial={reduce ? false : { opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.7, duration: 0.5 }} />
+              <motion.path d="M0 170 C 30 150, 50 175, 80 158 S 130 150, 160 140 S 210 148, 240 128 S 270 126, 290 130" fill="none" stroke="#52B788" strokeWidth="2.5" strokeLinecap="round"
+                initial={reduce ? false : { pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 0.8, ease: ease.out }} />
+              <motion.path d="M290 130 C 340 124, 400 114, 480 128" fill="none" stroke="#52B788" strokeWidth="2.5" strokeDasharray="6 6" strokeLinecap="round"
+                initial={reduce ? false : { opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 1.1, duration: 0.4 }} />
+              <line x1="290" x2="290" y1="20" y2="220" stroke="#fff" strokeOpacity=".4" strokeDasharray="3 5" />
+              <text x="282" y="30" textAnchor="end" fontSize="12" fill="#fff" fillOpacity=".7">History</text>
+              <text x="298" y="30" fontSize="12" fill="#fff" fillOpacity=".7">Forecast · 80% range</text>
+            </svg>
+            <figcaption className="mt-3 text-xs text-white/50">Illustration. The app draws this from each product’s real sales history.</figcaption>
+          </figure>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function AssistantSection() {
+  return (
+    <section id="assistant" className="mx-auto grid max-w-6xl scroll-mt-20 items-center gap-12 px-5 py-20 lg:grid-cols-2" aria-labelledby="assistant-title">
+      <Reveal className="order-2 lg:order-1">
+        <div className="space-y-3 rounded-[20px] border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
+          <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-ink px-4 py-2.5 text-sm text-white">Which products should I reorder this week?</div>
+          <div className="max-w-[92%] rounded-2xl rounded-bl-md border border-line px-4 py-3 text-sm">
+            <p className="font-medium">An answer built from your inventory records</p>
+            <p className="mt-1 text-muted">Lists each product below its reorder point, the forecast demand behind it and a suggested quantity.</p>
+            <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
+              {['Sources: products', 'sales history', 'open POs'].map((s) => <span key={s} className="rounded-full bg-soft px-2 py-0.5 text-brand">{s}</span>)}
+            </div>
+            <div className="mt-3 rounded-lg border border-dashed border-line p-2.5 text-xs text-muted">Create draft purchase orders? <span className="font-medium text-ink">Waits for your confirmation.</span></div>
+          </div>
+        </div>
+      </Reveal>
+      <Reveal className="order-1 lg:order-2">
+        <SectionHeading id="assistant-title" eyebrow="AI assistant" title="An assistant that shows its working" body="The assistant answers from your organisation’s records and nothing else. If the data can’t answer a question, it says so. It can propose an action, but only your confirmation creates anything, and it reports success only after the database does." />
+      </Reveal>
+    </section>
+  );
+}
+
+function WorkflowSection() {
+  const steps = ['Draft', 'Submitted', 'Confirmed', 'Partially received', 'Received', 'Closed'];
+  return (
+    <section className="bg-surface py-20" aria-labelledby="workflow-title">
+      <div className="mx-auto max-w-6xl px-5">
+        <Reveal><SectionHeading id="workflow-title" eyebrow="Procurement" title="Purchase orders with a clear path to the shelf" body="Each step is saved before the screen moves on. Receipts, even partial ones, go straight into stock with a full history." /></Reveal>
+        <Reveal delay={0.08}>
+          <ol className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {steps.map((s, i) => (
+              <li key={s} className="rounded-xl border border-line bg-canvas p-4">
+                <span className="num text-xs text-muted">0{i + 1}</span>
+                <p className="mt-1 text-sm font-semibold">{s}</p>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function SecuritySection() {
+  const roles = [
+    ['Admin', 'Everything, including team roles'],
+    ['Operations manager', 'Stock, products and purchase orders'],
+    ['Analyst', 'Read everything, export, ask the assistant'],
+    ['Viewer', 'Read-only dashboards'],
+  ];
+  return (
+    <section id="security" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20" aria-labelledby="security-title">
+      <div className="grid gap-12 lg:grid-cols-2">
+        <Reveal><SectionHeading id="security-title" eyebrow="Security" title="Permissions enforced in the database, not just the interface" body="Row-level security keeps every organisation’s data separate. Stock and purchase order changes go through database functions that check the caller’s role and write an audit trail. API keys for the assistant stay on the server." /></Reveal>
+        <Reveal delay={0.08}>
+          <ul className="divide-y divide-line rounded-[var(--radius-lg)] border border-line bg-surface">
+            {roles.map(([r, d]) => (
+              <li key={r} className="flex items-center gap-3 p-4">
+                <Lock className="size-4 text-brand" aria-hidden />
+                <span className="text-sm font-semibold">{r}</span>
+                <span className="ml-auto text-right text-[13px] text-muted">{d}</span>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function FinalCta() {
+  return (
+    <section className="px-5 pb-20" aria-labelledby="cta-title">
+      <Reveal>
+        <div className="mx-auto max-w-6xl rounded-[24px] bg-brand px-6 py-14 text-center text-white sm:px-12">
+          <h2 id="cta-title" className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Make every retail decision smarter.</h2>
+          <p className="mx-auto mt-4 max-w-xl text-[16px] text-white/80">Open the demo workspace for a fictional grocer, Northfield Market, and try it as an admin, manager, analyst or viewer.</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button asChild size="lg" variant="dark"><Link to="/app">Explore Dashboard <ArrowRight /></Link></Button>
+            <Button asChild size="lg" variant="secondary"><a href="#features">Discover Features</a></Button>
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="border-t border-line">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-[13px] text-muted sm:flex-row sm:items-center">
+        <Logo />
+        <p className="sm:ml-auto">Demo product. Northfield Market and its data are fictional.</p>
+      </div>
+    </footer>
+  );
+}
