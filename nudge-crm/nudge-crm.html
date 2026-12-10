@@ -286,6 +286,10 @@ table.t .r{text-align:right}
 .inline input,.inline textarea{flex:1}
 .hint{font-size:12px;color:var(--mute);margin-top:5px;min-height:18px}
 .hint.ok{color:var(--acc-text)}.hint.bad{color:var(--red)}
+input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--red)}
+input[aria-invalid=true]:focus,select[aria-invalid=true]:focus,textarea[aria-invalid=true]:focus{box-shadow:0 0 0 3px var(--red-soft)}
+.ferr{margin:2px 0 0;font-size:12.5px;font-weight:500;color:var(--red);display:flex;gap:5px;align-items:center}
+.ferr::before{content:"!";display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;background:var(--red);color:#fff;font-size:10px;font-weight:700;flex:none}
 .tl{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .tl li{display:grid;grid-template-columns:28px 1fr;gap:10px;font-size:13px}
 .tl .t1{color:var(--ink);overflow-wrap:anywhere}
@@ -920,7 +924,7 @@ define('core/services', ['core/errors', 'core/when', 'core/format', 'core/scorin
       const p = phone ? fmt.normPhone(phone) : null;
       if (phone && !p) throw E.validation(`"${phone}" doesn't look like a phone number.`, { field: 'phone' });
       const dup = p && store.contactByPhone(p);
-      if (dup) throw E.conflict(`${dup.name} already uses ${F.fmtPhone(p)}.`, { id: dup.id });
+      if (dup) throw E.conflict(`${dup.name} already uses ${F.fmtPhone(p)}.`, { id: dup.id, field: 'phone' });
       const st = stageId ? stage(stageId) : firstOpen();
       if (!st) throw E.validation('Unknown stage.', { field: 'stage' });
       const v = checkValue(value) || 0, now = clock.now();
@@ -1968,6 +1972,36 @@ define('ui/views/dialogs', ['ui/dom', 'core/when', 'core/format', 'core/config',
     box.innerHTML = errors.length > 1 ? `Please fix:<ul>${errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul>` : esc(errors[0]);
     box.scrollIntoView({ block: 'nearest' });
   };
+  /** Mark one field invalid: red border, message under it (linked via aria-describedby), focus it.
+   *  The mark clears as soon as the user edits that field. */
+  const fieldError = (form, name, msg) => {
+    const el = form.elements[name];
+    if (!el) return false;
+    const id = `ferr-${name}`;
+    let note = form.querySelector('#' + id);
+    // Inside the <label>, so hide it from the field's name; aria-describedby still reads it (spec: directly referenced).
+    if (!note) { note = document.createElement('p'); note.className = 'ferr'; note.id = id; note.setAttribute('aria-hidden', 'true'); el.insertAdjacentElement('afterend', note); }
+    note.textContent = msg;
+    el.setAttribute('aria-invalid', 'true');
+    el.setAttribute('aria-describedby', id);
+    el.addEventListener('input', () => clearField(form, name), { once: true });
+    el.focus();
+    return true;
+  };
+  const clearField = (form, name) => {
+    const el = form.elements[name]; if (!el) return;
+    el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby');
+    const note = form.querySelector('#ferr-' + name); note && note.remove();
+  };
+  const clearErrors = form => {
+    form.querySelectorAll('[aria-invalid=true]').forEach(el => clearField(form, el.name));
+    const box = form.querySelector('.errs'); box && box.remove();
+  };
+  /** Show an error on its field when we know which one; otherwise in the banner. */
+  const showError = (form, err, field) => {
+    const f = field || (err && err.details && err.details.field);
+    if (!fieldError(form, f, err.message || String(err))) errBox(form, [err.message || String(err)]);
+  };
 
   function addLead(ctx) {
     const cfg = ctx.state.get().config;
@@ -1980,13 +2014,14 @@ define('ui/views/dialogs', ['ui/dom', 'core/when', 'core/format', 'core/config',
         <label class="f"><span>Note (optional)</span><textarea name="note" rows="2" placeholder="What are they looking for?"></textarea></label>`,
       actions: [{ label: 'Cancel', value: 'cancel' }, { label: 'Add lead', value: 'ok', primary: true }],
       onSubmit: async form => {
+        clearErrors(form);
         const value = val(form, 'value');
-        if (value && F.parseAmount(value) == null) { errBox(form, ['Deal value should be an amount like 12k or 12000.']); return false; }
+        if (value && F.parseAmount(value) == null) { fieldError(form, 'value', 'Enter an amount like 12k or 12000.'); return false; }
         try {
           const res = await ctx.api.call('addLead', { actorId: ctx.actorId(), name: val(form, 'name'), phone: val(form, 'phone') || null, value: value ? F.parseAmount(value) : null, stage: val(form, 'stage'), note: val(form, 'note'), source: 'Manual' });
           D.toast(`Added ${res.contact.name}`, { action: 'Undo', onAction: () => ctx.undo(res.undoId) });
           return res;
-        } catch (e) { errBox(form, [e.message]); return false; }
+        } catch (e) { showError(form, e); return false; }
       },
     });
   }

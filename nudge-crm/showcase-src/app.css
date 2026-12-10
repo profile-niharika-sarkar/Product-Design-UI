@@ -92,7 +92,11 @@ input::placeholder,textarea::placeholder{color:var(--text-2);opacity:1}
 input:hover:not(:disabled),select:hover:not(:disabled),textarea:hover:not(:disabled){border-color:var(--text-2)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent)}
 input:disabled,select:disabled,textarea:disabled{background:var(--surface-2);color:var(--text-2);cursor:not-allowed}
-input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--error)}
+input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--error)}
+input[aria-invalid=true]:focus,select[aria-invalid=true]:focus,textarea[aria-invalid=true]:focus{border-color:var(--error);box-shadow:0 0 0 3px color-mix(in srgb,var(--error) 18%,transparent)}
+/* field-level error message; the "!" mark means it never relies on colour alone */
+.ferr{margin:2px 0 0;font-size:var(--t-12);font-weight:500;color:var(--error-text);display:flex;gap:6px;align-items:center}
+.ferr::before{content:"!";display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;background:var(--error);color:#fff;font:700 10px/1 var(--f-body);flex:none}
 input[type=checkbox],input[type=radio]{min-height:auto;width:16px;height:16px;padding:0;accent-color:var(--brand)}
 input[type=range]{min-height:auto;padding:0;border:0;background:none;box-shadow:none;accent-color:var(--brand);height:20px}
 label.f{display:grid;gap:6px;font-size:var(--t-13);color:var(--text);font-weight:500}
