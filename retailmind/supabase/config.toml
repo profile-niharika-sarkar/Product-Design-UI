@@ -1,0 +1,12 @@
+project_id = "retailmind"
+
+[api]
+max_rows = 1000
+
+[auth]
+site_url = "http://localhost:5173"
+enable_signup = false
+
+[functions.assistant]
+verify_jwt = true
+import_map = "./functions/deno.json"
