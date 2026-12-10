@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import {
-  ArrowRight, Bell, Bot, Boxes, ChartLine, Check, ClipboardList, FileDown, Lock, Menu, PackageSearch, ShieldCheck, Sparkles, Truck, X, type LucideIcon,
+  ArrowRight, Bell, Bot, Boxes, ChartLine, Check, ClipboardList, FileDown, Lock, Menu, PackageSearch, ShieldCheck, Truck, X, type LucideIcon,
 } from 'lucide-react';
 import { forwardRef, useState, type AnchorHTMLAttributes } from 'react';
 import { Link } from 'react-router-dom';
@@ -111,10 +111,7 @@ function Hero() {
       <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 size-[560px] rounded-full bg-brand opacity-60 blur-[120px]" />
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-14 md:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:pb-28">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: ease.out }}>
-          <p className="type-meta inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-accent">
-            <Sparkles className="size-3.5" aria-hidden /> Intelligent Retail. In Motion.
-          </p>
-          <h1 id="hero-title" className="type-hero mt-5">
+          <h1 id="hero-title" className="type-hero">
             Turn Retail Data Into <span className="text-accent">Smarter Decisions.</span>
           </h1>
           <p className="type-body-lg mt-5 max-w-xl text-[#CBD5E1] sm:text-[17px]">
