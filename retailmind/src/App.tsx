@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence } from 'framer-motion';
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider.tsx';
 import { LoadingScreen, type BootStep } from '@/components/brand/LoadingScreen.tsx';
 import { AppShell } from '@/components/layout/AppShell.tsx';
@@ -12,6 +12,7 @@ import { qk } from '@/data/queries.ts';
 import { RepositoryProvider, useRepository } from '@/data/RepositoryContext.tsx';
 import type { Repository } from '@/data/repository.ts';
 import type { Permission } from '@/domain/permissions.ts';
+import { HASH_ROUTER } from '@/lib/env.ts';
 import { MotionProvider } from '@/motion/MotionProvider.tsx';
 import Landing from '@/pages/Landing.tsx';
 
@@ -28,6 +29,8 @@ const Reports = lazy(() => import('@/pages/Reports.tsx'));
 const Settings = lazy(() => import('@/pages/Settings.tsx'));
 const NotFound = lazy(() => import('@/pages/NotFound.tsx'));
 const Forbidden = lazy(() => import('@/pages/NotFound.tsx').then((m) => ({ default: m.Forbidden })));
+
+const Router = HASH_ROUTER ? HashRouter : BrowserRouter;
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } },
@@ -134,7 +137,7 @@ export default function App() {
       <MotionProvider>
         <TooltipProvider>
           <ToastProvider>
-            <BrowserRouter>
+            <Router>
               <Routes>
                 <Route path="/" element={<Landing />} />
                 <Route element={<Workspace />}>
@@ -170,7 +173,7 @@ export default function App() {
                   }
                 />
               </Routes>
-            </BrowserRouter>
+            </Router>
           </ToastProvider>
         </TooltipProvider>
       </MotionProvider>

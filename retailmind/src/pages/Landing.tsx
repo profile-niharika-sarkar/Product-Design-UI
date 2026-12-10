@@ -2,10 +2,11 @@ import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight, Bell, Bot, Boxes, ChartLine, Check, ClipboardList, FileDown, Lock, Menu, PackageSearch, ShieldCheck, Sparkles, Truck, X, type LucideIcon,
 } from 'lucide-react';
-import { useState } from 'react';
+import { forwardRef, useState, type AnchorHTMLAttributes } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '@/components/brand/Logo.tsx';
 import { Button } from '@/components/ui/button.tsx';
+import { HASH_ROUTER } from '@/lib/env.ts';
 import { Reveal } from '@/motion/primitives.tsx';
 import { duration, ease } from '@/motion/tokens.ts';
 
@@ -22,10 +23,37 @@ const NAV = [
   { href: '#security', label: 'Security' },
 ];
 
+/**
+ * In-page section link. Scrolls itself instead of relying on the URL hash,
+ * which the hash-routed standalone build uses for routes.
+ */
+const SectionLink = forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }>(({ to, onClick, ...props }, ref) => (
+  <a
+    ref={ref}
+    href={HASH_ROUTER ? undefined : `#${to}`}
+    role={HASH_ROUTER ? 'link' : undefined}
+    tabIndex={0}
+    {...props}
+    onClick={(e) => {
+      onClick?.(e);
+      e.preventDefault();
+      const el = document.getElementById(to);
+      if (!el) return;
+      const reduce = document.documentElement.dataset.motion === 'reduced';
+      el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      if (!HASH_ROUTER) history.replaceState(history.state, '', `#${to}`);
+    }}
+    onKeyDown={(e) => {
+      if (HASH_ROUTER && e.key === 'Enter') (e.currentTarget as HTMLAnchorElement).click();
+    }}
+  />
+));
+SectionLink.displayName = 'SectionLink';
+
 export default function Landing() {
   return (
     <div className="min-h-dvh bg-canvas text-ink">
-      <a href="#top" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
+      <SectionLink to="top" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">Skip to content</SectionLink>
       <SiteHeader />
       <main id="top">
         <Hero />
@@ -51,7 +79,7 @@ function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
         <Link to="/" aria-label="RetailMind home"><Logo /></Link>
         <nav aria-label="Main" className="ml-4 hidden gap-6 md:flex">
-          {NAV.map((n) => <a key={n.href} href={n.href} className="text-sm text-muted transition-colors duration-150 hover:text-ink">{n.label}</a>)}
+          {NAV.map((n) => <SectionLink key={n.href} to={n.href.slice(1)} className="text-sm text-muted transition-colors duration-150 hover:text-ink">{n.label}</SectionLink>)}
         </nav>
         <div className="ml-auto hidden items-center gap-2 md:flex">
           <Button asChild variant="ghost" size="sm"><Link to="/login">Sign in</Link></Button>
@@ -63,7 +91,7 @@ function SiteHeader() {
       </div>
       {open && (
         <motion.nav id="landing-menu" aria-label="Main" className="border-t border-line bg-surface px-5 py-3 md:hidden" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: duration.dropdown, ease: ease.out }}>
-          {NAV.map((n) => <a key={n.href} href={n.href} onClick={() => setOpen(false)} className="block py-2.5 text-[15px]">{n.label}</a>)}
+          {NAV.map((n) => <SectionLink key={n.href} to={n.href.slice(1)} onClick={() => setOpen(false)} className="block py-2.5 text-[15px]">{n.label}</SectionLink>)}
           <div className="mt-2 flex gap-2 border-t border-line pt-3">
             <Button asChild variant="secondary" size="sm" className="flex-1"><Link to="/login">Sign in</Link></Button>
             <Button asChild size="sm" className="flex-1"><Link to="/app">Explore Dashboard</Link></Button>
@@ -90,7 +118,7 @@ function Hero() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg"><Link to="/app">Explore Dashboard <ArrowRight /></Link></Button>
-            <Button asChild size="lg" variant="secondary"><a href="#features">Discover Features</a></Button>
+            <Button asChild size="lg" variant="secondary"><SectionLink to="features">Discover Features</SectionLink></Button>
           </div>
           <p className="mt-4 text-[13px] text-muted">Opens a demo workspace with sample data. No sign-up needed.</p>
         </motion.div>
@@ -378,7 +406,7 @@ function FinalCta() {
           <p className="mx-auto mt-4 max-w-xl text-[16px] text-white/80">Open the demo workspace for a fictional grocer, Northfield Market, and try it as an admin, manager, analyst or viewer.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button asChild size="lg" variant="dark"><Link to="/app">Explore Dashboard <ArrowRight /></Link></Button>
-            <Button asChild size="lg" variant="secondary"><a href="#features">Discover Features</a></Button>
+            <Button asChild size="lg" variant="secondary"><SectionLink to="features">Discover Features</SectionLink></Button>
           </div>
         </div>
       </Reveal>

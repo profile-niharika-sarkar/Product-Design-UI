@@ -4,7 +4,7 @@ There are three suites, each aimed at a different layer. CI runs all three (`.gi
 
 | Suite | Command | Count | Covers |
 |---|---|---|---|
-| Unit | `npm test` | 28 tests in 6 files | Domain maths, repository rules, the grounded analyst, CSV safety |
+| Unit | `npm test` | 29 tests in 7 files | Domain maths, repository rules, the grounded analyst, CSV safety |
 | Database | `npm run test:db` | 31 checks | Migrations, seed, RLS tenancy, column privileges, RPC role checks, the PO state machine |
 | End-to-end | `npm run e2e` | 15 tests × 3 viewports = 45 | Real user flows in Chromium at 1440×900, 820×1180 (touch) and a Pixel 7 |
 
@@ -17,6 +17,7 @@ There are three suites, each aimed at a different layer. CI runs all three (`.gi
 - `domain/metrics.test.ts`: totals and AOV, previous-period alignment, rank memory, null change on a zero base, and the partial current day staying out of the period.
 - `data/localRepository.test.ts`: reads need a session; stock adjustments persist across instances and record a movement; negative stock is rejected with data unchanged; role permissions are enforced; a PO runs the full workflow and receives stock; sales history is stable within a day.
 - `ai/analyst.test.ts`: example questions route to the right intents; every suggested question returns a schema-valid answer with sources; replenishment, declining products and overdue POs are found in the demo data; valuation equals stock × cost; abstains when the records can't answer; product lookup by name; rewrites that introduce new numbers are rejected.
+- `domain/inventory.test.ts`: demand history covers complete days ending yesterday, leaving out today’s partial sales.
 - `lib/csv.test.ts`: quoting commas, quotes and newlines; neutralising spreadsheet formulas.
 
 ## Database (Postgres)

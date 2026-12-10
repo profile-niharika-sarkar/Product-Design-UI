@@ -7,3 +7,4 @@ playwright-report
 supabase/seed.sql
 supabase/.temp
 *.tsbuildinfo
+dist-html

@@ -87,7 +87,7 @@ An early dashboard showed every KPI down 4%. The cause was not the business: the
 - A landing page with ten sections.
 - Two data adapters behind one interface: a zero-setup demo workspace in the browser, and Supabase (Postgres, Auth, RLS, Edge Function) for production.
 - A provider-independent LLM layer (Anthropic or any OpenAI-compatible endpoint), off by default.
-- Tests: 28 unit tests, 31 database security and workflow checks, and 45 end-to-end runs across desktop, tablet and mobile.
+- Tests: 29 unit tests, 31 database security and workflow checks, and 45 end-to-end runs across desktop, tablet and mobile.
 
 ## What I'd do next
 

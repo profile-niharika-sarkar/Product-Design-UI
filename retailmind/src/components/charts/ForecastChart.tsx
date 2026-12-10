@@ -108,7 +108,8 @@ export function ForecastChart({ result, historyDays = 56, height = 320 }: { resu
               animationDuration={600}
               animationEasing="ease-out"
             />
-            {last && <ReferenceLine x={last.date} stroke="#66736C" strokeDasharray="2 3" label={{ value: 'Today', position: 'insideTopRight', fill: '#66736C', fontSize: 11 }} />}
+            {/* History ends with yesterday, the last complete day; the forecast starts today. */}
+            {result.forecast[0] && <ReferenceLine x={result.forecast[0].date} stroke="#66736C" strokeDasharray="2 3" label={{ value: 'Today', position: 'insideTopRight', fill: '#66736C', fontSize: 11 }} />}
           </ComposedChart>
         </ResponsiveContainer>
       </ChartFrame>

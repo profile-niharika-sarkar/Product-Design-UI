@@ -21,7 +21,9 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The landing page is at `/`. **Explore Dashboard** opens the demo sign-in, where you pick a person to see what their role can do:
+Open http://localhost:5173. To get a single HTML file you can open by double-clicking or send to someone, run `npm run build:html` and open `dist-html/retailmind.html`. It is the full demo workspace, about 2 MB, with scripts, styles and fonts inlined.
+
+In the dev server, the landing page is at `/`. **Explore Dashboard** opens the demo sign-in, where you pick a person to see what their role can do:
 
 | Person | Role | Can |
 |---|---|---|
@@ -52,6 +54,7 @@ Open http://localhost:5173. The landing page is at `/`. **Explore Dashboard** op
 | `npm run dev` | Vite dev server |
 | `npm run check` | Typecheck, unit tests and production build |
 | `npm test` | Vitest unit tests (domain maths, repository, analyst, CSV) |
+| `npm run build:html` | One self-contained `dist-html/retailmind.html` of the demo workspace that opens from disk with no server |
 | `npm run e2e` | Playwright on desktop, tablet and mobile (builds and serves the app itself) |
 | `npm run test:db` | Applies migrations and seed to Postgres, then runs RLS and workflow tests (needs `psql`) |
 | `npm run db:seed-sql` | Writes `supabase/seed.sql` from the demo generator (needs `SEED_DEMO_PASSWORD`) |

@@ -45,8 +45,13 @@ export interface ProductAnalysis {
 }
 
 /** Daily units per product for `days` days ending today (inclusive). */
+/**
+ * Units sold per product per day over the last `days` complete UTC days
+ * (ending yesterday). Today's partial sales are left out: counting them as a
+ * full day would drag the forecast and demand averages down.
+ */
 export function dailyUnitsByProduct(orders: Order[], now: Date, days = HISTORY_DAYS): { start: Date; series: Map<string, number[]> } {
-  const start = addDays(startOfDayUTC(now), -(days - 1));
+  const start = addDays(startOfDayUTC(now), -days);
   const index = new Map<string, number>();
   for (let i = 0; i < days; i++) index.set(dayKey(addDays(start, i)), i);
   const series = new Map<string, number[]>();

@@ -14,7 +14,8 @@
     "e2e": "playwright test --trace off",
     "check": "npm run typecheck && npm test && npm run build",
     "db:seed-sql": "tsx scripts/generate-seed-sql.ts",
-    "test:db": "bash scripts/test-db.sh"
+    "test:db": "bash scripts/test-db.sh",
+    "build:html": "tsc -p . && vite build --mode html && node scripts/name-html-build.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -57,6 +58,7 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^5.1.2"
   }
 }

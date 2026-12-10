@@ -10,6 +10,14 @@ RetailMind deploys as a static Vite build on Vercel. In Supabase mode it also ne
 
 Each visitor gets their own demo workspace stored in their browser.
 
+## 1b. Standalone HTML file
+
+```bash
+npm run build:html
+```
+
+This writes `dist-html/retailmind.html`: the demo workspace as one file, with every script, style and font inlined and hash-based routing (`retailmind.html#/app/inventory`), so it works from `file://`, email attachments or any static host. It always runs in demo mode, and changes are saved in that browser's storage.
+
 ## 2. Supabase setup
 
 You need the [Supabase CLI](https://supabase.com/docs/guides/cli) and a project.
