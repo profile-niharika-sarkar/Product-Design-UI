@@ -6,12 +6,13 @@ import { useAnimationsEnabled } from '@/motion/MotionProvider.tsx';
 import { chartMs } from '@/motion/tokens.ts';
 import { ChartFrame } from './common.tsx';
 import { StockStatusIcon } from '@/features/inventory/StockBadge.tsx';
+import { color } from '@/theme/colors.ts';
 
 export const STOCK_COLORS: Record<StockStatus, string> = {
-  healthy: '#2E9E6E',
-  low: '#B7791F',
-  overstock: '#3478C7',
-  out: '#C24141',
+  healthy: '#2A9D8F',
+  low: color.warning,
+  overstock: color.info,
+  out: color.error,
 };
 
 export interface DonutSlice {
@@ -69,7 +70,7 @@ export function StockDonut({ data, onSelect, selected }: { data: DonutSlice[]; o
           </ResponsiveContainer>
           <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
             <div>
-              <p className="num text-2xl font-semibold">{focus ? focus.count : total}</p>
+              <p className="num text-2xl font-medium">{focus ? focus.count : total}</p>
               <p className="text-[11px] text-muted">{focus ? STOCK_STATUS_LABELS[focus.status] : 'Products'}</p>
             </div>
           </div>

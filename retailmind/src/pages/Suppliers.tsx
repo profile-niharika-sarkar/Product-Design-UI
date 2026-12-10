@@ -129,10 +129,10 @@ export default function Suppliers() {
                     </div>
                     <div>
                       <p className="text-xs text-muted">On-time delivery</p>
-                      <p className={cn('num text-sm font-semibold', r.onTime !== null && r.onTime < 0.75 ? 'text-error' : r.onTime !== null && r.onTime < 0.9 ? 'text-warning' : 'text-ink')}>{r.onTime === null ? '—' : fmt.pct(r.onTime, 0)}</p>
+                      <p className={cn('num text-sm font-medium', r.onTime !== null && r.onTime < 0.75 ? 'text-error' : r.onTime !== null && r.onTime < 0.9 ? 'text-warning' : 'text-ink')}>{r.onTime === null ? '—' : fmt.pct(r.onTime, 0)}</p>
                     </div>
-                    <div><p className="text-xs text-muted">Lead time</p><p className="num text-sm font-semibold">{r.s.leadTimeDays} days</p></div>
-                    <div><p className="text-xs text-muted">Open orders</p><p className="num text-sm font-semibold">{r.open.length}</p></div>
+                    <div><p className="text-xs text-muted">Lead time</p><p className="num text-sm font-medium">{r.s.leadTimeDays} days</p></div>
+                    <div><p className="text-xs text-muted">Open orders</p><p className="num text-sm font-medium">{r.open.length}</p></div>
                     <div>
                       <p className="text-xs text-muted">Status</p>
                       {r.overdue.length ? <Badge tone="error">{r.overdue.length} overdue</Badge> : r.avgLate > 0 ? <Badge tone="warning">Late avg {fmt.dec1(r.avgLate)}d</Badge> : <Badge tone="success">Reliable</Badge>}
@@ -144,7 +144,7 @@ export default function Suppliers() {
                       <motion.div id={`sup-${r.s.id}`} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: duration.modal, ease: ease.inOut }} className="overflow-hidden">
                         <div className="grid gap-6 border-t border-line p-5 lg:grid-cols-3">
                           <div className="text-[13px]">
-                            <h3 className="mb-2 text-sm font-semibold">Contact</h3>
+                            <h3 className="type-card mb-2">Contact</h3>
                             <p className="font-medium">{r.s.contactName}</p>
                             <p className="mt-1 flex items-center gap-1.5 text-muted"><Mail className="size-3.5" aria-hidden /><a href={`mailto:${r.s.email}`} className="text-brand hover:underline">{r.s.email}</a></p>
                             <p className="mt-1 flex items-center gap-1.5 text-muted"><Phone className="size-3.5" aria-hidden />{r.s.phone}</p>
@@ -152,7 +152,7 @@ export default function Suppliers() {
                             {can('supplier:write') && <Button variant="secondary" size="sm" className="mt-3" onClick={() => setEditing(r.s)}><Pencil /> Edit supplier</Button>}
                           </div>
                           <div>
-                            <h3 className="mb-2 text-sm font-semibold">Recent purchase orders</h3>
+                            <h3 className="type-card mb-2">Recent purchase orders</h3>
                             <ul className="flex flex-col gap-1.5 text-[13px]">
                               {r.pos.slice(0, 5).map((p) => (
                                 <li key={p.id} className="flex items-center gap-2">
@@ -164,7 +164,7 @@ export default function Suppliers() {
                             </ul>
                           </div>
                           <div>
-                            <h3 className="mb-2 text-sm font-semibold">Products supplied</h3>
+                            <h3 className="type-card mb-2">Products supplied</h3>
                             <ul className="flex flex-col gap-1 text-[13px]">
                               {r.products.slice(0, 8).map((p) => (
                                 <li key={p.id} className="flex justify-between gap-2">

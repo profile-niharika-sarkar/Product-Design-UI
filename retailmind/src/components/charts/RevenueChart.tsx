@@ -4,6 +4,7 @@ import type { DailyPoint } from '@/domain/metrics.ts';
 import { useAnimationsEnabled } from '@/motion/MotionProvider.tsx';
 import { chartMs } from '@/motion/tokens.ts';
 import { AXIS, ChartFrame, ChartTooltip, GRID, Legend } from './common.tsx';
+import { viz } from '@/theme/colors.ts';
 
 export function RevenueChart({ data, metric = 'revenue', height = 280 }: { data: DailyPoint[]; metric?: 'revenue' | 'grossProfit'; height?: number }) {
   const animate = useAnimationsEnabled();
@@ -17,8 +18,8 @@ export function RevenueChart({ data, metric = 'revenue', height = 280 }: { data:
       <div className="mb-1">
         <Legend
           items={[
-            { label: `${label}, this period`, color: '#176B52' },
-            ...(showPrevious ? [{ label: 'Previous period', color: '#A3AEA8', dashed: true }] : []),
+            { label: `${label}, this period`, color: viz.series },
+            ...(showPrevious ? [{ label: 'Previous period', color: viz.previous, dashed: true }] : []),
           ]}
         />
       </div>
@@ -34,8 +35,8 @@ export function RevenueChart({ data, metric = 'revenue', height = 280 }: { data:
           <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id="rev-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#52B788" stopOpacity={0.22} />
-                <stop offset="100%" stopColor="#52B788" stopOpacity={0} />
+                <stop offset="0%" stopColor={viz.band} stopOpacity={0.55} />
+                <stop offset="100%" stopColor={viz.band} stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid {...GRID} />
@@ -48,14 +49,14 @@ export function RevenueChart({ data, metric = 'revenue', height = 280 }: { data:
             />
             <YAxis {...AXIS} width={56} tickFormatter={(v: number) => fmt.currencyCompact(v)} />
             <Tooltip
-              cursor={{ stroke: '#14231F', strokeOpacity: 0.15, strokeWidth: 1 }}
+              cursor={{ stroke: viz.cursor, strokeOpacity: 0.15, strokeWidth: 1 }}
               content={({ active, payload, label: l }) =>
                 active && payload?.length ? (
                   <ChartTooltip
                     title={fmt.date(String(l))}
                     rows={[
-                      { label, value: fmt.currencyExact(Number(payload[0].payload[metric])), color: '#176B52' },
-                      ...(showPrevious ? [{ label: 'Previous period', value: fmt.currencyExact(Number(payload[0].payload.previous)), color: '#A3AEA8', dashed: true }] : []),
+                      { label, value: fmt.currencyExact(Number(payload[0].payload[metric])), color: viz.series },
+                      ...(showPrevious ? [{ label: 'Previous period', value: fmt.currencyExact(Number(payload[0].payload.previous)), color: viz.previous, dashed: true }] : []),
                       { label: 'Orders', value: fmt.int(Number(payload[0].payload.orders)) },
                     ]}
                   />
@@ -66,7 +67,7 @@ export function RevenueChart({ data, metric = 'revenue', height = 280 }: { data:
               <Line
                 type="monotone"
                 dataKey="previous"
-                stroke="#A3AEA8"
+                stroke={viz.previous}
                 strokeWidth={1.5}
                 strokeDasharray="4 4"
                 dot={false}
@@ -79,10 +80,10 @@ export function RevenueChart({ data, metric = 'revenue', height = 280 }: { data:
             <Area
               type="monotone"
               dataKey={metric}
-              stroke="#176B52"
+              stroke={viz.series}
               strokeWidth={2}
               fill="url(#rev-fill)"
-              activeDot={{ r: 4, stroke: '#fff', strokeWidth: 2, fill: '#176B52' }}
+              activeDot={{ r: 4, stroke: '#fff', strokeWidth: 2, fill: viz.series }}
               isAnimationActive={animate}
               animationDuration={chartMs}
               animationEasing="ease-out"

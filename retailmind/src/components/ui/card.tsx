@@ -33,7 +33,7 @@ export function CardHeader({
   return (
     <div className={cn('flex flex-wrap items-start justify-between gap-3 px-5 pt-5', className)}>
       <div className="min-w-0">
-        <h2 id={id} className="text-[15px] font-semibold text-ink">{title}</h2>
+        <h2 id={id} className="type-card text-ink">{title}</h2>
         {description && <p className="mt-0.5 text-[13px] text-muted">{description}</p>}
       </div>
       {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}

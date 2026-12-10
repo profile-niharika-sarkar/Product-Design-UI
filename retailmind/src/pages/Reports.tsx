@@ -111,7 +111,7 @@ export default function Reports() {
             <StaggerItem key={r.id}>
               <Card interactive className="flex h-full flex-col p-5">
                 <span className="grid size-9 place-items-center rounded-lg bg-soft text-brand"><r.icon className="size-[18px]" aria-hidden /></span>
-                <h2 className="mt-4 text-[15px] font-semibold">{r.title}</h2>
+                <h2 className="type-card mt-4">{r.title}</h2>
                 <p className="mt-1 flex-1 text-[13px] text-muted">{r.description}</p>
                 <p className="mt-3 text-xs text-muted">{r.usesPeriod ? RANGE_LABELS[range] : 'As of now'} · CSV</p>
                 <div className="mt-4 flex items-center gap-3">

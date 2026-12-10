@@ -10,7 +10,7 @@ export function watchErrors(page: Page): string[] {
   return errors;
 }
 
-export async function signInAs(page: Page, name: 'Amara Okafor' | 'Leo Brennan' | 'Priya Raman' | 'Sam Whitfield', path = '/app') {
+export async function signInAs(page: Page, name: 'Ananya Iyer' | 'Rohan Mehta' | 'Priya Raman' | 'Arjun Nair', path = '/app') {
   await page.goto(path);
   await expect(page).toHaveURL(/\/login/);
   await page.getByRole('button', { name: new RegExp(name) }).click();

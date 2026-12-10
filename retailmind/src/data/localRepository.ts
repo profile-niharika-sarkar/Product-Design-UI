@@ -18,7 +18,7 @@ import { NotFoundError, ValidationError, type Repository, type SignInInput } fro
 import { DEMO_PROFILES, generateDataset, generateOrders, type MutableDataset } from './seed.ts';
 
 const STORAGE_KEY = 'retailmind.demo.v1';
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4; // 4: Navrang Market (INR) dataset
 
 interface Stored {
   version: number;

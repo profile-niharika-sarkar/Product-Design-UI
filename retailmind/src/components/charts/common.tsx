@@ -1,9 +1,10 @@
 import { Table2 } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/cn.ts';
+import { viz } from '@/theme/colors.ts';
 
-export const AXIS = { stroke: '#66736C', fontSize: 11, tickLine: false, axisLine: false } as const;
-export const GRID = { stroke: '#E5EAE6', strokeDasharray: '0', vertical: false } as const;
+export const AXIS = { stroke: viz.axis, fontSize: 11, tickLine: false, axisLine: false } as const;
+export const GRID = { stroke: viz.grid, strokeDasharray: '0', vertical: false } as const;
 
 export function ChartTooltip({
   title,

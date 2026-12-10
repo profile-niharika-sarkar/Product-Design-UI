@@ -1,8 +1,9 @@
 import { Area, AreaChart, ResponsiveContainer } from 'recharts';
 import { useAnimationsEnabled } from '@/motion/MotionProvider.tsx';
 import { chartMs } from '@/motion/tokens.ts';
+import { viz } from '@/theme/colors.ts';
 
-export function Sparkline({ values, color = '#176B52', height = 36, id }: { values: number[]; color?: string; height?: number; id: string }) {
+export function Sparkline({ values, color = viz.series, height = 36, id }: { values: number[]; color?: string; height?: number; id: string }) {
   const animate = useAnimationsEnabled();
   const data = values.map((v, i) => ({ i, v }));
   return (

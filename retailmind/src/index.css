@@ -6,39 +6,48 @@
   --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-ink: #14231f; /* primary dark / primary text */
-  --color-brand: #176b52; /* primary green */
-  --color-brand-600: #125a45;
-  --color-accent: #52b788; /* accent green */
-  --color-soft: #e9f3ed; /* soft green */
-  --color-canvas: #f7f8f6; /* background */
+  /* "Dark Intelligence": midnight structure, deep teal action, electric lime signal. */
+  --color-ink: #111827; /* midnight: primary text, sidebar, dark sections */
+  --color-ink-800: #1f2937; /* raised surface on midnight */
+  --color-brand: #123d3a; /* deep teal: primary actions, main data series */
+  --color-brand-600: #0b2826;
+  --color-accent: #c5f36a; /* electric lime: highlights on dark, fills with midnight text. Never text on light. */
+  --color-accent-600: #b4e255;
+  --color-accent-ink: #3f5d20; /* readable lime-family text on light surfaces */
+  --color-lime-soft: #eef9d9;
+  --color-soft: #e6efee; /* teal tint: selected rows, icon tiles, brand badges */
+  --color-canvas: #f8fafc; /* off-white background */
   --color-surface: #ffffff;
-  --color-muted: #66736c; /* secondary text */
-  --color-line: #e5eae6; /* border */
-  --color-line-strong: #cfd8d2;
+  --color-muted: #64748b; /* slate: secondary text */
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
   --color-warning: #b7791f;
   --color-warning-soft: #fbf3e4;
+  --color-warning-ink: #8a5a12;
   --color-error: #c24141;
   --color-error-soft: #fbecec;
+  --color-error-ink: #a33434;
   --color-info: #3478c7;
   --color-info-soft: #eaf2fb;
-  --color-success-soft: #e9f3ed;
+  --color-info-ink: #2a62a6;
+  --color-success-soft: #e3f2ef;
+  --color-success-ink: #1e6f65;
 
   /* Chart roles: validated status order (healthy, low, overstock, out) */
-  --color-viz-healthy: #2e9e6e;
+  --color-viz-healthy: #2a9d8f;
   --color-viz-low: #b7791f;
   --color-viz-overstock: #3478c7;
   --color-viz-out: #c24141;
-  --color-viz-previous: #a3aea8;
+  --color-viz-previous: #94a3b8;
 
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
   --radius-xl: 20px;
 
-  --shadow-card: 0 1px 2px rgb(20 35 31 / 0.04), 0 1px 1px rgb(20 35 31 / 0.03);
-  --shadow-raised: 0 8px 24px -8px rgb(20 35 31 / 0.14), 0 2px 6px rgb(20 35 31 / 0.05);
-  --shadow-overlay: 0 24px 60px -12px rgb(20 35 31 / 0.28), 0 4px 12px rgb(20 35 31 / 0.08);
+  --shadow-card: 0 1px 2px rgb(17 24 39 / 0.04), 0 1px 1px rgb(17 24 39 / 0.03);
+  --shadow-raised: 0 8px 24px -8px rgb(17 24 39 / 0.14), 0 2px 6px rgb(17 24 39 / 0.05);
+  --shadow-overlay: 0 24px 60px -12px rgb(17 24 39 / 0.28), 0 4px 12px rgb(17 24 39 / 0.08);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
@@ -67,8 +76,12 @@
     outline-offset: 2px;
     border-radius: 4px;
   }
+  /* On dark surfaces the focus ring turns lime so it stays visible. */
+  .bg-ink :focus-visible, .on-dark :focus-visible {
+    outline-color: var(--color-accent);
+  }
   ::selection {
-    background: var(--color-soft);
+    background: var(--color-lime-soft);
     color: var(--color-ink);
   }
   /* Tabular figures for anything numeric. */
@@ -79,9 +92,23 @@
   }
 }
 
+/* ---------- Type scale (docs/DESIGN_SYSTEM.md) ----------
+   Manrope 700/600 for headings, Inter 400/500/600 for interface text,
+   IBM Plex Mono 400/500 for numbers (.num). Sizes flex within each range. */
+@layer components {
+  .type-hero { font-family: var(--font-display); font-weight: 700; font-size: clamp(3rem, 2.25rem + 2.4vw, 3.75rem); line-height: 1.04; letter-spacing: -0.03em; }
+  .type-page { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.75rem, 1.55rem + 0.6vw, 2rem); line-height: 1.15; letter-spacing: -0.02em; }
+  .type-section { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.25rem, 1.18rem + 0.25vw, 1.375rem); line-height: 1.3; letter-spacing: -0.01em; }
+  .type-card { font-family: var(--font-display); font-weight: 600; font-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1.0625rem); line-height: 1.35; letter-spacing: -0.005em; }
+  .type-body { font-family: var(--font-sans); font-weight: 400; font-size: 0.875rem; line-height: 1.55; }
+  .type-body-lg { font-family: var(--font-sans); font-weight: 400; font-size: 0.9375rem; line-height: 1.6; }
+  .type-label { font-family: var(--font-sans); font-weight: 500; font-size: 0.8125rem; line-height: 1.35; }
+  .type-meta { font-family: var(--font-sans); font-weight: 500; font-size: 0.75rem; line-height: 1.35; }
+}
+
 @layer utilities {
   .skeleton {
-    background: linear-gradient(90deg, #eef1ee 0%, #f6f8f6 50%, #eef1ee 100%);
+    background: linear-gradient(90deg, #eef2f6 0%, #f8fafc 50%, #eef2f6 100%);
     background-size: 200% 100%;
     animation: var(--animate-shimmer);
   }

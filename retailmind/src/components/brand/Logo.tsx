@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/cn.ts';
 import { ease } from '@/motion/tokens.ts';
+import { color } from '@/theme/colors.ts';
 
 /** RetailMind mark: an "R" whose leg resolves into an upward decision path. */
 export function LogoMark({ className, animate = false, tone = 'dark' }: { className?: string; animate?: boolean; tone?: 'dark' | 'light' }) {
@@ -9,11 +10,12 @@ export function LogoMark({ className, animate = false, tone = 'dark' }: { classN
     : {};
   return (
     <svg viewBox="0 0 32 32" className={cn('size-8', className)} aria-hidden>
-      <rect width="32" height="32" rx="8" fill={tone === 'dark' ? '#14231F' : '#FFFFFF'} />
+      {/* Midnight tile with a lime stroke on light backgrounds; lime tile with a midnight stroke on dark ones. */}
+      <rect width="32" height="32" rx="8" fill={tone === 'dark' ? color.midnight : color.lime} />
       <motion.path
         d="M9 22V10h7.5a4 4 0 0 1 0 8H13m3 0 5 4"
         fill="none"
-        stroke="#52B788"
+        stroke={tone === 'dark' ? color.lime : color.midnight}
         strokeWidth="2.6"
         strokeLinecap="round"
         strokeLinejoin="round"

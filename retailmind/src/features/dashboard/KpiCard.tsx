@@ -7,6 +7,7 @@ import { fmt } from '@/domain/format.ts';
 import { cn } from '@/lib/cn.ts';
 import { AnimatedNumber } from '@/motion/primitives.tsx';
 import { duration, ease } from '@/motion/tokens.ts';
+import { color, viz } from '@/theme/colors.ts';
 
 export interface KpiDetail {
   label: string;
@@ -66,13 +67,13 @@ export function KpiCard({
           </span>
           <ChevronDown className={cn('size-4 text-muted transition-transform duration-200', open && 'rotate-180')} aria-hidden />
         </div>
-        <AnimatedNumber value={value} format={format} className="num mt-3 block text-[26px] font-semibold leading-none text-ink" />
+        <AnimatedNumber value={value} format={format} className="num mt-3 block text-[26px] font-medium leading-none text-ink" />
         <div className="mt-2.5 flex min-h-5 items-center gap-2 text-xs">
           {hasChange ? (
             <span
               className={cn(
                 'inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 font-medium',
-                good === null ? 'bg-canvas text-muted' : good ? 'bg-success-soft text-[#1d6b4c]' : 'bg-error-soft text-[#a33434]',
+                good === null ? 'bg-canvas text-muted' : good ? 'bg-success-soft text-success-ink' : 'bg-error-soft text-error-ink',
               )}
             >
               <Arrow className="size-3.5" aria-hidden />
@@ -84,7 +85,7 @@ export function KpiCard({
         </div>
         {spark && spark.length > 1 && (
           <div className="mt-3 -mb-1">
-            <Sparkline values={spark} id={id.replace(/:/g, '')} color={good === false ? '#C24141' : '#176B52'} />
+            <Sparkline values={spark} id={id.replace(/:/g, '')} color={good === false ? color.error : viz.series} />
           </div>
         )}
       </button>

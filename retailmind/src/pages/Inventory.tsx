@@ -150,7 +150,7 @@ export default function Inventory() {
             {categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </Select>
           <label className="flex items-center gap-2 px-1 text-[13px] text-muted">
-            <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} className="size-4 accent-[#176B52]" />
+            <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} className="size-4 accent-brand" />
             Include archived
           </label>
         </div>
@@ -200,7 +200,7 @@ export default function Inventory() {
                       aria-label="Select all visible products"
                       checked={allVisibleSelected}
                       onChange={() => setSelected(allVisibleSelected ? new Set() : new Set(rows.map((r) => r.p.id)))}
-                      className="size-4 accent-[#176B52]"
+                      className="size-4 accent-brand"
                     />
                   </th>
                   <SortHeader k="name">Product</SortHeader>
@@ -231,7 +231,7 @@ export default function Inventory() {
                           aria-label={`Select ${p.name}`}
                           checked={isSel}
                           onChange={() => setSelected((s) => { const n = new Set(s); if (n.has(p.id)) n.delete(p.id); else n.add(p.id); return n; })}
-                          className="size-4 accent-[#176B52]"
+                          className="size-4 accent-brand"
                         />
                       </td>
                       <td className="max-w-72 px-3 py-2.5">

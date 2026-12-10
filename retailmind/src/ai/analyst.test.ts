@@ -37,7 +37,7 @@ describe('grounded analyst', () => {
   it('matches the inventory valuation to stock × cost', () => {
     const expected = d.products.reduce((s, p) => s + p.stockOnHand * p.unitCost, 0);
     const a = answerQuestion('What is my current inventory valuation?', ctx);
-    expect(a.summary).toContain(new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }).format(expected));
+    expect(a.summary).toContain(new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(expected));
   });
 
   it('abstains on questions the records cannot answer', () => {
@@ -47,12 +47,12 @@ describe('grounded analyst', () => {
   });
 
   it('looks up a product by name', () => {
-    expect(answerQuestion('How is the sourdough loaf doing?', ctx).intent).toBe('product_lookup');
+    expect(answerQuestion('How is the basmati rice doing?', ctx).intent).toBe('product_lookup');
   });
 
   it('rejects rewrites that introduce new numbers', () => {
     const a = answerQuestion('What is my current inventory valuation?', ctx);
     expect(isGroundedRewrite(a, a.summary)).toBe(true);
-    expect(isGroundedRewrite(a, 'Your inventory is worth £999,999,123.')).toBe(false);
+    expect(isGroundedRewrite(a, 'Your inventory is worth ₹99,99,99,123.')).toBe(false);
   });
 });

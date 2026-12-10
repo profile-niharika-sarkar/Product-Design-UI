@@ -48,7 +48,7 @@ export function PoProgressBar({ status }: { status: PurchaseOrderStatus }) {
 export function PoWorkflow({ status }: { status: PurchaseOrderStatus }) {
   if (status === 'cancelled') {
     return (
-      <p className="flex items-center gap-2 rounded-[var(--radius-md)] bg-error-soft px-3 py-2 text-[13px] text-[#a33434]">
+      <p className="flex items-center gap-2 rounded-[var(--radius-md)] bg-error-soft px-3 py-2 text-[13px] text-error-ink">
         <X className="size-4" aria-hidden /> This order was cancelled.
       </p>
     );

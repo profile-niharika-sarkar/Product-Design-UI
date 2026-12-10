@@ -4,6 +4,7 @@ import type { CategoryPerformance } from '@/domain/metrics.ts';
 import { useAnimationsEnabled } from '@/motion/MotionProvider.tsx';
 import { chartMs } from '@/motion/tokens.ts';
 import { AXIS, ChartFrame, ChartTooltip, GRID } from './common.tsx';
+import { viz } from '@/theme/colors.ts';
 
 /**
  * Category revenue. Single hue (magnitude, not identity); the selected
@@ -35,9 +36,9 @@ export function CategoryBars({
           <BarChart data={data} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 0 }} barCategoryGap={6}>
             <CartesianGrid {...GRID} horizontal={false} vertical />
             <XAxis type="number" {...AXIS} tickFormatter={(v: number) => fmt.currencyCompact(v)} />
-            <YAxis type="category" dataKey="name" {...AXIS} width={108} tick={{ fill: '#14231F', fontSize: 12 }} />
+            <YAxis type="category" dataKey="name" {...AXIS} width={108} tick={{ fill: viz.cursor, fontSize: 12 }} />
             <Tooltip
-              cursor={{ fill: '#14231F', fillOpacity: 0.04 }}
+              cursor={{ fill: viz.cursor, fillOpacity: 0.04 }}
               content={({ active, payload }) => {
                 if (!active || !payload?.length) return null;
                 const c = payload[0].payload as CategoryPerformance;
@@ -70,7 +71,7 @@ export function CategoryBars({
               {data.map((c) => (
                 <Cell
                   key={c.categoryId}
-                  fill={!selected || selected === c.categoryId ? '#176B52' : '#CFE3D8'}
+                  fill={!selected || selected === c.categoryId ? viz.series : viz.muted}
                   style={{ transition: 'fill 200ms cubic-bezier(0.22,1,0.36,1)' }}
                 />
               ))}

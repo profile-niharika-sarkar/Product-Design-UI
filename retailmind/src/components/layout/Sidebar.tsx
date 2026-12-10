@@ -17,7 +17,7 @@ export function NavList({ collapsed = false, onNavigate, idPrefix }: { collapsed
     <nav aria-label="Main" className="flex flex-col gap-5">
       {groups.map((g) => (
         <div key={g}>
-          {!collapsed && <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/40">{g}</p>}
+          {!collapsed && <p className="mb-1.5 px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-[#94A3B8]">{g}</p>}
           <ul className="flex flex-col gap-0.5">
             {NAV.filter((n) => n.group === g && can(n.permission)).map((n) => {
               const isActive = active?.to === n.to;
@@ -36,13 +36,13 @@ export function NavList({ collapsed = false, onNavigate, idPrefix }: { collapsed
                   {isActive && (
                     <motion.span
                       layoutId={`${idPrefix}-nav-active`}
-                      className="absolute inset-0 rounded-[var(--radius-md)] bg-white/10 ring-1 ring-white/10"
+                      className="absolute inset-0 rounded-[var(--radius-md)] bg-brand ring-1 ring-accent/20"
                       transition={t.layout}
                     >
                       <span className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-accent" />
                     </motion.span>
                   )}
-                  <n.icon className="relative size-[18px] shrink-0" aria-hidden />
+                  <n.icon className={cn('relative size-[18px] shrink-0', isActive && 'text-accent')} aria-hidden />
                   {!collapsed && <span className="relative truncate">{n.label}</span>}
                   {collapsed && <span className="sr-only">{n.label}</span>}
                 </NavLink>

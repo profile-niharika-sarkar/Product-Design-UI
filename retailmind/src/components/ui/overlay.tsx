@@ -52,7 +52,7 @@ export function Modal({ open, onOpenChange, title, description, children, footer
                 >
                   <div className="flex items-start justify-between gap-4 px-6 pt-5">
                     <div>
-                      <DialogPrimitive.Title className="font-display text-lg font-semibold">{title}</DialogPrimitive.Title>
+                      <DialogPrimitive.Title className="type-section">{title}</DialogPrimitive.Title>
                       {description ? (
                         <DialogPrimitive.Description className="mt-1 text-sm text-muted">{description}</DialogPrimitive.Description>
                       ) : (
@@ -97,7 +97,7 @@ export function Drawer({ open, onOpenChange, title, description, children, foote
               >
                 <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
                   <div className="min-w-0">
-                    <DialogPrimitive.Title className="font-display text-lg font-semibold">{title}</DialogPrimitive.Title>
+                    <DialogPrimitive.Title className="type-section">{title}</DialogPrimitive.Title>
                     {description ? (
                       <DialogPrimitive.Description asChild>
                         <div className="mt-0.5 text-sm text-muted">{description}</div>

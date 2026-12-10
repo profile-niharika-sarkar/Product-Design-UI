@@ -4,6 +4,6 @@
 
 - Start on the landing page, choose **Explore Dashboard**, and pick a demo person (admin, manager, analyst or viewer).
 - Changes such as stock adjustments and purchase orders are saved in that browser. Reset them in **Settings → Reset demo data**.
-- Data is the fictional Northfield Market, regenerated relative to today's date each time it opens.
+- Data is the fictional Navrang Market, regenerated relative to today's date each time it opens.
 
 Rebuild it from source with `npm run build:html` (output: `dist-html/retailmind.html`).

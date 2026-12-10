@@ -3,6 +3,7 @@ import type { ForecastResult } from '@/domain/forecast.ts';
 import { fmt } from '@/domain/format.ts';
 import { useAnimationsEnabled } from '@/motion/MotionProvider.tsx';
 import { AXIS, ChartFrame, ChartTooltip, GRID, Legend } from './common.tsx';
+import { viz } from '@/theme/colors.ts';
 
 interface Row {
   date: string;
@@ -35,9 +36,9 @@ export function ForecastChart({ result, historyDays = 56, height = 320 }: { resu
       <div className="mb-1">
         <Legend
           items={[
-            { label: 'Observed demand', color: '#14231F' },
-            { label: 'Forecast', color: '#176B52', dashed: true },
-            { label: `${pct}% prediction interval`, color: 'rgba(82,183,136,0.25)', area: true },
+            { label: 'Observed demand', color: viz.history },
+            { label: 'Forecast', color: viz.series, dashed: true },
+            { label: `${pct}% prediction interval`, color: 'rgba(197,243,106,0.7)', area: true },
           ]}
         />
       </div>
@@ -55,7 +56,7 @@ export function ForecastChart({ result, historyDays = 56, height = 320 }: { resu
             <XAxis dataKey="date" {...AXIS} interval={tickEvery - 1} tickFormatter={(d: string) => fmt.shortDate(d)} minTickGap={10} />
             <YAxis {...AXIS} width={40} allowDecimals={false} />
             <Tooltip
-              cursor={{ stroke: '#14231F', strokeOpacity: 0.15 }}
+              cursor={{ stroke: viz.cursor, strokeOpacity: 0.15 }}
               content={({ active, payload, label }) => {
                 if (!active || !payload?.length) return null;
                 const r = payload[0].payload as Row;
@@ -66,10 +67,10 @@ export function ForecastChart({ result, historyDays = 56, height = 320 }: { resu
                     rows={
                       isForecast
                         ? [
-                            { label: 'Expected units', value: fmt.dec1(r.mean ?? 0), color: '#176B52', dashed: true },
+                            { label: 'Expected units', value: fmt.dec1(r.mean ?? 0), color: viz.series, dashed: true },
                             { label: `${pct}% range`, value: `${fmt.dec1(r.band?.[0] ?? 0)}–${fmt.dec1(r.band?.[1] ?? 0)}` },
                           ]
-                        : [{ label: 'Units sold', value: fmt.int(r.actual ?? 0), color: '#14231F' }]
+                        : [{ label: 'Units sold', value: fmt.int(r.actual ?? 0), color: viz.history }]
                     }
                   />
                 );
@@ -78,8 +79,8 @@ export function ForecastChart({ result, historyDays = 56, height = 320 }: { resu
             <Area
               dataKey="band"
               stroke="none"
-              fill="#52B788"
-              fillOpacity={0.2}
+              fill={viz.band}
+              fillOpacity={0.55}
               isAnimationActive={animate}
               animationBegin={animate ? 1100 : 0}
               animationDuration={500}
@@ -87,7 +88,7 @@ export function ForecastChart({ result, historyDays = 56, height = 320 }: { resu
             />
             <Line
               dataKey="actual"
-              stroke="#14231F"
+              stroke={viz.history}
               strokeWidth={1.75}
               dot={false}
               activeDot={{ r: 4, stroke: '#fff', strokeWidth: 2 }}
@@ -98,18 +99,18 @@ export function ForecastChart({ result, historyDays = 56, height = 320 }: { resu
             />
             <Line
               dataKey="mean"
-              stroke="#176B52"
+              stroke={viz.series}
               strokeWidth={2}
               strokeDasharray="5 4"
               dot={false}
-              activeDot={{ r: 4, stroke: '#fff', strokeWidth: 2, fill: '#176B52' }}
+              activeDot={{ r: 4, stroke: '#fff', strokeWidth: 2, fill: viz.series }}
               isAnimationActive={animate}
               animationBegin={animate ? 650 : 0}
               animationDuration={600}
               animationEasing="ease-out"
             />
             {/* History ends with yesterday, the last complete day; the forecast starts today. */}
-            {result.forecast[0] && <ReferenceLine x={result.forecast[0].date} stroke="#66736C" strokeDasharray="2 3" label={{ value: 'Today', position: 'insideTopRight', fill: '#66736C', fontSize: 11 }} />}
+            {result.forecast[0] && <ReferenceLine x={result.forecast[0].date} stroke={viz.axis} strokeDasharray="2 3" label={{ value: 'Today', position: 'insideTopRight', fill: viz.axis, fontSize: 11 }} />}
           </ComposedChart>
         </ResponsiveContainer>
       </ChartFrame>

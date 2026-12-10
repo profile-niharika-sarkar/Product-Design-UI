@@ -21,7 +21,7 @@ function Stat({ label, children }: { label: string; children: React.ReactNode })
   return (
     <div className="rounded-[var(--radius-md)] bg-canvas px-3 py-2.5">
       <dt className="text-xs text-muted">{label}</dt>
-      <dd className="num mt-0.5 text-[15px] font-semibold text-ink">{children}</dd>
+      <dd className="num mt-0.5 text-[15px] font-medium text-ink">{children}</dd>
     </div>
   );
 }
@@ -105,7 +105,7 @@ export function ProductDrawer({
             {analysis && (
               <section aria-labelledby="pd-demand" className="rounded-[var(--radius-lg)] border border-line p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 id="pd-demand" className="text-sm font-semibold">Demand, last 8 weeks</h3>
+                  <h3 id="pd-demand" className="type-card">Demand, last 8 weeks</h3>
                   <Button variant="link" size="sm" onClick={() => navigate(`/app/forecasting?product=${product.id}`)}>Open forecast</Button>
                 </div>
                 <p className="mt-0.5 text-xs text-muted">
@@ -120,9 +120,9 @@ export function ProductDrawer({
 
             {analysis && analysis.needsReorder && (
               <section aria-labelledby="pd-reorder" className="rounded-[var(--radius-lg)] border border-warning/30 bg-warning-soft/60 p-4">
-                <h3 id="pd-reorder" className="text-sm font-semibold">Reorder recommended</h3>
+                <h3 id="pd-reorder" className="type-card">Reorder recommended</h3>
                 <p className="mt-1 text-[13px] text-ink/80">
-                  Order <span className="num font-semibold">{fmt.int(analysis.recommendedQty)}</span> units from {supplier?.name}. That covers the {supplier?.leadTimeDays}-day lead time plus a {REVIEW_DAYS}-day review window at the forecast rate, with safety stock.
+                  Order <span className="num font-medium">{fmt.int(analysis.recommendedQty)}</span> units from {supplier?.name}. That covers the {supplier?.leadTimeDays}-day lead time plus a {REVIEW_DAYS}-day review window at the forecast rate, with safety stock.
                 </p>
                 {can('po:create') ? (
                   <Button size="sm" className="mt-3" onClick={() => setOrdering(true)}>
@@ -135,7 +135,7 @@ export function ProductDrawer({
             )}
 
             <section aria-labelledby="pd-adjust">
-              <h3 id="pd-adjust" className="mb-3 text-sm font-semibold">Adjust stock</h3>
+              <h3 id="pd-adjust" className="type-card mb-3">Adjust stock</h3>
               {can('inventory:adjust') ? (
                 <StockAdjustForm product={product} />
               ) : (
@@ -144,7 +144,7 @@ export function ProductDrawer({
             </section>
 
             <section aria-labelledby="pd-history">
-              <h3 id="pd-history" className="mb-2 text-sm font-semibold">Movement history</h3>
+              <h3 id="pd-history" className="type-card mb-2">Movement history</h3>
               {movements.isLoading ? (
                 <Skeleton className="h-24" />
               ) : movements.data?.length ? (

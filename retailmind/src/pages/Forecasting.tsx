@@ -18,6 +18,7 @@ import { StockBadge } from '@/features/inventory/StockBadge.tsx';
 import { DraftPoConfirm } from '@/features/procurement/DraftPoConfirm.tsx';
 import { useAnimationsEnabled } from '@/motion/MotionProvider.tsx';
 import { chartMs, t } from '@/motion/tokens.ts';
+import { color, viz } from '@/theme/colors.ts';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -112,7 +113,7 @@ export default function Forecasting() {
               <CardBody>
                 {a.needsReorder ? (
                   <>
-                    <p className="num text-4xl font-semibold text-ink">{fmt.int(a.recommendedQty)}<span className="ml-1.5 font-sans text-base font-normal text-muted">units</span></p>
+                    <p className="num text-4xl font-medium text-ink">{fmt.int(a.recommendedQty)}<span className="ml-1.5 font-sans text-base font-normal text-muted">units</span></p>
                     <p className="mt-2 text-[13px] text-ink/80">
                       Stock plus open orders ({fmt.int(product.stockOnHand + a.onOrder)}) is at or below the reorder point ({fmt.int(a.reorderPoint)}). This quantity covers forecast demand for the lead time plus a {REVIEW_DAYS}-day review window, with safety stock.
                     </p>
@@ -153,9 +154,9 @@ export default function Forecasting() {
                     <CartesianGrid {...GRID} />
                     <XAxis dataKey="date" {...AXIS} tickFormatter={(d: string) => fmt.shortDate(d)} minTickGap={16} />
                     <YAxis {...AXIS} width={40} allowDecimals={false} />
-                    <Tooltip content={({ active, payload, label }) => active && payload?.length ? <ChartTooltip title={fmt.date(String(label))} rows={[{ label: 'Projected stock', value: fmt.dec1(Number(payload[0].value)), color: '#3478C7' }]} /> : null} />
-                    <ReferenceLine y={a.reorderPoint} stroke="#B7791F" strokeDasharray="4 3" label={{ value: `Reorder point ${a.reorderPoint}`, position: 'insideTopRight', fill: '#8a5a12', fontSize: 11 }} />
-                    <Area type="monotone" dataKey="stock" stroke="#3478C7" strokeWidth={2} fill="#3478C7" fillOpacity={0.1} isAnimationActive={animate} animationDuration={chartMs} />
+                    <Tooltip content={({ active, payload, label }) => active && payload?.length ? <ChartTooltip title={fmt.date(String(label))} rows={[{ label: 'Projected stock', value: fmt.dec1(Number(payload[0].value)), color: color.info }]} /> : null} />
+                    <ReferenceLine y={a.reorderPoint} stroke={color.warning} strokeDasharray="4 3" label={{ value: `Reorder point ${a.reorderPoint}`, position: 'insideTopRight', fill: '#8A5A12', fontSize: 11 }} />
+                    <Area type="monotone" dataKey="stock" stroke={viz.series} strokeWidth={2} fill={viz.band} fillOpacity={0.4} isAnimationActive={animate} animationDuration={chartMs} />
                   </AreaChart>
                 </ResponsiveContainer>
               </ChartFrame>
@@ -185,9 +186,9 @@ export default function Forecasting() {
                   <BarChart data={seasonality} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
                     <XAxis dataKey="day" {...AXIS} />
                     <YAxis hide domain={[0, 'dataMax']} />
-                    <ReferenceLine y={100} stroke="#66736C" strokeDasharray="2 3" />
-                    <Tooltip cursor={{ fill: '#14231F', fillOpacity: 0.04 }} content={({ active, payload }) => active && payload?.length ? <ChartTooltip title={String(payload[0].payload.day)} rows={[{ label: 'Index', value: String(payload[0].value) }]} /> : null} />
-                    <Bar dataKey="index" fill="#176B52" radius={[4, 4, 0, 0]} isAnimationActive={animate} animationDuration={chartMs} />
+                    <ReferenceLine y={100} stroke={viz.axis} strokeDasharray="2 3" />
+                    <Tooltip cursor={{ fill: viz.cursor, fillOpacity: 0.04 }} content={({ active, payload }) => active && payload?.length ? <ChartTooltip title={String(payload[0].payload.day)} rows={[{ label: 'Index', value: String(payload[0].value) }]} /> : null} />
+                    <Bar dataKey="index" fill={viz.series} radius={[4, 4, 0, 0]} isAnimationActive={animate} animationDuration={chartMs} />
                   </BarChart>
                 </ResponsiveContainer>
               </ChartFrame>

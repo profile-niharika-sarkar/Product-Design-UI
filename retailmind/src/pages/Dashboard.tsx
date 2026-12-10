@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { AlertTriangle, ArrowRight, Boxes, PackageCheck, PoundSterling, Receipt, ShoppingBag, TrendingUp, Wallet } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Boxes, PackageCheck, IndianRupee, Receipt, ShoppingBag, TrendingUp, Wallet } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthProvider.tsx';
@@ -74,7 +74,7 @@ export default function Dashboard() {
   const header = (
     <PageHeader
       title={`${greeting()}, ${profile?.fullName.split(' ')[0] ?? 'there'}`}
-      description={`Here’s how Northfield Market is performing over the ${RANGE_LABELS[range].toLowerCase()}.`}
+      description={`Here’s how Navrang Market is performing over the ${RANGE_LABELS[range].toLowerCase()}.`}
       actions={<Segmented label="Date range" value={range} onChange={setRange} options={RANGES} />}
     />
   );
@@ -105,7 +105,7 @@ export default function Dashboard() {
       <Stagger step={0.05} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StaggerItem>
           <KpiCard
-            label="Total revenue" icon={PoundSterling} value={view.cur.revenue} format={fmt.currency}
+            label="Total revenue" icon={IndianRupee} value={view.cur.revenue} format={fmt.currency}
             change={change(view.cur.revenue, view.prev.revenue)} spark={spark('revenue')}
             details={[
               { label: 'This period', value: fmt.currencyExact(view.cur.revenue) },
@@ -212,7 +212,7 @@ export default function Dashboard() {
                 <div aria-live="polite">
                   {category ? (
                     <motion.div key={category} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={t.card}>
-                      <h3 className="text-sm font-semibold">Top products in {view.catPerf.find((c) => c.categoryId === category)?.name}</h3>
+                      <h3 className="type-card">Top products in {view.catPerf.find((c) => c.categoryId === category)?.name}</h3>
                       <ol className="mt-3 flex flex-col gap-2">
                         {topInCategory.map((p) => (
                           <li key={p.productId} className="flex items-center gap-3 text-[13px]">

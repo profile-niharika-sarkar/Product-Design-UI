@@ -60,7 +60,7 @@ function InsightCard({ insight, defaultOpen }: { insight: Insight; defaultOpen: 
         {insight.metric && (
           <span className="shrink-0 text-right">
             <span className="block text-[11px] text-muted">{insight.metric.label}</span>
-            <span className="num text-sm font-semibold">{insight.metric.value}</span>
+            <span className="num text-sm font-medium">{insight.metric.value}</span>
           </span>
         )}
         <ChevronDown className={cn('mt-0.5 size-4 shrink-0 text-muted transition-transform duration-200', open && 'rotate-180')} aria-hidden />
@@ -99,7 +99,7 @@ function AnswerView({ msg, onFollowUp, onCreated }: { msg: Extract<Message, { ro
       <AssistantAvatar />
       <motion.div className="min-w-0 flex-1" variants={stagger(0.06)} initial="hidden" animate="show">
         <motion.div variants={fadeUp} className={cn('rounded-2xl rounded-tl-sm border px-4 py-3', abstained ? 'border-warning/30 bg-warning-soft/50' : 'border-line bg-surface')}>
-          {abstained && <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#8a5a12]"><TriangleAlert className="size-3.5" aria-hidden /> Outside what your records can answer</p>}
+          {abstained && <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-warning-ink"><TriangleAlert className="size-3.5" aria-hidden /> Outside what your records can answer</p>}
           <p className="text-sm leading-relaxed text-ink">{a.summary}</p>
           <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px] text-muted">
             {!abstained && (
@@ -215,7 +215,7 @@ export default function Assistant() {
               <motion.div variants={fadeUp} className="relative">
                 <span className="grid size-14 place-items-center rounded-2xl bg-ink text-accent shadow-[var(--shadow-raised)]"><Sparkles className="size-6" aria-hidden /></span>
               </motion.div>
-              <motion.h2 variants={fadeUp} className="mt-5 text-xl font-bold">Hi {profile?.fullName.split(' ')[0]}, what would you like to know?</motion.h2>
+              <motion.h2 variants={fadeUp} className="type-section mt-5">Hi {profile?.fullName.split(' ')[0]}, what would you like to know?</motion.h2>
               <motion.p variants={fadeUp} className="mt-1.5 text-sm text-muted">
                 I read your products, orders, purchase orders and suppliers, show my sources, and never change anything without your confirmation.
               </motion.p>
@@ -234,7 +234,7 @@ export default function Assistant() {
                   {m.role === 'user' ? (
                     <div className="flex justify-end"><p className="max-w-[80%] rounded-2xl rounded-tr-sm bg-ink px-4 py-2.5 text-sm text-white">{m.text}</p></div>
                   ) : m.role === 'error' ? (
-                    <div className="flex items-start gap-3"><AssistantAvatar /><p role="alert" className="rounded-2xl rounded-tl-sm border border-error/30 bg-error-soft px-4 py-2.5 text-sm text-[#a33434]">{m.text}</p></div>
+                    <div className="flex items-start gap-3"><AssistantAvatar /><p role="alert" className="rounded-2xl rounded-tl-sm border border-error/30 bg-error-soft px-4 py-2.5 text-sm text-error-ink">{m.text}</p></div>
                   ) : (
                     <AnswerView
                       msg={m}

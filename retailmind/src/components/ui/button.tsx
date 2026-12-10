@@ -11,11 +11,15 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary: 'bg-brand text-white shadow-[var(--shadow-card)] hover:bg-brand-600 hover:shadow-[var(--shadow-raised)] hover:-translate-y-px',
-        dark: 'bg-ink text-white hover:bg-[#1d332d] hover:-translate-y-px hover:shadow-[var(--shadow-raised)]',
+        /** Electric lime with midnight text: the signature call to action, mainly on dark surfaces. */
+        accent: 'bg-accent text-ink font-semibold hover:bg-accent-600 hover:-translate-y-px hover:shadow-[0_8px_24px_-8px_rgb(197_243_106/0.45)]',
+        /** Outline button for midnight and deep-teal surfaces. */
+        'ghost-dark': 'border border-white/20 text-white hover:border-white/40 hover:bg-white/5',
+        dark: 'bg-ink text-white hover:bg-ink-800 hover:-translate-y-px hover:shadow-[var(--shadow-raised)]',
         secondary: 'border border-line bg-surface text-ink shadow-[var(--shadow-card)] hover:border-line-strong hover:bg-canvas',
         ghost: 'text-ink hover:bg-ink/5',
-        subtle: 'bg-soft text-brand hover:bg-[#dcece2]',
-        danger: 'bg-error text-white hover:bg-[#a83737]',
+        subtle: 'bg-soft text-brand hover:bg-[#d6e5e3]',
+        danger: 'bg-error text-white hover:bg-error-ink',
         link: 'text-brand underline-offset-4 hover:underline px-0 h-auto',
       },
       size: {

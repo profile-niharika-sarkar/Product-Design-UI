@@ -12,5 +12,7 @@
 - Every write checks the permission matrix in `src/domain/permissions.ts` in the adapter. In Postgres, writes to stock and PO status go only through the RPCs in `supabase/migrations/0003_functions.sql`. Table write privileges are column-scoped in `0002_rls.sql`. Add a check to `supabase/tests/10_security.sql` for any new policy.
 - Animate only after the backend confirms. Use the tokens in `src/motion/tokens.ts`, and check `useAnimationsEnabled()` for Recharts.
 - The assistant may never produce numbers through an LLM. New intents go in `src/ai/analyst.ts` with sources, and their output must pass `AnswerSchema`.
-- Colours: use theme tokens (`bg-brand`, `text-muted`). Stock status colours are the validated set in `index.css` (`--color-viz-*`) and must stay in that order.
+- Colours: use theme tokens (`bg-brand`, `text-muted`) and, in charts and SVG, `src/theme/colors.ts`. Never use lime (`accent`) as text or thin lines on a light surface. Stock status colours are the validated set in `index.css` (`--color-viz-*`) and must stay in that order.
+- Type: use the `type-*` classes in `index.css` for headings, labels and metadata. Numbers use `.num` with `font-medium` at most.
+- Money is INR, formatted by `src/domain/format.ts` (en-IN grouping). Bump `SCHEMA_VERSION` in `localRepository.ts` when the seed changes.
 - Don't commit secrets, `.env*` or `supabase/seed.sql`. LLM keys and model IDs are Edge Function secrets.

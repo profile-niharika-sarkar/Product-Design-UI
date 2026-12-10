@@ -4,7 +4,7 @@
 
 It runs in two modes from the same code:
 
-- **Demo workspace** (the default, no setup). A fictional grocer, Northfield Market, has 48 products, 7 suppliers and about 27,000 orders over 200 days. Sales history is generated from a fixed seed. Your changes to stock, products, suppliers and purchase orders are saved in the browser.
+- **Demo workspace** (the default, no setup). A fictional Bengaluru grocer, Navrang Market, has 48 products, 7 suppliers and about 27,000 orders over 200 days. Sales history is generated from a fixed seed. Your changes to stock, products, suppliers and purchase orders are saved in the browser.
 - **Supabase.** Postgres with Auth and row-level security. Every stock and purchase-order change goes through an audited database function, and the assistant runs as an Edge Function. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Quick start
@@ -27,10 +27,10 @@ In the dev server, the landing page is at `/`. **Explore Dashboard** opens the d
 
 | Person | Role | Can |
 |---|---|---|
-| Amara Okafor | Admin | Everything, including team roles and archiving products |
-| Leo Brennan | Operations manager | Adjust stock, edit products and suppliers, raise and progress purchase orders |
+| Ananya Iyer | Admin | Everything, including team roles and archiving products |
+| Rohan Mehta | Operations manager | Adjust stock, edit products and suppliers, raise and progress purchase orders |
 | Priya Raman | Analyst | Read everything, export reports, use the assistant |
-| Sam Whitfield | Viewer | Read-only dashboards and records |
+| Arjun Nair | Viewer | Read-only dashboards and records |
 
 ## What's inside
 

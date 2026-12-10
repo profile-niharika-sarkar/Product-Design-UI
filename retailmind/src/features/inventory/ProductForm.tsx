@@ -91,10 +91,10 @@ export function ProductForm({ open, onOpenChange, product }: { open: boolean; on
             </Select>
           )}
         </Field>
-        <Field label="Unit cost (£)" error={errors.unitCost?.message} required>
+        <Field label="Unit cost (₹)" error={errors.unitCost?.message} required>
           {(ids) => <Input type="number" step="0.01" min={0} inputMode="decimal" {...ids} {...form.register('unitCost', { valueAsNumber: true })} />}
         </Field>
-        <Field label="Selling price (£)" error={errors.unitPrice?.message} hint={marginText} required>
+        <Field label="Selling price (₹)" error={errors.unitPrice?.message} hint={marginText} required>
           {(ids) => <Input type="number" step="0.01" min={0} inputMode="decimal" {...ids} {...form.register('unitPrice', { valueAsNumber: true })} />}
         </Field>
         {!product && (

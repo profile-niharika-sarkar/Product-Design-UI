@@ -5,13 +5,13 @@ const PAGES = ['', '/inventory', '/forecasting', '/sales', '/suppliers', '/procu
 
 test('dashboard derives six KPIs from data and every page renders without errors or overflow', async ({ page }) => {
   const errors = watchErrors(page);
-  await signInAs(page, 'Leo Brennan');
-  await expect(page.getByRole('heading', { level: 1, name: /Good (morning|afternoon|evening), Leo/ })).toBeVisible();
+  await signInAs(page, 'Rohan Mehta');
+  await expect(page.getByRole('heading', { level: 1, name: /Good (morning|afternoon|evening), Rohan/ })).toBeVisible();
   for (const label of ['Total revenue', 'Gross profit', 'Orders', 'Average order value', 'Inventory valuation', 'Stockout risk']) {
     await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
   }
   // KPI values are computed: switching range changes the revenue figure.
-  const revenue = page.getByRole('img', { name: /^£[\d,]+$/ }).first();
+  const revenue = page.getByRole('img', { name: /^₹[\d,]+$/ }).first();
   const before = await revenue.getAttribute('aria-label');
   await page.getByRole('radio', { name: '7D' }).click();
   await expect(revenue).not.toHaveAttribute('aria-label', before!);
@@ -25,7 +25,7 @@ test('dashboard derives six KPIs from data and every page renders without errors
 });
 
 test('navigation works from the sidebar or mobile drawer', async ({ page }) => {
-  await signInAs(page, 'Leo Brennan');
+  await signInAs(page, 'Rohan Mehta');
   await openNav(page);
   await page.getByRole('link', { name: 'Suppliers' }).click();
   await expect(page).toHaveURL(/\/app\/suppliers$/);
@@ -34,9 +34,9 @@ test('navigation works from the sidebar or mobile drawer', async ({ page }) => {
 
 test('stock adjustment updates metrics, confirms with a toast and persists', async ({ page }) => {
   const errors = watchErrors(page);
-  await signInAs(page, 'Leo Brennan', '/app/inventory');
-  await page.getByText('San Marzano Tomatoes 400g').first().click();
-  const drawer = page.getByRole('dialog', { name: /San Marzano Tomatoes 400g/ });
+  await signInAs(page, 'Rohan Mehta', '/app/inventory');
+  await page.getByText('Sona Masoori Rice 5kg').first().click();
+  const drawer = page.getByRole('dialog', { name: /Sona Masoori Rice 5kg/ });
   await expect(drawer).toBeVisible();
   const onHand = drawer.getByText('On hand', { exact: true }).locator('..').getByRole('img');
   const before = Number((await onHand.getAttribute('aria-label'))!.replace(/,/g, ''));
@@ -47,15 +47,15 @@ test('stock adjustment updates metrics, confirms with a toast and persists', asy
   await expect(onHand).toHaveAttribute('aria-label', String(before + 12));
 
   await page.reload();
-  const again = page.getByRole('dialog', { name: /San Marzano Tomatoes 400g/ });
+  const again = page.getByRole('dialog', { name: /Sona Masoori Rice 5kg/ });
   await expect(again.getByText('On hand', { exact: true }).locator('..').getByRole('img')).toHaveAttribute('aria-label', String(before + 12));
   expect(errors).toEqual([]);
 });
 
 test('removing more stock than is on hand is rejected by validation', async ({ page }) => {
-  await signInAs(page, 'Leo Brennan', '/app/inventory');
-  await page.getByText('Butter Croissant (4 pack)').first().click();
-  const drawer = page.getByRole('dialog', { name: /Butter Croissant/ });
+  await signInAs(page, 'Rohan Mehta', '/app/inventory');
+  await page.getByText('Butter Khari 200g').first().click();
+  const drawer = page.getByRole('dialog', { name: /Butter Khari/ });
   await drawer.getByRole('radio', { name: 'Remove stock' }).click();
   await drawer.getByLabel('Quantity').fill('100000');
   await drawer.locator('[type=submit]').click();
@@ -64,7 +64,7 @@ test('removing more stock than is on hand is rejected by validation', async ({ p
 
 test('purchase order moves to the next status only after it is saved', async ({ page }) => {
   const errors = watchErrors(page);
-  await signInAs(page, 'Leo Brennan', '/app/procurement');
+  await signInAs(page, 'Rohan Mehta', '/app/procurement');
   await page.getByRole('radio', { name: 'Drafts' }).click();
   await page.getByRole('row').nth(1).click();
   const drawer = page.getByRole('dialog');
@@ -87,7 +87,7 @@ test('purchase order moves to the next status only after it is saved', async ({ 
 
 test('assistant answers from records with sources, and creates drafts only after confirmation', async ({ page }) => {
   const errors = watchErrors(page);
-  await signInAs(page, 'Leo Brennan', '/app/assistant');
+  await signInAs(page, 'Rohan Mehta', '/app/assistant');
   await page.getByRole('button', { name: 'Which products need replenishment?' }).click();
   await expect(page.getByText(/products are at or below the reorder point/)).toBeVisible();
   await expect(page.getByText('Computed directly from your records')).toBeVisible();
@@ -110,7 +110,7 @@ test('assistant abstains instead of guessing', async ({ page }) => {
 });
 
 test('viewer role cannot change records or reach restricted areas', async ({ page }) => {
-  await signInAs(page, 'Sam Whitfield', '/app/inventory');
+  await signInAs(page, 'Arjun Nair', '/app/inventory');
   await expect(page.getByRole('button', { name: 'Add product' })).toHaveCount(0);
   await page.goto('/app/assistant');
   await expect(page.getByText('Your role doesn’t include this area')).toBeVisible();
@@ -131,7 +131,7 @@ test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
   test('honours the OS setting and keeps everything usable', async ({ page }) => {
     const errors = watchErrors(page);
-    await signInAs(page, 'Leo Brennan');
+    await signInAs(page, 'Rohan Mehta');
     await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
     await expect(page.getByText('Total revenue', { exact: true })).toBeVisible();
     await page.goto('/app/forecasting');
@@ -141,7 +141,7 @@ test.describe('reduced motion', () => {
 });
 
 test('in-app motion preference persists', async ({ page }) => {
-  await signInAs(page, 'Leo Brennan', '/app/settings');
+  await signInAs(page, 'Rohan Mehta', '/app/settings');
   await page.getByRole('radio', { name: 'Reduced' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
   await page.reload();

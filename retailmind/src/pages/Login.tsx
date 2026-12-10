@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { useAuth } from '@/auth/AuthProvider.tsx';
 import { Logo } from '@/components/brand/Logo.tsx';
 import { Button } from '@/components/ui/button.tsx';
+import { color } from '@/theme/colors.ts';
 import { Field, Input } from '@/components/ui/form.tsx';
 import { useRepository } from '@/data/RepositoryContext.tsx';
 import { ROLE_DESCRIPTIONS, ROLE_LABELS } from '@/domain/permissions.ts';
@@ -46,14 +47,15 @@ export default function Login() {
 
   return (
     <div className="grid min-h-dvh bg-canvas lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <aside className="relative hidden overflow-hidden bg-ink p-12 text-white lg:flex lg:flex-col">
-        <Logo tone="light" />
-        <div className="mt-auto max-w-md">
-          <p className="font-display text-3xl font-bold leading-tight tracking-tight">Make every retail decision smarter.</p>
+      <aside className="on-dark relative hidden overflow-hidden bg-ink p-12 text-white lg:flex lg:flex-col">
+        <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-32 size-[480px] rounded-full bg-brand opacity-70 blur-[110px]" />
+        <div className="relative"><Logo tone="light" /></div>
+        <div className="relative mt-auto max-w-md">
+          <p className="type-page">Make every retail decision <span className="text-accent">smarter.</span></p>
           <p className="mt-4 text-[15px] text-white/70">Stock, sales, forecasts and suppliers in one workspace, with an assistant that only answers from your records.</p>
         </div>
         <svg aria-hidden className="pointer-events-none absolute -right-20 top-24 w-[520px] opacity-30" viewBox="0 0 400 200" fill="none">
-          <motion.path d="M0 170 C 60 160, 90 120, 140 128 S 220 80, 270 70 S 350 30, 400 20" stroke="#52B788" strokeWidth="2.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4, ease: ease.out }} />
+          <motion.path d="M0 170 C 60 160, 90 120, 140 128 S 220 80, 270 70 S 350 30, 400 20" stroke={color.lime} strokeWidth="2.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4, ease: ease.out }} />
           <path d="M0 185 C 60 180, 100 160, 150 162 S 230 130, 280 126 S 350 100, 400 96" stroke="#ffffff" strokeOpacity=".25" strokeDasharray="4 6" strokeWidth="2" />
         </svg>
       </aside>
@@ -62,13 +64,13 @@ export default function Login() {
         <motion.div className="w-full max-w-md" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: duration.page, ease: ease.out }}>
           <Link to="/" className="mb-8 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink"><ArrowLeft className="size-4" aria-hidden /> Back to home</Link>
           <div className="lg:hidden"><Logo /></div>
-          <h1 className="mt-6 font-display text-2xl font-bold tracking-tight lg:mt-0">Sign in to RetailMind</h1>
+          <h1 className="type-page mt-6 lg:mt-0">Sign in to RetailMind</h1>
 
-          {error && <p role="alert" className="mt-4 rounded-lg border border-error/30 bg-error-soft px-3 py-2 text-[13px] text-[#a33434]">{error}</p>}
+          {error && <p role="alert" className="mt-4 rounded-lg border border-error/30 bg-error-soft px-3 py-2 text-[13px] text-error-ink">{error}</p>}
 
           {repo.mode === 'demo' ? (
             <>
-              <p className="mt-2 text-sm text-muted">This is the demo workspace for Northfield Market. Pick a person to see what their role can do. Changes are saved in this browser.</p>
+              <p className="mt-2 text-sm text-muted">This is the demo workspace for Navrang Market. Pick a person to see what their role can do. Changes are saved in this browser.</p>
               <Stagger className="mt-6 space-y-2.5" step={0.05}>
                 {repo.demoProfiles().map((p) => (
                   <StaggerItem key={p.id}>

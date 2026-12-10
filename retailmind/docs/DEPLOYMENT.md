@@ -50,7 +50,7 @@ Locally, `supabase db reset` runs migrations and then `seed.sql`. For a hosted p
 psql "$DATABASE_URL" -f supabase/seed.sql
 ```
 
-The users are `amara@`, `leo@`, `priya@` and `sam@northfield.example`. Signing up is disabled (`enable_signup = false`). Add real users in **Authentication → Users**, then insert a `profiles` row with their organisation and role.
+The users are `ananya@`, `rohan@`, `priya@` and `arjun@navrang.example`. Signing up is disabled (`enable_signup = false`). Add real users in **Authentication → Users**, then insert a `profiles` row with their organisation and role.
 
 ### Assistant Edge Function
 

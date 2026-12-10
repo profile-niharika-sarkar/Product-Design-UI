@@ -180,7 +180,7 @@ export default function Procurement() {
             </dl>
 
             <section aria-labelledby="po-lines">
-              <h3 id="po-lines" className="mb-2 text-sm font-semibold">Lines</h3>
+              <h3 id="po-lines" className="type-card mb-2">Lines</h3>
               <div className="overflow-x-auto rounded-[var(--radius-md)] border border-line">
                 <table className="w-full text-[13px]">
                   <thead className="bg-canvas text-xs text-muted">
@@ -215,7 +215,7 @@ export default function Procurement() {
             )}
 
             <section aria-labelledby="po-history">
-              <h3 id="po-history" className="mb-2 text-sm font-semibold">History</h3>
+              <h3 id="po-history" className="type-card mb-2">History</h3>
               {events.isLoading ? <Skeleton className="h-20" /> : (
                 <ol className="relative ml-2 border-l border-line">
                   {events.data?.map((e) => (

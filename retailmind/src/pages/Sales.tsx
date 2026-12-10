@@ -117,7 +117,7 @@ export default function Sales() {
           return (
             <div key={s.label} className="p-5">
               <p className="text-[13px] text-muted">{s.label}</p>
-              <AnimatedNumber value={s.value} format={s.f} className="num mt-1.5 block text-xl font-semibold" />
+              <AnimatedNumber value={s.value} format={s.f} className="num mt-1.5 block text-xl font-medium" />
               <p className={cn('num mt-1 text-xs', ch === null ? 'text-muted' : ch >= 0 ? 'text-brand' : 'text-error')}>
                 {ch === null ? 'No previous data' : `${fmt.signedPct(ch)} vs previous`}
               </p>

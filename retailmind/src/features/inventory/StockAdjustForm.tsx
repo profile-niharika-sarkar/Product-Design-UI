@@ -90,7 +90,7 @@ export function StockAdjustForm({ product, onDone }: { product: Product; onDone?
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted" aria-live="polite">
           {preview !== null && preview >= 0 ? (
-            <>On hand will be <span className="num font-medium text-ink">{product.stockOnHand}</span> → <span className="num font-semibold text-ink">{preview}</span></>
+            <>On hand will be <span className="num font-medium text-ink">{product.stockOnHand}</span> → <span className="num font-medium text-ink">{preview}</span></>
           ) : (
             'Changes are saved and logged with your name.'
           )}

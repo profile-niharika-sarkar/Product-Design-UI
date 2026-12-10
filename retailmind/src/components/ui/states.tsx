@@ -13,7 +13,7 @@ export function EmptyState({ icon: Icon, title, description, action, className }
       <div className="mb-3 grid size-11 place-items-center rounded-full bg-soft text-brand">
         <Icon className="size-5" aria-hidden />
       </div>
-      <h3 className="text-[15px] font-semibold">{title}</h3>
+      <h3 className="type-card">{title}</h3>
       <p className="mt-1 max-w-sm text-sm text-muted">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -27,7 +27,7 @@ export function ErrorState({ error, onRetry, className }: { error: unknown; onRe
       <div className="mb-3 grid size-11 place-items-center rounded-full bg-error-soft text-error">
         <AlertTriangle className="size-5" aria-hidden />
       </div>
-      <h3 className="text-[15px] font-semibold">This data didn’t load</h3>
+      <h3 className="type-card">This data didn’t load</h3>
       <p className="mt-1 max-w-sm text-sm text-muted">{message}</p>
       {onRetry && (
         <Button variant="secondary" size="sm" className="mt-4" onClick={onRetry}>

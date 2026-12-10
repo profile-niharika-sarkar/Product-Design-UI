@@ -77,7 +77,8 @@ An early dashboard showed every KPI down 4%. The cause was not the business: the
 
 ## Design system
 
-- **Palette:** a deep retail green (#176B52) on a warm off-white, with dark ink (#14231F) for structure. Warning, error and info colours are reserved for status, and each status appears with an icon and a label.
+- **Palette ("Dark Intelligence"):** midnight (#111827) for structure, deep teal (#123D3A) for primary actions, electric lime (#C5F36A) as the one bright accent, slate (#64748B) for secondary text and off-white (#F8FAFC) as the canvas. Lime is only ever a fill or used on dark surfaces, never as text on white (1.3:1). Warning, error and info colours are reserved for status, and each status appears with an icon and a label.
+- **Locale:** Indian names throughout, amounts in INR with Indian digit grouping (₹12,84,500.00; ₹12.8L and ₹3.9Cr when compact), and store hours in IST.
 - **Type:** Manrope for headings, Inter for UI text, and IBM Plex Mono with tabular figures for numbers, so animated counters and table columns don't jitter.
 - **Charts:** one axis per chart, previous period as a muted dashed line, and a "Show table" alternative plus a screen-reader summary on every chart. The four-colour stock status palette was checked with a colour-vision validator (worst adjacent pair ΔE 8.9 under deuteranopia).
 

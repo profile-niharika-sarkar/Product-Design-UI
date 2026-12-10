@@ -26,10 +26,10 @@ export function LoadingScreen({ steps, error, onRetry }: { steps: BootStep[]; er
     >
       <div className="flex w-72 flex-col items-center text-center">
         <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, ease: ease.out }}>
-          <LogoMark className="size-14" animate />
+          <LogoMark className="size-14" tone="light" animate />
         </motion.div>
         <motion.p
-          className="mt-5 font-display text-xl font-bold tracking-tight"
+          className="type-section mt-5"
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: ease.out, delay: 0.2 }}

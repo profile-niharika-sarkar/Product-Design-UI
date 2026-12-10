@@ -32,7 +32,7 @@ There are three suites, each aimed at a different layer. CI runs all three (`.gi
 It needs `psql` and a server you can create databases on (`PGHOST`, `PGUSER` and so on). CI uses a `postgres:16` service container.
 
 The security checks:
-- A second organisation's admin sees no Northfield rows and can't change Northfield roles.
+- A second organisation's admin sees no Navrang rows and can't change Navrang roles.
 - A viewer can't adjust stock, edit suppliers or change roles.
 - Even a manager can't update `stock_on_hand` or PO status directly, insert stock movements, or delete the audit trail.
 - Legitimate edits still work: product and supplier details, marking notifications read, and an admin changing roles.

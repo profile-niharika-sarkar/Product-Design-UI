@@ -44,11 +44,11 @@ end $$;
 
 -- 1. Tenant isolation
 select pg_temp.act_as('other@example.com');
-select pg_temp.check((select count(*) from public.products) = 0, 'other org sees no Northfield products');
-select pg_temp.check((select count(*) from public.orders) = 0, 'other org sees no Northfield orders');
+select pg_temp.check((select count(*) from public.products) = 0, 'other org sees no Navrang products');
+select pg_temp.check((select count(*) from public.orders) = 0, 'other org sees no Navrang orders');
 reset role;
 
-select pg_temp.act_as('sam@northfield.example');
+select pg_temp.act_as('arjun@navrang.example');
 select pg_temp.check((select count(*) from public.products) = 48, 'viewer sees own org products');
 select pg_temp.check((select count(*) from public.profiles) = 4, 'viewer sees only own org team');
 
@@ -59,11 +59,11 @@ select pg_temp.check(pg_temp.affected($q$ update public.profiles set role = 'adm
 reset role;
 
 select pg_temp.act_as('other@example.com');
-select pg_temp.check(pg_temp.affected($q$ update public.profiles set role = 'viewer' where email = 'leo@northfield.example' $q$) = 0, 'admin of another org cannot change Northfield roles');
+select pg_temp.check(pg_temp.affected($q$ update public.profiles set role = 'viewer' where email = 'rohan@navrang.example' $q$) = 0, 'admin of another org cannot change Navrang roles');
 reset role;
 
 -- 3. Guarded columns: even a manager cannot bypass the audited functions
-select pg_temp.act_as('leo@northfield.example');
+select pg_temp.act_as('rohan@navrang.example');
 select pg_temp.expect_error($q$ update public.products set stock_on_hand = 999 $q$, 'direct stock update is refused');
 select pg_temp.expect_error($q$ update public.purchase_orders set status = 'closed' $q$, 'direct PO status update is refused');
 select pg_temp.expect_error($q$ insert into public.stock_movements (org_id, product_id, delta, resulting_quantity, reason, actor_name) select org_id, id, 1, 1, 'count', 'x' from public.products limit 1 $q$, 'direct movement insert is refused');
@@ -77,11 +77,11 @@ select pg_temp.expect_error($q$ update public.notifications set title = 'x' $q$,
 select pg_temp.expect_error($q$ insert into public.products (org_id, sku, name, category_id, supplier_id, unit_cost, unit_price, stock_on_hand) select org_id, 'NEW-1', 'x', category_id, supplier_id, 1, 2, 500 from public.products limit 1 $q$, 'new products cannot be created with stock');
 reset role;
 
-select pg_temp.act_as('amara@northfield.example');
-select pg_temp.check(pg_temp.affected($q$ update public.profiles set role = 'analyst' where email = 'sam@northfield.example' $q$) = 1, 'admin can change a role');
+select pg_temp.act_as('ananya@navrang.example');
+select pg_temp.check(pg_temp.affected($q$ update public.profiles set role = 'analyst' where email = 'arjun@navrang.example' $q$) = 1, 'admin can change a role');
 select pg_temp.expect_error($q$ update public.profiles set full_name = 'x' $q$, 'profile names are not editable through the API');
 reset role;
-select pg_temp.act_as('leo@northfield.example');
+select pg_temp.act_as('rohan@navrang.example');
 
 -- 4. adjust_stock: validates, moves stock, writes the movement
 create temp table t_prod as select id, stock_on_hand from public.products where status = 'active' and stock_on_hand > 5 order by sku limit 1;
@@ -111,7 +111,7 @@ select public.transition_purchase_order((select (po).id from t_po), 'closed');
 select pg_temp.check((select count(*) from public.po_events where po_id = (select (po).id from t_po)) = 6, 'every transition is audited');
 reset role;
 
-select pg_temp.act_as('priya@northfield.example');
+select pg_temp.act_as('priya@navrang.example');
 select pg_temp.expect_error($q$ select public.create_purchase_order((select supplier_id from public.products limit 1), '[]', '') $q$, 'analyst cannot create POs');
 reset role;
 
