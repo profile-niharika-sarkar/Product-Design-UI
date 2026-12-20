@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>QA Interview Prep: Software Testing Associate</title>
+<meta name="claude:search" content="Mobile-friendly, accessible interview prep guide for a Software Testing Associate role. Has a weekend study roadmap with tick boxes, a beginner QA primer with small examples, 50 searchable interview questions with answers, real-world scenarios and a pitch for career switchers. Covers manual testing, Postman API testing, SQL, Selenium and Agile.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6e99">
+<style>
+:root{color-scheme:light;--bg:#f5f7f9;--card:#fff;--ink:#14202b;--mut:#4f5f6d;--line:#cfd9e1;--ac:#0b6e99;--acbg:#e3f1f7;--ok:#1a7646;--okbg:#e2f4ea;--code:#eef2f5;--navh:64px;--safeb:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10171d;--card:#18222b;--ink:#e6edf3;--mut:#a7b6c3;--line:#33424f;--ac:#5cb8df;--acbg:#173344;--ok:#5fd08e;--okbg:#14301f;--code:#0e151b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10171d;--card:#18222b;--ink:#e6edf3;--mut:#a7b6c3;--line:#33424f;--ac:#5cb8df;--acbg:#173344;--ok:#5fd08e;--okbg:#14301f;--code:#0e151b}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
+.skip{position:absolute;left:8px;top:-60px;z-index:20;background:var(--ac);color:#fff;padding:10px 14px;border-radius:6px;font-weight:600;text-decoration:none}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+header{max-width:780px;margin:0 auto;padding:20px 16px 0}
+main{max-width:780px;margin:0 auto;padding:8px 16px calc(var(--navh) + var(--safeb) + 32px)}
+h1{font-size:clamp(1.6rem,6vw,2rem);line-height:1.15;margin:0 0 6px}
+h2{font-size:1.2rem;line-height:1.3;margin:22px 0 8px}
+.panel>h2:first-child{margin-top:8px}
+.sub{color:var(--mut);margin:0 0 14px}
+.cd{display:inline-block;background:var(--ac);color:#fff;border-radius:6px;padding:6px 12px;font-weight:600;font-size:.95rem}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cd{color:#06222e}}
+:root[data-theme="dark"] .cd{color:#06222e}
+
+/* tab bar: bottom on phones (thumb reach), top on wider screens */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) var(--safeb) env(safe-area-inset-left,0px)}
+nav [role=tablist]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:780px;margin:0 auto}
+nav button{min-height:var(--navh);background:none;border:0;border-top:3px solid transparent;padding:6px 2px;font:inherit;font-size:.8rem;line-height:1.2;font-weight:600;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;-webkit-tap-highlight-color:transparent}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected=true]{color:var(--ac);border-top-color:var(--ac)}
+@media (max-width:359px){nav button{font-size:.7rem;letter-spacing:-.01em}}
+@media (min-width:720px){
+ nav{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);background:var(--bg);padding:0}
+ nav [role=tablist]{padding:0 16px}
+ nav button{flex-direction:row;font-size:.95rem;min-height:52px;border-top:0;border-bottom:3px solid transparent}
+ nav button[aria-selected=true]{border-bottom-color:var(--ac)}
+ main{padding-bottom:60px}
+ html{scroll-padding-top:68px}
+}
+
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+nav button:focus-visible{outline-offset:-3px}
+.panel[hidden]{display:none}
+.panel:focus{outline:none}
+
+/* roadmap */
+.day{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:8px;padding:12px 14px;margin:0 0 12px}
+.day h3{margin:0 0 4px;font-size:1.08rem}.day h3 span{display:block;color:var(--mut);font-size:.88rem;font-weight:500}
+label.t{display:flex;gap:12px;align-items:flex-start;padding:10px 0;min-height:44px;cursor:pointer;border-top:1px solid var(--line)}
+.day h3+label.t{border-top:0}
+label.t input{margin:3px 0 0;width:24px;height:24px;accent-color:var(--ok);flex:none;cursor:pointer}
+label.t input:checked+span{color:var(--mut);text-decoration:line-through}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0 8px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+
+/* accordions */
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:0 0 10px}
+summary{padding:12px 14px;min-height:48px;cursor:pointer;font-weight:600;list-style:none;display:flex;gap:10px;align-items:baseline;-webkit-tap-highlight-color:transparent}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";color:var(--ac);font-weight:700;width:14px;flex:none;font-size:1.1rem}
+details[open]>summary::before{content:"\2212"}
+.b{padding:0 14px 14px 38px}.b p{margin:8px 0}
+@media (max-width:420px){.b{padding:0 14px 14px}}
+.ex{background:var(--acbg);border-radius:6px;padding:10px 12px;margin:10px 0;font-size:.97rem}
+.ex b{color:var(--ac)}
+pre,code{background:var(--code);border-radius:4px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+code{padding:1px 4px;overflow-wrap:anywhere}
+pre{padding:10px 12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:8px 0}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--code)}
+@media (max-width:480px){
+ table.stack thead{display:none}
+ table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+ table.stack tr{border:1px solid var(--line);border-radius:6px;margin:0 0 8px;padding:6px 10px}
+ table.stack td{border:0;padding:3px 0}
+ table.stack td::before{content:attr(data-l);display:block;font-size:.8rem;font-weight:600;color:var(--mut)}
+}
+ul{padding-left:22px;margin:6px 0}li{margin:4px 0}
+
+/* questions */
+.find{position:relative}
+input[type=search]{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+.chips{display:flex;gap:8px;margin:12px -16px 4px;padding:2px 16px 6px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:22px;padding:8px 16px;font:inherit;font-size:.92rem;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chips button[aria-pressed=true]{color:#06222e}}
+:root[data-theme="dark"] .chips button[aria-pressed=true]{color:#06222e}
+.q summary em{font-style:normal;color:var(--mut);font-size:.85rem;min-width:28px;flex:none}
+.q.done{border-color:var(--ok);background:var(--okbg)}
+.q.done summary::after{content:"Ready";margin-left:auto;flex:none;font-size:.75rem;font-weight:700;color:var(--ok)}
+.lb{min-height:44px;border:2px solid var(--ok);background:none;color:var(--ok);border-radius:8px;padding:8px 14px;font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;margin-top:8px}
+.lb[aria-pressed=true]{background:var(--ok);color:var(--card)}
+.say{border-left:3px solid var(--ok);padding:6px 12px;margin:10px 0;background:var(--card);border-radius:0 6px 6px 0}
+.top{display:block;margin:20px auto 0;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:inherit;cursor:pointer}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (forced-colors:active){nav button[aria-selected=true],.chips button[aria-pressed=true],.lb[aria-pressed=true]{outline:3px solid Highlight}}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<h1>QA interview prep</h1>
+<p class="sub">Software Testing Associate, logistics software. Interview: Monday, 3:00 PM.</p>
+<p style="margin:0 0 10px"><span class="cd" id="cd" role="timer" aria-live="off"></span></p>
+</header>
+
+<nav aria-label="Sections"><div role="tablist" id="nav" aria-label="Prep sections"></div></nav>
+
+<main id="main" tabindex="-1">
+<section class="panel" id="road" role="tabpanel" aria-labelledby="tab-road" tabindex="-1">
+ <h2>Weekend roadmap</h2>
+ <div class="bar" role="progressbar" id="pbw" aria-label="Roadmap progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pb"></i></div>
+ <p class="sub" id="pt" aria-live="polite"></p>
+ <div id="rd"></div>
+</section>
+
+<section class="panel" id="learn" role="tabpanel" aria-labelledby="tab-learn" tabindex="-1" hidden>
+ <h2>Learn the basics</h2>
+ <p class="sub">Read top to bottom. Each topic is two minutes. Say each example out loud once.</p>
+ <div id="ln"></div>
+</section>
+
+<section class="panel" id="qa" role="tabpanel" aria-labelledby="tab-qa" tabindex="-1" hidden>
+ <h2>50 likely questions</h2>
+ <div class="find" role="search">
+  <label for="sr" class="sr">Search questions</label>
+  <input type="search" id="sr" placeholder="Search questions" autocomplete="off" enterkeyhint="search">
+ </div>
+ <div class="chips" id="ch" role="group" aria-label="Filter by category"></div>
+ <p class="sub" id="qc" aria-live="polite"></p>
+ <div id="ql"></div>
+ <p class="sub" id="none" hidden>No questions match.</p>
+</section>
+
+<section class="panel" id="scen" role="tabpanel" aria-labelledby="tab-scen" tabindex="-1" hidden>
+ <h2>Real scenarios</h2>
+ <p class="sub">Interviewers love “what would you do if…”. Use the same four steps every time, then adapt the example below.</p>
+ <div class="ex"><b>Answer frame:</b><ol style="margin:6px 0 0;padding-left:22px"><li>Clarify the requirement.</li><li>Name the risk.</li><li>List test ideas: positive, negative, boundary, data, API/database.</li><li>Report clearly and suggest next steps.</li></ol></div>
+ <div id="sc" style="margin-top:12px"></div>
+</section>
+
+<section class="panel" id="pitch" role="tabpanel" aria-labelledby="tab-pitch" tabindex="-1" hidden>
+ <h2>Tell me about yourself</h2>
+ <div class="say">“I come from design and brand strategy, where my job was making sure the product felt right for the user and every detail was consistent. I kept finding myself drawn to how things work and break, so I started learning software testing: test cases, bug reports, Postman for APIs and the basics of automation. I like finding problems early and being the person who protects the user’s experience. I’m looking for a team where I can grow into quality engineering, and logistics software, where accuracy matters so much, is a great place to do it.”</div>
+ <h2>Be honest about the gap</h2>
+ <div class="say">“I don’t have four years in QA, and I won’t pretend I do. What I bring is strong attention to detail, user empathy and fast learning. This week I practised by writing test cases, running API requests in Postman and logging bugs. I’m ready to learn the rest on the job.”</div>
+ <h2>Skills you can claim from design</h2>
+ <ul><li>Spotting inconsistencies and edge cases by eye</li><li>Working with feedback and clear written communication</li><li>Thinking from the user’s point of view</li><li>Working with developers and stakeholders on deadlines</li></ul>
+ <h2>Do and don’t</h2>
+ <ul><li>Say “I haven’t used that yet, but here is how I’d approach it.” Don’t bluff.</li><li>Use a small example for every answer, like a shipment form.</li><li>Keep answers under one minute. Pause, then add the example.</li><li>Before Monday, do one real practice: test any public website, write 10 cases, log 2 bugs in a free JIRA account.</li></ul>
+ <h2>Questions to ask them</h2>
+ <ul><li>What does a typical sprint look like for the QA team?</li><li>How much of the testing today is automated vs manual?</li><li>What would success look like in my first 3 months?</li></ul>
+</section>
+
+<button class="top" id="top" type="button">Back to top</button>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let st={};try{st=JSON.parse(localStorage.getItem("qaprep")||"{}")||{}}catch(e){}
+const save=()=>{try{localStorage.setItem("qaprep",JSON.stringify(st))}catch(e){}};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* countdown */
+function cd(){const d=new Date(2026,11,21,15,0)-new Date();$("cd").textContent=d<=0?"Interview time. All the best!":Math.floor(d/36e5)+"h "+Math.floor(d%36e5/6e4)+"m to interview"}
+cd();setInterval(cd,6e4);
+
+/* tabs: ARIA tabs pattern with arrow keys, hash routing and a remembered tab */
+const ic={
+ road:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+ learn:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>',
+ qa:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
+ scen:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>',
+ pitch:'<path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'};
+const tabs=[["road","Roadmap","Plan"],["learn","Learn basics","Learn"],["qa","50 questions","Questions"],["scen","Real scenarios","Scenarios"],["pitch","Your pitch","Pitch"]];
+$("nav").innerHTML=tabs.map(t=>`<button type="button" role="tab" id="tab-${t[0]}" aria-controls="${t[0]}" data-t="${t[0]}" aria-selected="false" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24">${ic[t[0]]}</svg><span class="lbl" data-s="${t[2]}" data-l="${t[1]}">${t[1]}</span></button>`).join("");
+const btns=[...document.querySelectorAll("[role=tab]")];
+const wide=matchMedia("(min-width:720px)");
+function labels(){document.querySelectorAll(".lbl").forEach(s=>s.textContent=wide.matches?s.dataset.l:s.dataset.s)}
+labels();wide.addEventListener?.("change",labels);
+
+function show(t,{focusPanel=false,push=true}={}){
+ if(!tabs.some(x=>x[0]==t))t="road";
+ btns.forEach(b=>{const on=b.dataset.t==t;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
+ document.querySelectorAll(".panel").forEach(s=>s.hidden=s.id!=t);
+ st.tab=t;save();
+ if(push&&location.hash!="#"+t)try{history.replaceState(null,"","#"+t)}catch(e){location.hash=t}
+ scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+ if(focusPanel)$(t).focus({preventScroll:true});
+}
+$("nav").addEventListener("click",e=>{const b=e.target.closest("[role=tab]");if(b)show(b.dataset.t,{focusPanel:false})});
+$("nav").addEventListener("keydown",e=>{
+ const i=btns.indexOf(document.activeElement);if(i<0)return;
+ let j=null;
+ if(e.key=="ArrowRight"||e.key=="ArrowDown")j=(i+1)%btns.length;
+ else if(e.key=="ArrowLeft"||e.key=="ArrowUp")j=(i-1+btns.length)%btns.length;
+ else if(e.key=="Home")j=0;else if(e.key=="End")j=btns.length-1;
+ if(j===null)return;e.preventDefault();btns[j].focus();show(btns[j].dataset.t);
+});
+addEventListener("hashchange",()=>show(location.hash.slice(1),{push:false}));
+show(location.hash.slice(1)||st.tab||"road",{push:!!location.hash});
+$("top").onclick=()=>{scrollTo({top:0,behavior:reduce?"auto":"smooth"});$("main").focus({preventScroll:true})};
+
+/* roadmap */
+const R=[
+["Saturday evening","about 3 hours",["Learn: Testing in one minute, STLC, test cases (1 hour)","Learn: EP and BVA, test matrix, bug report (1 hour)","Questions 1 to 15: read the answer, then say it out loud without looking (1 hour)"]],
+["Sunday","about 5.5 hours",["Read the Real scenarios tab and rehearse 3 of them aloud (30 min)","Learn: Postman and API basics. Do one real request in Postman (1.5 hours)","Learn: SQL for testers. Write 3 SELECT queries (45 min)","Learn: Selenium, waits, Page Object Model (1 hour)","Learn: Agile, JIRA, logistics primer (45 min)","Questions 16 to 50: skim and star the ones you cannot answer (1 hour)"]],
+["Monday morning","about 2 hours",["Rehearse the pitch tab out loud, twice (30 min)","Redo every starred question (45 min)","Read the job post and the company site once more (20 min)","Prepare 2 questions to ask them (10 min)"]],
+["Monday, 2:15 PM","30 minutes",["Test camera, mic and internet. Keep water and a notebook ready","Re-read only the one-line answers for questions 1 to 10","Breathe. Be honest, curious and specific"]]];
+$("rd").innerHTML=R.map((d,i)=>`<div class="day" role="group" aria-labelledby="day${i}"><h3 id="day${i}">${d[0]} <span>${d[1]}</span></h3>${d[2].map((t,j)=>`<label class="t"><input type="checkbox" id="r${i}_${j}" data-k="r${i}_${j}" ${st["r"+i+"_"+j]?"checked":""}><span>${t}</span></label>`).join("")}</div>`).join("");
+function prog(){const c=[...document.querySelectorAll("#rd input")];const n=c.filter(x=>x.checked).length;const p=Math.round(n/c.length*100);$("pb").style.width=p+"%";$("pbw").setAttribute("aria-valuenow",p);$("pbw").setAttribute("aria-valuetext",n+" of "+c.length+" steps done");$("pt").textContent=n+" of "+c.length+" steps done"}
+$("rd").onchange=e=>{st[e.target.dataset.k]=e.target.checked;save();prog()};prog();
+
+/* learn */
+const L=[
+["Testing in one minute",`<p>Testing checks that software does what it should, and finds problems before users do. Your job is to protect the user, not to blame the developer.</p><div class="ex"><b>Example:</b> A shipment form accepts a pickup date from yesterday. That is a bug.</div><p><b>Levels:</b> Unit (developer, one function), Integration (modules together), System (whole app), UAT (business signs off).</p><p><b>Types:</b> <b>Smoke</b> = quick check that the build is not broken. <b>Sanity</b> = narrow check after a fix. <b>Regression</b> = old features still work after a change. <b>Exploratory</b> = learn and test at the same time, no script.</p>`],
+["SDLC and STLC",`<p>SDLC is how software is built. STLC is how it is tested inside that process.</p><p><b>STLC:</b> Understand requirements → Plan tests → Write test cases → Set up environment and data → Execute → Report defects → Close with a summary.</p><div class="ex"><b>Example:</b> Requirement says "user can cancel a shipment before pickup". Your test cases: cancel before pickup (pass), cancel after pickup (should be blocked).</div>`],
+["Writing a test case",`<table class="stack"><thead><tr><th scope="col">Field</th><th scope="col">Example</th></tr></thead><tbody><tr><td data-l="Field">ID / Title</td><td data-l="Example">TC01 / Create shipment with valid details</td></tr><tr><td data-l="Field">Precondition</td><td data-l="Example">User is logged in</td></tr><tr><td data-l="Field">Steps</td><td data-l="Example">1. Open Create Shipment 2. Enter pickup, drop, weight 5 kg 3. Click Save</td></tr><tr><td data-l="Field">Expected</td><td data-l="Example">Shipment saved with tracking ID, status "Created"</td></tr><tr><td data-l="Field">Actual / Status</td><td data-l="Example">Filled at execution: Pass or Fail</td></tr></tbody></table><p>A good test case is clear, has one purpose and has a clear expected result.</p>`],
+["Test design: EP and BVA",`<p>You cannot test every input, so pick smart ones.</p><div class="ex"><b>Example:</b> A field accepts weight 1 to 100 kg.<br><b>Equivalence partitions:</b> valid (1 to 100), invalid low (0 or less), invalid high (over 100). Test one value from each.<br><b>Boundary values:</b> 0, 1, 2, 99, 100, 101. Bugs love edges.</div>`],
+["Test matrix: positive, negative, database",`<table class="stack"><thead><tr><th scope="col">Type</th><th scope="col">Scenario</th><th scope="col">Expected</th></tr></thead><tbody><tr><td data-l="Type">Positive</td><td data-l="Scenario">Valid address and weight</td><td data-l="Expected">Shipment created</td></tr><tr><td data-l="Type">Negative</td><td data-l="Scenario">Weight empty, or "abc"</td><td data-l="Expected">Clear error, nothing saved</td></tr><tr><td data-l="Type">Negative</td><td data-l="Scenario">Pickup date in the past</td><td data-l="Expected">Rejected</td></tr><tr><td data-l="Type">Database</td><td data-l="Scenario">After save, check the table</td><td data-l="Expected">One new row, status = CREATED</td></tr></tbody></table>`],
+["Bug report and defect life cycle",`<p><b>Life cycle:</b> New → Assigned → Fixed → Retest → Closed (or Reopened, or Rejected).</p><p><b>A good bug report:</b> title, steps to reproduce, expected vs actual, environment, screenshot or log, severity.</p><div class="ex"><b>Example:</b> "Cancel button gives 500 error for shipment in Created status". Steps 1, 2, 3. Expected: cancelled. Actual: error page. Chrome, QA env. Severity: High.</div><p><b>Severity</b> = how bad the damage is. <b>Priority</b> = how soon to fix. A typo in the logo: low severity, high priority.</p>`],
+["Exploratory testing",`<p>Set a goal (a charter), time-box it to 30 to 60 minutes, and take notes as you go.</p><div class="ex"><b>Example charter:</b> "Explore the tracking page with unusual input." Try spaces, 100 characters, emoji, a tracking ID from another account, the browser back button, a slow network.</div><p>Your design background helps here: you already notice what feels wrong to a user.</p>`],
+["API testing with Postman",`<p>An API lets two systems talk. Postman lets you send requests and check responses without a UI.</p><p><b>Methods:</b> GET (read), POST (create), PUT/PATCH (update), DELETE. <b>Status codes:</b> 200 OK, 201 Created, 400 bad request, 401 not logged in, 403 not allowed, 404 not found, 500 server error.</p><pre aria-label="Postman request and test example">GET /shipments/TRK123
+Header: Authorization: Bearer &lt;token&gt;
+
+// Postman test tab
+pm.test("Status is 200", () =&gt; pm.response.to.have.status(200));
+pm.test("Has status", () =&gt; pm.expect(pm.response.json().status).to.eql("IN_TRANSIT"));</pre><p><b>Always test:</b> valid input, missing field, wrong type, no token, unknown ID.</p>`],
+["SQL for testers",`<p>You use SQL to confirm the data really saved correctly.</p><pre aria-label="SQL query examples">SELECT * FROM shipments WHERE tracking_id = 'TRK123';
+SELECT status, COUNT(*) FROM shipments GROUP BY status;
+SELECT s.tracking_id, c.name
+FROM shipments s JOIN customers c ON s.customer_id = c.id;</pre><div class="ex"><b>Example:</b> UI says "Delivered" but the database still says IN_TRANSIT. That is a bug.</div>`],
+["Automation and Selenium",`<p>Automate tests that are stable, repeated and important, like regression and smoke. Do not automate things that change daily or run once.</p><p><b>Selenium</b> controls a browser from code. Key ideas: <b>locators</b> (id, CSS, XPath), <b>waits</b> (explicit wait for an element, better than fixed sleeps), <b>Page Object Model</b> (one class per page, so a UI change is fixed in one place).</p><pre aria-label="Selenium JavaScript example">// JavaScript (selenium-webdriver)
+await driver.get("https://app.test/login");
+await driver.findElement(By.id("user")).sendKeys("qa1");
+await driver.findElement(By.css("button[type=submit]")).click();
+await driver.wait(until.urlContains("dashboard"), 5000);</pre><p><b>Flaky test</b> = passes sometimes, fails sometimes. Usual causes: bad waits, shared data, unstable environment.</p>`],
+["Agile, JIRA and reporting",`<p>Agile = small sprints (1 to 2 weeks). QA joins from story refinement, not only at the end. <b>JIRA</b> tracks stories and bugs, <b>Confluence</b> holds documents.</p><div class="ex"><b>Daily status example:</b> "Executed 20 of 25 test cases. 18 pass, 2 fail (bugs logged: JIRA-101, JIRA-102). 5 pending, blocked by an unavailable test environment."</div>`],
+["Logistics primer",`<p><b>Shipment flow:</b> Order → Pickup → Warehouse → In transit → Customs → Out for delivery → Delivered (or Failed delivery → Retry).</p><p><b>Words to know:</b> tracking ID, consignee (receiver), shipper (sender), WMS (warehouse system), TMS (transport system), ETA, proof of delivery.</p><div class="ex"><b>Testing ideas:</b> status goes in the right order only, ETA updates after delay, weight and dimensions validation, time zones, tracking by wrong ID.</div>`]];
+$("ln").innerHTML=L.map((l,i)=>`<details ${i==0?"open":""}><summary><span>${l[0]}</span></summary><div class="b">${l[1]}</div></details>`).join("");
+
+/* questions: [cat, q, a, example] */
+const Q=[
+["Basics","What is software testing and why is it needed?","Checking that software meets requirements and finding defects before users do. It reduces risk and cost.","Catching a wrong delivery fee in testing is cheaper than refunding customers."],
+["Basics","Verification vs validation?","Verification: are we building it right (reviews, no running code). Validation: are we building the right thing (running the product).","Reviewing the requirement doc is verification. Booking a shipment in the app is validation."],
+["Basics","SDLC vs STLC?","SDLC covers the whole build process. STLC is the testing steps inside it: analysis, planning, design, environment, execution, reporting, closure.","Test planning starts when requirements arrive, not after coding."],
+["Basics","QA vs QC vs testing?","QA prevents defects by improving the process. QC finds defects in the product. Testing is the activity of executing tests.","QA: agree on a review checklist. QC/testing: run the tests."],
+["Basics","Smoke vs sanity testing?","Smoke: broad, shallow check that a new build is stable. Sanity: narrow check that a specific fix or change works.","Smoke: login, search, create shipment all open. Sanity: only the fixed cancel button."],
+["Basics","Regression vs retesting?","Retesting re-runs a failed test after a fix. Regression checks that other features did not break because of the change.","Retest the cancel bug. Regression: also check create, edit and track."],
+["Basics","Functional vs non-functional testing?","Functional checks what the system does. Non-functional checks how well: performance, security, usability.","Functional: tracking shows the right status. Non-functional: tracking page loads in under 3 seconds."],
+["Basics","Severity vs priority?","Severity is the technical impact. Priority is the business urgency to fix.","Crash in a rarely used report: high severity, low priority. Wrong company name on the home page: low severity, high priority."],
+["Basics","Explain the defect life cycle.","New, Assigned, Open, Fixed, Retest, Closed. It can also be Reopened, Rejected, Duplicate or Deferred.","I log a bug, the developer fixes it, I retest. It still fails, so I reopen it."],
+["Basics","What are the levels of testing?","Unit, integration, system and user acceptance testing (UAT).","Integration: booking service talks correctly to the billing service."],
+["Manual","How do you write a good test case?","Clear title, preconditions, simple steps, specific expected result, one purpose. Cover positive and negative paths.","Expected: error message \"Weight is required\", not just \"shows error\"."],
+["Manual","Test scenario vs test case?","A scenario is a high-level idea to test. A test case is the detailed steps with data and expected result.","Scenario: cancel shipment. Cases: before pickup, after pickup, already cancelled."],
+["Manual","Explain equivalence partitioning and boundary value analysis.","EP groups inputs that behave the same and tests one from each group. BVA tests values at the edges of those groups.","Weight 1 to 100: test 0, 1, 100, 101 plus one middle value like 50."],
+["Manual","What is a test matrix or traceability matrix?","A table that maps requirements to test cases, so you can show nothing is untested. A test matrix also groups positive, negative and database tests.","Requirement R5 (cancel shipment) maps to TC10, TC11, TC12."],
+["Manual","What is exploratory testing and how do you do it?","Unscripted testing where you learn the app while testing. I set a charter, time-box it, and note findings.","30 minutes on the tracking page with odd input and the back button."],
+["Manual","What goes in a good bug report?","Clear title, steps, expected vs actual, environment, evidence (screenshot or log), severity, and build version.","\"Cancel returns 500 for Created shipment\", with steps and a screenshot."],
+["Manual","How would you test a login page?","Valid login, wrong password, empty fields, locked account, password masking, forgot password, session timeout, SQL injection text, Enter key, browser back after logout.","Entering ' OR 1=1 -- as a password should be rejected."],
+["Manual","How would you test a shipment tracking page?","Valid ID, invalid ID, empty, each status, ETA, time zone, mobile view, slow network, another customer's ID (security).","Tracking ID of another account must show \"not found\", not their data."],
+["Manual","A developer says your bug is not a bug. What do you do?","Stay calm, recheck requirements, share steps and evidence, and involve the BA or lead to confirm expected behaviour.","The spec says refunds in 5 days, the app says 10. I share the spec link."],
+["Manual","What do you do if requirements are unclear?","Ask the BA or developer, document assumptions, confirm by email or JIRA comment, and use exploratory testing meanwhile.","I ask: \"Can weight be decimal?\" and add the answer to the story."],
+["Manual","What are entry and exit criteria?","Entry: conditions to start testing (build deployed, data ready). Exit: conditions to stop (all critical tests run, no open high bugs).","Exit: 100% critical cases executed, zero open severity-1 bugs."],
+["Manual","What is a test environment and test data, and why do they matter?","Environment is the setup where tests run (servers, database, config). Data is what the tests need. Bad setup causes false failures.","Tests fail because the test customer account was deleted. I recreate it with a script."],
+["Manual","How do you prioritise tests when time is short?","Risk-based: test critical business flows and recently changed areas first, then the rest.","Create and track shipment before the profile photo upload."],
+["API & DB","What is an API and what is REST?","An API lets software systems talk. REST is a common style using HTTP methods on URLs, usually returning JSON.","GET /shipments/123 returns the shipment as JSON."],
+["API & DB","Common HTTP methods?","GET reads, POST creates, PUT replaces, PATCH partly updates, DELETE removes.","POST /shipments creates one. DELETE /shipments/123 cancels it."],
+["API & DB","Which status codes should you know?","200 OK, 201 Created, 204 No Content, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 500 Server Error.","Missing token should return 401, not 500."],
+["API & DB","How do you test an API in Postman?","Create a request, set URL, method, headers and body, send it, and add test scripts to check status, body and response time. Save in a collection.","Test: status is 201 and the response has a tracking ID."],
+["API & DB","What positive and negative API tests would you write?","Positive: valid data. Negative: missing fields, wrong data type, invalid token, unknown ID, too-long values.","POST with weight as \"abc\" should return 400 with a clear message."],
+["API & DB","How is authentication handled in API tests?","Usually a token (like Bearer or OAuth). I get the token from a login call, store it in a variable and send it in the Authorization header.","Postman environment variable {{token}} used by all requests."],
+["API & DB","What are Postman collections and environments?","A collection groups related requests. An environment holds variables like base URL, so the same tests run on QA or staging.","{{baseUrl}} switches between QA and staging."],
+["API & DB","Why test the database and what do you check?","To confirm data is saved, updated or deleted correctly and not duplicated or corrupted. I check rows, values, relationships and constraints.","After cancel, status = CANCELLED and the cancelled date is filled."],
+["API & DB","Write a simple SQL query you would use.","SELECT with WHERE for checking a record, COUNT with GROUP BY for totals, JOIN for related tables.","SELECT status, COUNT(*) FROM shipments GROUP BY status;"],
+["Automation","What should you automate and what should you not?","Automate repeated, stable, high-value tests like regression and smoke. Keep new, changing or one-time tests manual or exploratory.","Automate login and create shipment. Keep a brand new feature manual first."],
+["Automation","What is Selenium?","An open-source tool that drives a browser from code to test web apps. It supports Java, JavaScript, Python and more.","Script opens the browser, logs in, creates a shipment and checks the message."],
+["Automation","What locators does Selenium support?","id, name, class name, CSS selector, XPath, link text. Prefer stable id or CSS over long XPath.","By.id(\"saveBtn\") is more stable than a long absolute XPath."],
+["Automation","Implicit vs explicit wait?","Implicit: a global wait for all elements. Explicit: wait for a specific condition on one element. Explicit is more reliable than fixed sleeps.","Wait until the \"Shipment saved\" toast is visible, up to 10 seconds."],
+["Automation","What is the Page Object Model?","A design pattern with one class per page holding its locators and actions. It makes tests readable and easy to maintain.","LoginPage.login(user, pass). If the button changes, I fix only that class."],
+["Automation","What is a flaky test and how do you fix it?","A test that passes and fails without code changes. I check waits, test data, environment and test dependence, then fix the root cause, never just rerun.","Replace sleep(3) with an explicit wait for the element."],
+["Automation","How do you analyse automation results and find tests at risk?","Look at failure patterns: same test failing often, failing only in one environment, or slow. Separate real bugs from script or environment issues, then fix or quarantine.","A test failing 3 of 10 runs is flagged, investigated and stabilised."],
+["Automation","Which programming language do you know and how would you use it in testing?","Be honest about your level. Basics of Java or JavaScript help with variables, loops, conditions and writing small scripts for test steps and data.","Loop through 5 test inputs and assert the error message for each."],
+["Automation","What is Testim.io?","A low-code, AI-assisted tool for web test automation. It records tests and uses smart locators that adapt when the UI changes (self-healing).","Record a login flow, then it keeps working after a button's id changes."],
+["Automation","Where do automated tests fit in CI/CD?","They run automatically on each build or deployment to give fast feedback, usually smoke first, then regression.","A pipeline runs smoke tests after every deploy to QA."],
+["Agile & You","How does QA work in Agile?","QA joins from story refinement, writes tests early, tests within the sprint, and collaborates daily with developers and the BA.","I ask acceptance-criteria questions in refinement, before coding begins."],
+["Agile & You","How have you used JIRA and Confluence?","JIRA: view stories, log and track bugs, link tests to stories. Confluence: read requirements and store test documents. Say what you have truly used.","A bug linked to its story, with steps, build number and screenshot."],
+["Agile & You","How do you report test status?","Short and regular: planned vs executed, pass/fail, open bugs by severity, blockers and risks.","\"20 of 25 executed, 2 failing, 1 blocker: environment down since morning.\""],
+["Agile & You","How do you manage regression and integration coverage?","Maintain a regression suite of core flows, update it with every release, track coverage against requirements, and prioritise by risk.","Each new feature adds 2 to 3 cases to the regression pack."],
+["Agile & You","Tell me about yourself and why testing?","Short story: design and brand background, a user-focused eye, learned QA, practised tools, motivated to grow. Keep it honest.","See the Your pitch tab for a ready script."],
+["Agile & You","You have limited QA experience. Why should we hire you?","Be honest. Strong attention to detail, user empathy, fast learning, clear communication, and hands-on practice with the required tools.","I tested a real app this week: wrote 15 cases and logged 3 bugs in JIRA."],
+["Agile & You","How do you handle tight deadlines or pressure?","Clarify priorities, test high-risk areas first, communicate early about risks, and never hide gaps.","I tell the lead: \"We can cover critical flows by Thursday, the rest is at risk.\""],
+["Agile & You","Why logistics, and what do you know about our product?","Logistics runs on accurate, real-time data, so quality has big impact. Mention what you read on their site, even briefly.","A wrong delivery status affects customers and trust, so testing it matters."]];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cats=["All",...new Set(Q.map(q=>q[0]))];let cat="All";
+$("ch").innerHTML=cats.map(c=>`<button type="button" aria-pressed="${c=="All"}" data-c="${c}">${esc(c)}</button>`).join("");
+/* render once; filtering hides items so open answers and keyboard focus are kept */
+$("ql").innerHTML=Q.map((q,i)=>`<details class="q ${st["q"+i]?"done":""}" data-i="${i}"><summary><em aria-hidden="true">${i+1}</em><span><span class="sr">Question ${i+1}: </span>${esc(q[1])}</span></summary><div class="b"><p>${esc(q[2])}</p><div class="ex"><b>Example:</b> ${esc(q[3])}</div><button type="button" class="lb" data-i="${i}" aria-pressed="${!!st["q"+i]}">${st["q"+i]?"Marked as ready":"Mark as ready"}</button></div></details>`).join("");
+const items=[...document.querySelectorAll("#ql details")];
+const hay=Q.map(q=>q.join(" ").toLowerCase());
+let tmr;
+function count(shown){const n=Q.filter((_,i)=>st["q"+i]).length;const filt=shown<Q.length?shown+" shown. ":"";$("qc").textContent=filt+n+" of "+Q.length+" marked ready"}
+function rq(){const s=$("sr").value.trim().toLowerCase();let shown=0;
+ items.forEach((d,i)=>{const ok=(cat=="All"||Q[i][0]==cat)&&hay[i].includes(s);d.hidden=!ok;if(ok)shown++});
+ $("none").hidden=shown>0;count(shown)}
+$("ch").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;document.querySelectorAll("#ch button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c==cat));rq()};
+$("sr").addEventListener("input",()=>{clearTimeout(tmr);tmr=setTimeout(rq,200)});
+$("sr").addEventListener("keydown",e=>{if(e.key=="Enter")e.target.blur()});
+$("ql").onclick=e=>{const b=e.target.closest(".lb");if(!b)return;const i=b.dataset.i,k="q"+i;st[k]=!st[k];save();
+ b.setAttribute("aria-pressed",st[k]);b.textContent=st[k]?"Marked as ready":"Mark as ready";items[i].classList.toggle("done",st[k]);
+ count(items.filter(d=>!d.hidden).length)};
+rq();
+
+/* scenarios: [title, situation, what you do, say it like this] */
+const S=[
+["Status says Delivered, customer says it never arrived","The tracking page shows Delivered, but the database still says Out for delivery.","<ul><li>Compare UI, API response and database row for the same tracking ID</li><li>Check which service updates the status and the order of events (state transitions)</li><li>Test: Delivered cannot come before In transit; a failed delivery goes to Retry, not Delivered</li><li>Log a bug with the ID, all three values, timestamps and logs</li></ul>","“I would trace the same shipment through UI, API and database to find where the data goes out of sync, then report with evidence.”"],
+["Double click creates two shipments","On a slow network a user clicks Save twice and two shipments with different tracking IDs appear.","<ul><li>Double-click Save, refresh during save, throttle the network in the browser</li><li>Send the same POST twice in Postman and check for duplicates</li><li>Check the database for two rows with the same data</li></ul>","“This is a duplicate-submission risk. I would check both the button being disabled and that the API rejects duplicates.”"],
+["ETA shows the wrong day for an international shipment","A parcel from Mumbai to London shows an ETA one day early.","<ul><li>Test across time zones and around midnight</li><li>Test daylight saving change dates and different user locale settings</li><li>Compare the API timestamp (usually UTC) with what the UI displays</li></ul>","“Dates and time zones are classic logistics bugs, so I test around midnight and across zones.”"],
+["Weight in kg vs lb","Rates are calculated wrongly when the user switches units.","<ul><li>Boundary values at each weight slab, e.g. exactly 5.0 kg and 5.01 kg</li><li>Convert 11 lb and check it matches about 4.99 kg slab pricing</li><li>Decimals, zero, negative, very large values, rounding rules</li></ul>","“I use boundary values at the pricing slabs because a small rounding error is repeated on thousands of shipments.”"],
+["Third-party carrier API is down","Label generation calls an external carrier service that times out.","<ul><li>Check the user sees a clear message, not a crash or endless spinner</li><li>Verify no half-created shipment is left in the database</li><li>Check retry behaviour and that retries do not create duplicates</li><li>In Postman, use mock or invalid responses: 500, 504, empty body</li></ul>","“Negative and failure testing matters most for integrations. I check the message, the data left behind and the retry.”"],
+["Bulk upload of 1,000 shipments by CSV","Some rows have wrong data and the whole upload fails silently.","<ul><li>File with all valid rows, some invalid rows, empty file, wrong format, duplicate rows, special characters</li><li>Expected: valid rows saved, invalid rows listed with row number and reason</li><li>Check the count in the database matches the count in the report</li></ul>","“I would test valid, invalid and mixed files, and confirm the error report is clear enough for a user to fix.”"],
+["Customer can see someone else’s shipment","Changing the tracking ID in the URL shows another customer’s data.","<ul><li>Log in as customer A, request customer B’s ID in browser and in Postman</li><li>Expected: 403 or 404, never the data</li><li>Check without a token and with an expired token</li></ul>","“This is a security issue, so I would report it as high severity immediately and not wait for the daily status.”"],
+["Bug found on Friday evening before release","A medium-severity bug appears in the cancel flow a few hours before release.","<ul><li>Reproduce it and collect evidence</li><li>Judge impact: how many users, is there a workaround, does it touch money or data?</li><li>Tell the lead and BA at once with the facts, and let the team decide go or no-go</li><li>Offer options: fix now, release with a known issue, or delay</li></ul>","“I don’t make the release call alone. I give clear facts and options fast so the team can decide.”"],
+["Automation test fails only in the pipeline","A test passes on your laptop but fails in the nightly CI run.","<ul><li>Read the log and screenshot first</li><li>Common causes: timing and waits, test data used by another test, a different environment or browser size</li><li>Fix the root cause, for example an explicit wait; do not just rerun until green</li></ul>","“I treat a flaky test as a bug in the test and fix the cause so people keep trusting the suite.”"],
+["A small fee-rule change; what do you retest?","The fuel surcharge calculation was updated.","<ul><li>Retest the surcharge itself with boundaries</li><li>Regression: total price, invoice, shipment summary, reports and the API that returns price</li><li>Run the automated regression pack and compare old vs new results</li></ul>","“I test the change, then everything that uses the same number: invoice, summary and API.”"],
+["Test environment data disappears","Your test customer and shipments are gone and 15 tests fail.","<ul><li>Confirm it is data or environment, not product bugs</li><li>Re-create data with a script or a saved Postman collection</li><li>Tell the team, and suggest dedicated test data and a reset routine</li></ul>","“I separate environment failures from real bugs and make data setup repeatable.”"],
+["Tracking page is slow at peak season","During sale season the tracking page takes 12 seconds to load.","<ul><li>Note the time, the load, and whether the slowness is in the UI, API or database</li><li>Check API response time in Postman and the browser network tab</li><li>Raise it with the team for a proper load test</li></ul>","“I can spot slow areas and give evidence, then raise it so the performance team can load-test.”"]];
+$("sc").innerHTML=S.map(s=>`<details><summary><span>${s[0]}</span></summary><div class="b"><p><b>Situation:</b> ${s[1]}</p><p><b>What I would test or do:</b></p>${s[2]}<p class="sr">Say it like this:</p><div class="say">${s[3]}</div></div></details>`).join("");
+
+/* Markdown export: hand over all questions, not only the filtered ones */
+addEventListener("claude:export",e=>e.detail.setRows("#ql",Q.map((q,i)=>({"#":String(i+1),Category:q[0],Question:q[1],Answer:q[2],Example:q[3],Ready:st["q"+i]?"Yes":"No"}))));
+}
+</script>
+</body></html>
