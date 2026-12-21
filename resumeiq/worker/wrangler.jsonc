@@ -1,0 +1,21 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "resumeiq-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-06-01",
+  "observability": { "enabled": true },
+  // Not secret. SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and OPENAI_API_KEY are set
+  // with `wrangler secret put` in production and in .dev.vars locally.
+  "vars": {
+    // Comma-separated exact origins that may call the API.
+    "ALLOWED_ORIGINS": "http://localhost:5173",
+    // Any chat model that supports Structured Outputs.
+    "OPENAI_MODEL": "gpt-5.4-mini",
+    // AI calls allowed per user in any 24 hours.
+    "AI_DAILY_LIMIT": "40"
+  },
+  "ratelimits": [
+    { "name": "IP_LIMITER", "namespace_id": "4101", "simple": { "limit": 240, "period": 60 } },
+    { "name": "AI_LIMITER", "namespace_id": "4102", "simple": { "limit": 10, "period": 60 } }
+  ]
+}
