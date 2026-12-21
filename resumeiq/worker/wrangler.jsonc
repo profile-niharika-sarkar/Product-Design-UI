@@ -8,7 +8,7 @@
   // OPENAI_API_KEY are set with `wrangler secret put` in production and in .dev.vars locally.
   "vars": {
     // Comma-separated exact origins that may call the API.
-    "ALLOWED_ORIGINS": "http://localhost:5173",
+    "ALLOWED_ORIGINS": "https://product-design-ui-resumeiq.vercel.app",
     // "workers-ai" uses the AI binding below: no key, free daily allowance. "openai" needs OPENAI_API_KEY.
     "AI_PROVIDER": "workers-ai",
     // Must support JSON mode. WORKERS_AI_CONTEXT is its context window in tokens.
