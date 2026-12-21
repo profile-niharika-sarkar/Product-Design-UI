@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+/* Design tokens. White text is for the dark brand surfaces (granite, shadow);
+   text on white uses ink and muted, which meet WCAG AA. Sea green is an accent
+   for marks and focus, not for small text or button fills with white text. */
+@theme {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-ash: #bec5ad;
+  --color-sage: #a4b494;
+  --color-sea: #519872;
+  --color-granite: #3b5249;
+  --color-shadow: #34252f;
+  --color-ink: #1b2440;
+  --color-muted: #55607a;
+  --color-line: #e2e8f0;
+  --color-mist: #f6f8f5;
+  --color-leaf: #e6efe8;
+  --color-danger: #a62b22;
+  --color-danger-soft: #fbeceb;
+  --color-warn: #7d5200;
+  --color-warn-soft: #fdf4e0;
+}
+
+@layer base {
+  body { @apply bg-white font-sans text-ink antialiased; }
+  button:not(:disabled), [role='button'], summary, select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-sea); outline-offset: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+  dialog { margin: auto; }
+  dialog::backdrop { background: rgb(27 36 64 / 0.45); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Resume preview: --pt is one typographic point at the current paper width. */
+.paper-frame { container-type: inline-size; }
+.paper { --pt: calc(100cqw / 595.28); min-height: calc(var(--pt) * 841.89); background: #fff; overflow-wrap: anywhere; }

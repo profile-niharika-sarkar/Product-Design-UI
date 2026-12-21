@@ -263,3 +263,23 @@ export function validateResumeContent(resume, master, { confirmed = [] } = {}) {
   if (extra.length) issues.push(`Skills not in your master resume: ${extra.slice(0, 10).join(', ')}.`);
   return issues;
 }
+
+/** Switches one reviewed line between the tailored wording and the original. */
+export function applyReviewChoice(resume, item, useOriginal) {
+  const next = structuredClone(resume);
+  const originals = item.original.split('\n').filter(Boolean);
+  const from = useOriginal ? [item.tailored] : originals;
+  const to = useOriginal ? originals : [item.tailored];
+  if (item.section === 'summary') { next.summary = useOriginal ? item.original : item.tailored; return next; }
+  const target = next[item.section === 'experience' ? 'experiences' : 'projects'].find((x) => x.id === item.itemId);
+  if (!target) return next;
+  if (item.section === 'projects' && target.description === from.join('\n')) { target.description = to.join('\n'); return next; }
+  for (const key of ['responsibilities', 'achievements', 'bullets']) {
+    const at = target[key]?.indexOf(from[0]) ?? -1;
+    if (at < 0) continue;
+    target[key].splice(at, 1, ...to);
+    target[key] = target[key].filter((l) => to.includes(l) || !from.includes(l));
+    return next;
+  }
+  return next;
+}

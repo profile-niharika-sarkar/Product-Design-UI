@@ -132,6 +132,13 @@ describe('fabrication guard', () => {
     expect(run(exp([], { summary: 'QA engineer with 15 years in Kubernetes.' })).resume.summary).toBe(master.summary);
     expect(run(exp([], { summary: 'QA engineer focused on Selenium and API testing for retail.' })).resume.summary).toContain('Selenium');
   });
+  it('lets the user switch a merged line back to the original lines and forward again', () => {
+    const { resume, review } = run(exp([{ text: 'Wrote checkout test cases and Selenium scripts in Java', sourceIds: ['e1.1', 'e1.2'] }]));
+    expect(review[0].status).toBe('ok');
+    const back = S.applyReviewChoice(resume, review[0], true);
+    expect(back.experiences[0].responsibilities).toEqual(master.experiences[0].responsibilities);
+    expect(S.applyReviewChoice(back, review[0], false)).toEqual(resume);
+  });
   it('does not mutate the master resume', () => {
     const before = structuredClone(master);
     const { resume } = run(exp([{ text: 'Cut regression time by 40%', sourceIds: ['e1.3'] }]));
