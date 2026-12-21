@@ -1,4 +1,4 @@
-// JSON Schemas for OpenAI Structured Outputs. Strict mode requires every
+// JSON Schemas for structured output. OpenAI's strict mode requires every
 // property to be listed as required and additionalProperties to be false.
 const str = { type: 'string' };
 const bool = { type: 'boolean' };
@@ -23,7 +23,7 @@ export const masterResumeSchema = obj({
 export const jobAnalysisSchema = obj({
   overview: str,
   seniority: str,
-  minYearsExperience: { type: ['number', 'null'] },
+  minYearsExperience: { type: 'number' },
   requiredSkills: list(str),
   preferredSkills: list(str),
   technicalRequirements: list(str),

@@ -1,5 +1,5 @@
 // Runs the real Worker (workerd, through wrangler dev) against a local Supabase.
-// OpenAI is the only stand-in, and it lives in this test folder only.
+// OpenAI is the only stand-in, and it lives in this test folder only. --local keeps the AI binding off, so no login is needed.
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
@@ -32,8 +32,8 @@ export function startModel() {
 }
 
 export async function startWorker(sb, vars = {}) {
-  const all = { SUPABASE_URL: sb.API_URL, SUPABASE_PUBLISHABLE_KEY: sb.PUBLISHABLE_KEY, OPENAI_API_KEY: 'test-key', OPENAI_BASE_URL: 'http://127.0.0.1:8798/v1', AI_DAILY_LIMIT: '9', ...vars };
-  const child = spawn('npx', ['wrangler', 'dev', '--port', '8799', '--ip', '127.0.0.1', '--inspector-port', '0', ...Object.entries(all).flatMap(([k, v]) => ['--var', `${k}:${v}`])],
+  const all = { SUPABASE_URL: sb.API_URL, SUPABASE_PUBLISHABLE_KEY: sb.PUBLISHABLE_KEY, AI_PROVIDER: 'openai', OPENAI_API_KEY: 'test-key', OPENAI_BASE_URL: 'http://127.0.0.1:8798/v1', AI_DAILY_LIMIT: '9', ...vars };
+  const child = spawn('npx', ['wrangler', 'dev', '--local', '--port', '8799', '--ip', '127.0.0.1', '--inspector-port', '0', ...Object.entries(all).flatMap(([k, v]) => ['--var', `${k}:${v}`])],
     { cwd: `${root}/worker`, detached: true, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' } });
   let log = '';
   child.stdout.on('data', (d) => { log += d; });

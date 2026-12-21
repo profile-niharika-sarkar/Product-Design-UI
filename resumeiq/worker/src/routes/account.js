@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { CAREER_PROFILES, TEMPLATES } from '@resumeiq/shared';
+import { aiConfigured } from '../ai/client.js';
 import { badRequest, notFound } from '../lib/errors.js';
 import { oneOf, readJson, text } from '../lib/validate.js';
 
@@ -16,7 +17,7 @@ account.get('/profile', async (c) => {
   return c.json({
     ...present(p, c.get('user')),
     ai: {
-      configured: Boolean(c.env.OPENAI_API_KEY), usedToday: usage.length, dailyLimit: Number(c.env.AI_DAILY_LIMIT) || 40,
+      configured: aiConfigured(c.env), usedToday: usage.length, dailyLimit: Number(c.env.AI_DAILY_LIMIT) || 15,
       tokensToday: usage.reduce((s, u) => s + u.input_tokens + u.output_tokens, 0),
     },
   });

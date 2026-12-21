@@ -34,7 +34,7 @@ export const jobPrompt = `You analyse job descriptions for resume tailoring. ${D
 - industryTerms: domain vocabulary, not skills.
 - qualifications: degrees, certifications and licences. State the degree level explicitly.
 - responsibilities and experienceRequirements: short phrases, one per item.
-- minYearsExperience: the smallest number of years asked for, or null.
+- minYearsExperience: the smallest number of years asked for, or 0 if none is stated.
 - seniority: a short label such as "Senior" or "Mid-level".
 - overview: two sentences on what the role is really about.
 - Skip benefits, company marketing and legal text.`;

@@ -6,7 +6,7 @@ compatibility, and exports PDF and DOCX.
 ```
 Browser ── Vercel (React, Vite, Tailwind)
    │  sign-in only ─────────────► Supabase Auth
-   └─ all data ─► Cloudflare Worker (Hono) ─┬─► OpenAI
+   └─ all data ─► Cloudflare Worker (Hono) ─┬─► Workers AI (or OpenAI)
                   user's own token ─────────┴─► Supabase Postgres and Storage (RLS)
 ```
 
@@ -25,23 +25,24 @@ Needs Node 22+ and Docker.
 ```bash
 npm install
 npm run db:start          # local Supabase; prints the URL and publishable key
-cp worker/.dev.vars.example worker/.dev.vars     # add the publishable key and your OpenAI key
+cp worker/.dev.vars.example worker/.dev.vars     # add the publishable key
 cp web/.env.example web/.env.local               # add the publishable key
+npx wrangler login        # free Cloudflare account, for Workers AI
 npm run dev:api           # http://localhost:8787
 npm run dev:web           # http://localhost:5173, in a second terminal
 ```
 
-Sent emails (password reset, confirmation) appear at http://127.0.0.1:54324. Without an OpenAI key, everything
-except extraction, job analysis and rewriting still works.
+Sent emails (password reset, confirmation) appear at http://127.0.0.1:54324. Workers AI has
+no local version, so development calls run on your Cloudflare account and use its free daily allowance.
 
 ## Test it
 
 ```bash
-npm test                  # shared logic: guard, scoring, matching
+npm test                  # guard, scoring, matching, Workers AI handling
 npm run test:integration  # the real Worker against local Supabase; needs db:start
 ```
 
-The integration tests replace OpenAI with a local stand-in that sometimes fabricates content, to prove it is removed.
+Both suites replace the AI service with a stand-in that sometimes fabricates content, to prove it is removed.
 They do not check a live model's writing.
 
 ## How accuracy is enforced
@@ -58,6 +59,8 @@ cannot catch every subtle overstatement, which is why approval is required.
 
 ## Design decisions
 
+- **Workers AI is the default AI service.** It needs no key and has a free daily allowance. `AI_PROVIDER` switches to OpenAI.
+  Workers AI does not guarantee the reply's structure, so `worker/src/ai/conform.js` repairs it or asks once more.
 - **The API holds no service-role key.** It forwards the user's token, so Row Level Security also applies to the backend.
 - **PDF text is extracted in the browser.** Workers Free allows 10 ms of CPU per request, too little for PDF parsing.
   The Worker still checks type and size, reads DOCX and TXT itself, and stores the file.

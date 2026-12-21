@@ -135,7 +135,7 @@ function Ready({ profile, master }) {
   if (!master.resume || isResumeEmpty(master.resume)) {
     return <Card><Empty icon={Sparkles} title="Add your master resume first" action={<Link className={buttonClass()} to="/master">Add master resume</Link>}>Tailored resumes are built only from what is in it.</Empty></Card>;
   }
-  if (!profile.ai.configured) return <Notice tone="warn" title="AI is not set up on this server">Creating a tailored resume needs an OpenAI API key. The steps are in docs/DEPLOYMENT.md.</Notice>;
+  if (!profile.ai.configured) return <Notice tone="warn" title="AI is not set up on this server">Creating a tailored resume needs an AI service. The steps are in docs/DEPLOYMENT.md.</Notice>;
   if (jobId) return <Loaded state={job}>{(j) => <Flow key={jobId} master={master.resume} profile={profile} start={{ job: j, jobId, analysis: j.analysis, match: j.match }} />}</Loaded>;
   return <Flow key={key} master={master.resume} profile={profile} start={state?.job ? state : undefined} />;
 }

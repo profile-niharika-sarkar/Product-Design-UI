@@ -67,7 +67,7 @@ export default function Settings() {
       <Loaded state={state}>{(p) => (
         <div className="max-w-3xl space-y-6">
           <Profile state={state} profile={p} />
-          <Card title="AI use in the last 24 hours">{p.ai.configured ? <><Meter label={`${p.ai.usedToday} of ${p.ai.dailyLimit} requests`} value={Math.min(100, Math.round((p.ai.usedToday / p.ai.dailyLimit) * 100))} /><p className="mt-3 text-[13px] text-muted">{p.ai.tokensToday.toLocaleString()} tokens used. ATS scoring, editing and exports do not count.</p></> : <Notice tone="warn">No OpenAI API key is set on the server, so AI features are off. Editing, scoring and exports still work.</Notice>}</Card>
+          <Card title="AI use in the last 24 hours">{p.ai.configured ? <><Meter label={`${p.ai.usedToday} of ${p.ai.dailyLimit} requests`} value={Math.min(100, Math.round((p.ai.usedToday / p.ai.dailyLimit) * 100))} /><p className="mt-3 text-[13px] text-muted">{p.ai.tokensToday.toLocaleString()} tokens used. ATS scoring, editing and exports do not count.</p></> : <Notice tone="warn">No AI service is set up on the server, so AI features are off. Editing, scoring and exports still work.</Notice>}</Card>
           <Password /><Files /><DeleteAccount />
         </div>
       )}</Loaded>

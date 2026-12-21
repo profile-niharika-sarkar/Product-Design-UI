@@ -1,6 +1,6 @@
 # Deployment
 
-Supabase first, then Cloudflare, then Vercel. Everything runs on free plans except OpenAI, which is billed separately.
+Supabase first, then Cloudflare, then Vercel. Everything runs on free plans, including the AI.
 Run the commands from the `resumeiq/` folder.
 
 ## 1. Supabase
@@ -27,8 +27,7 @@ Run the commands from the `resumeiq/` folder.
 
 1. In `worker/wrangler.jsonc`, set `ALLOWED_ORIGINS` to your Vercel address, for example `https://resumeiq.vercel.app`.
    Separate several with commas. Matching is exact, so a preview deployment works only if you add its address.
-2. Check that `OPENAI_MODEL` is available to your OpenAI account and supports Structured Outputs.
-3. Deploy, then add the secrets:
+2. Deploy, then add the secrets:
 
    ```bash
    npx wrangler login
@@ -36,19 +35,33 @@ Run the commands from the `resumeiq/` folder.
    cd worker
    npx wrangler secret put SUPABASE_URL
    npx wrangler secret put SUPABASE_PUBLISHABLE_KEY
-   npx wrangler secret put OPENAI_API_KEY
    ```
 
-4. Open `https://YOUR_WORKER/api/health`. It should show `"database": true` and `"ai": true`.
+3. Open `https://YOUR_WORKER/api/health`. It should show `"database": true` and `"ai": true`.
 
 | Setting | Where | Purpose |
 | --- | --- | --- |
-| `OPENAI_MODEL` | `vars` | Model name. Default `gpt-5.4-mini` |
+| `AI_PROVIDER` | `vars` | `workers-ai` (default) or `openai` |
+| `WORKERS_AI_MODEL` | `vars` | Default `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. Must support JSON mode |
+| `WORKERS_AI_CONTEXT` | `vars` | That model's context window in tokens. Default 24000 |
+| `OPENAI_MODEL` | `vars` | Used only with OpenAI. Default `gpt-5.4-mini` |
 | `OPENAI_REASONING_EFFORT` | `vars`, optional | Sent only if set |
-| `AI_DAILY_LIMIT` | `vars` | AI calls per user in 24 hours. Default 40 |
+| `AI_DAILY_LIMIT` | `vars` | AI calls per user in 24 hours. Default 15 |
 | `AI_LIMITER`, `IP_LIMITER` | `ratelimits` | 10 AI calls a minute per user; 240 requests a minute per address |
 
-Set a monthly budget in your OpenAI account as well. The daily limit is per user, not for the whole app.
+### The AI service
+
+Workers AI needs no key: `wrangler.jsonc` connects it to your Cloudflare account. The free allowance is 10,000 neurons a
+day for the **whole app**, resetting at 00:00 UTC. When it runs out on the free plan, users see a message and AI features
+pause until the reset. On the Workers paid plan, use beyond the allowance is billed instead. Watch real usage in the
+Cloudflare dashboard under Workers AI, then adjust `AI_DAILY_LIMIT`, which is per user.
+
+To use OpenAI instead, set `AI_PROVIDER` to `openai`, check `OPENAI_MODEL`, and add the key. Set a budget in your OpenAI
+account, because it is billed separately.
+
+```bash
+cd worker && npx wrangler secret put OPENAI_API_KEY
+```
 
 **CPU time.** Workers Free allows 10 ms per request. Typical exports measured 4-10 ms on a development machine, so a very
 long resume could exceed it and return error 1102. If you see that in the Workers logs, move to the paid plan. No code changes are needed.

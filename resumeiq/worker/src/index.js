@@ -3,6 +3,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 import { ApiError } from './lib/errors.js';
+import { aiConfigured } from './ai/client.js';
 import { requireUser } from './lib/auth.js';
 import { master } from './routes/master.js';
 import { jobs } from './routes/jobs.js';
@@ -41,7 +42,7 @@ app.use('/api/*', (c, next) => (['/api/resume/upload', '/api/document/extract'].
 app.get('/api/health', (c) => c.json({
   ok: true,
   database: Boolean(c.env.SUPABASE_URL && c.env.SUPABASE_PUBLISHABLE_KEY),
-  ai: Boolean(c.env.OPENAI_API_KEY),
+  ai: aiConfigured(c.env),
 }));
 
 app.use('/api/*', requireUser);
