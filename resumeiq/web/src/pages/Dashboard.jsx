@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Briefcase, FileText, History, ScanSearch, Sparkles } from 'lucide-react';
+import { Briefcase, FileText, History, ScanSearch } from 'lucide-react';
 import { APPLICATION_STATUSES } from '@resumeiq/shared';
 import { buttonClass, Card, Empty, Loaded, Meter, Notice, PageHeader } from '../components/ui.jsx';
 import { StatusSelect } from '../components/StatusSelect.jsx';
@@ -20,7 +20,7 @@ export default function Dashboard() {
   const master = useApi('/resume/master');
   return (
     <>
-      <PageHeader title="Dashboard" description="Your resumes, scores and applications at a glance."><Link to="/create" className={buttonClass()}><Sparkles size={16} aria-hidden />Create tailored resume</Link></PageHeader>
+      <PageHeader title="Dashboard" description="Your resumes, scores and applications at a glance."><Link to="/create" className={buttonClass()}>Create tailored resume</Link></PageHeader>
       {master.data && !master.data.resume && <Notice className="mb-6" title="Start with your master resume" action={<Link to="/master" className={buttonClass('primary', 'sm')}>Add it now</Link>}>Every tailored resume is built from it, so add everything you have done.</Notice>}
       <Loaded state={state}>{({ stats: s, applications, resumes, jobs, versions }) => {
         const applied = Object.entries(s.applicationsByStatus).reduce((n, [k, v]) => (k === 'saved' ? n : n + v), 0);

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ExternalLink, Save, ScanSearch, Sparkles, Trash2 } from 'lucide-react';
+import { ExternalLink, Save, ScanSearch, Trash2 } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { formatDate } from '../lib/format.js';
 import { useAction, useApi, useTitle } from '../lib/hooks.js';
@@ -35,7 +35,7 @@ function NewJob() {
       {result && (
         <div className="mt-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Analysis</h2>
-            <div className="flex flex-wrap gap-2"><Button variant="secondary" icon={Save} busy={saving} onClick={save}>Save job</Button><Button icon={Sparkles} onClick={() => navigate('/create', { state: { job, analysis: result.analysis, match: result.match } })}>Create tailored resume</Button></div>
+            <div className="flex flex-wrap gap-2"><Button variant="secondary" icon={Save} busy={saving} onClick={save}>Save job</Button><Button onClick={() => navigate('/create', { state: { job, analysis: result.analysis, match: result.match } })}>Create tailored resume</Button></div>
           </div>
           <AnalysisCards analysis={result.analysis} match={result.match} />
         </div>
@@ -66,7 +66,7 @@ function SavedJob({ id }) {
         <PageHeader title={j.jobTitle} description={[j.company, `saved ${formatDate(j.createdAt)}`].filter(Boolean).join(', ')}>
           {j.url && <a className={buttonClass('secondary')} href={j.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden />Open posting</a>}
           <Button variant="secondary" icon={Trash2} busy={removing} onClick={remove}>Delete</Button>
-          <Link className={buttonClass()} to={`/create?job=${id}`}><Sparkles size={16} aria-hidden />Create tailored resume</Link>
+          <Link className={buttonClass()} to={`/create?job=${id}`}>Create tailored resume</Link>
         </PageHeader>
         {busy ? <Loading label="Analyzing the job description" /> : j.analysis ? <AnalysisCards analysis={j.analysis} match={j.match} /> : <Card><Empty icon={ScanSearch} title="Not analyzed yet" action={<Button onClick={analyse}>Analyze job</Button>} /></Card>}
         <details className="mt-4 rounded-xl border border-line"><summary className="p-5 font-bold">Full description</summary><p className="max-w-prose px-5 pb-5 text-sm leading-relaxed whitespace-pre-wrap">{j.description}</p></details>

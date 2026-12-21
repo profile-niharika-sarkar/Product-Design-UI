@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { AlertTriangle, Check, Copy, Download, Eye, GitCompare, LoaderCircle, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
+import { AlertTriangle, Check, Copy, Download, Eye, GitCompare, LoaderCircle, RotateCcw, Trash2 } from 'lucide-react';
 import { calculateATSCompatibility, TEMPLATES, templateSectionOrder, validateResumeContent } from '@resumeiq/shared';
 import { api, exportDocument } from '../lib/api.js';
 import { timeAgo } from '../lib/format.js';
@@ -29,7 +29,7 @@ function Regenerate({ target, resumeId, content, onClose, onAccept }) {
   const usable = result?.review.some((r) => r.status !== 'blocked');
   return (
     <Modal open onClose={onClose} title={`Rewrite ${target.section === 'summary' ? 'your summary' : target.item.title || target.item.name || 'this entry'}`} wide={Boolean(result)}
-      footer={<><Button variant={result ? 'secondary' : 'primary'} icon={Sparkles} busy={busy} onClick={run}>{result ? 'Try again' : 'Rewrite'}</Button>{result && <Button disabled={!usable || busy} onClick={() => onAccept(result)}>Use this version</Button>}</>}>
+      footer={<><Button variant={result ? 'secondary' : 'primary'} busy={busy} onClick={run}>{result ? 'Try again' : 'Rewrite'}</Button>{result && <Button disabled={!usable || busy} onClick={() => onAccept(result)}>Use this version</Button>}</>}>
       <div className="space-y-4">
         <Field label="What should change?" optional hint="For example: shorter, or lead with API testing.">{(p) => <Input {...p} value={request} maxLength={300} onChange={(e) => setRequest(e.target.value)} />}</Field>
         {result && (result.review.length ? <ReviewList review={result.review} /> : <Notice>The AI had nothing better to suggest.</Notice>)}
@@ -142,8 +142,8 @@ function EditorView({ initial, master }) {
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className={cx(pane !== 'edit' && 'max-lg:hidden')}>
           <ResumeForm resume={doc.content} onChange={setContent}
-            sectionAction={(key) => key === 'summary' && master && <Button size="sm" variant="ghost" icon={Sparkles} onClick={() => setTarget({ section: 'summary' })}>Rewrite</Button>}
-            itemAction={(section, item) => ['experience', 'projects'].includes(section) && canRewrite(section, item) && <Button size="sm" variant="secondary" icon={Sparkles} onClick={() => setTarget({ section, item })}>Rewrite bullets with AI</Button>} />
+            sectionAction={(key) => key === 'summary' && master && <Button size="sm" variant="ghost" onClick={() => setTarget({ section: 'summary' })}>Rewrite</Button>}
+            itemAction={(section, item) => ['experience', 'projects'].includes(section) && canRewrite(section, item) && <Button size="sm" variant="secondary" onClick={() => setTarget({ section, item })}>Rewrite bullets with AI</Button>} />
         </div>
         <div className={cx('lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto', pane !== 'view' && 'max-lg:hidden')}>
           <Tabs label="Resume panel" value={tab} onChange={(t) => setParams({ tab: t }, { replace: true })} tabs={[{ id: 'preview', label: 'Preview' }, { id: 'ats', label: 'ATS estimate', count: `${ats.overall}%` }, { id: 'versions', label: 'Versions' }]} />

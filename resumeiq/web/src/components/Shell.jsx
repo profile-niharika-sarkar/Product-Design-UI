@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
-import { Briefcase, FileText, Gauge, LayoutDashboard, LayoutTemplate, LogOut, Menu, ScanSearch, Settings, Sparkles, X } from 'lucide-react';
+import { Briefcase, FilePlus, FileText, Gauge, LayoutDashboard, LayoutTemplate, LogOut, Menu, ScanSearch, Settings, X } from 'lucide-react';
 import { useAuth } from '../lib/auth.jsx';
 import { supabase } from '../lib/supabase.js';
 import { cx, useFeedback } from './ui.jsx';
 
 const NAV = [
-  ['/dashboard', 'Dashboard', LayoutDashboard], ['/master', 'Master Resume', FileText], ['/create', 'Create Tailored Resume', Sparkles],
+  ['/dashboard', 'Dashboard', LayoutDashboard], ['/master', 'Master Resume', FileText], ['/create', 'Create Tailored Resume', FilePlus],
   ['/jobs', 'JD Analyzer', ScanSearch], ['/ats', 'ATS Analysis', Gauge], ['/applications', 'Saved Applications', Briefcase],
   ['/templates', 'Resume Templates', LayoutTemplate], ['/settings', 'Settings', Settings],
 ];

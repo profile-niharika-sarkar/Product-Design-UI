@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { ArrowLeft, RotateCcw, Save, ScanSearch, Sparkles } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Save, ScanSearch } from 'lucide-react';
 import { applyReviewChoice, calculateATSCompatibility, CAREER_PROFILES, isResumeEmpty, TEMPLATES } from '@resumeiq/shared';
 import { api } from '../lib/api.js';
 import { useAction, useApi, useTitle } from '../lib/hooks.js';
@@ -92,7 +92,7 @@ function Flow({ master, profile, start }) {
           <Card title="Resume options" className="space-y-4 xl:sticky xl:top-8">
             <Field label="Career profile" hint="Sets which side of your experience to lead with.">{(p) => <Select {...p} value={w.careerProfile} onChange={(e) => patch({ careerProfile: e.target.value })}>{CAREER_PROFILES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</Select>}</Field>
             <Field label="Template" hint={TEMPLATES[w.template].description}>{(p) => <Select {...p} value={w.template} onChange={(e) => patch({ template: e.target.value })}>{Object.values(TEMPLATES).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</Select>}</Field>
-            <Button icon={Sparkles} className="w-full" onClick={generate}>Generate resume</Button>
+            <Button className="w-full" onClick={generate}>Generate resume</Button>
             <Button variant="ghost" icon={ArrowLeft} className="w-full" onClick={() => patch({ step: 0 })}>Back to the job</Button>
           </Card>
         </div>
@@ -133,7 +133,7 @@ function Ready({ profile, master }) {
   const jobId = params.get('job');
   const job = useApi(jobId ? `/jobs/${jobId}` : null);
   if (!master.resume || isResumeEmpty(master.resume)) {
-    return <Card><Empty icon={Sparkles} title="Add your master resume first" action={<Link className={buttonClass()} to="/master">Add master resume</Link>}>Tailored resumes are built only from what is in it.</Empty></Card>;
+    return <Card><Empty title="Add your master resume first" action={<Link className={buttonClass()} to="/master">Add master resume</Link>}>Tailored resumes are built only from what is in it.</Empty></Card>;
   }
   if (!profile.ai.configured) return <Notice tone="warn" title="AI is not set up on this server">Creating a tailored resume needs an AI service. The steps are in docs/DEPLOYMENT.md.</Notice>;
   if (jobId) return <Loaded state={job}>{(j) => <Flow key={jobId} master={master.resume} profile={profile} start={{ job: j, jobId, analysis: j.analysis, match: j.match }} />}</Loaded>;
