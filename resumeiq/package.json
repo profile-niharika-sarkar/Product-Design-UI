@@ -1,0 +1,29 @@
+{
+  "name": "resumeiq",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "shared",
+    "worker",
+    "web"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w web",
+    "dev:api": "npm run dev -w worker",
+    "build": "npm run build -w web",
+    "test": "vitest run --exclude '**/integration/**'",
+    "test:integration": "vitest run worker/test/integration --no-file-parallelism",
+    "db:start": "supabase start",
+    "db:reset": "supabase db reset",
+    "db:push": "supabase db push",
+    "deploy:api": "npm run deploy -w worker"
+  },
+  "devDependencies": {
+    "supabase": "^3.7.0",
+    "vitest": "^5.1.2"
+  }
+}

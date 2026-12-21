@@ -1,0 +1,27 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "resumeiq-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-06-01",
+  "observability": { "enabled": true },
+  // Not secret. SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and, for OpenAI only,
+  // OPENAI_API_KEY are set with `wrangler secret put` in production and in .dev.vars locally.
+  "vars": {
+    // Comma-separated exact origins that may call the API.
+    "ALLOWED_ORIGINS": "http://localhost:5173",
+    // "workers-ai" uses the AI binding below: no key, free daily allowance. "openai" needs OPENAI_API_KEY.
+    "AI_PROVIDER": "workers-ai",
+    // Must support JSON mode. WORKERS_AI_CONTEXT is its context window in tokens.
+    "WORKERS_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "WORKERS_AI_CONTEXT": "24000",
+    // Used only with AI_PROVIDER "openai". Must support Structured Outputs.
+    "OPENAI_MODEL": "gpt-5.4-mini",
+    // AI calls allowed per user in any 24 hours. The free allowance is shared by all users.
+    "AI_DAILY_LIMIT": "15"
+  },
+  "ai": { "binding": "AI" },
+  "ratelimits": [
+    { "name": "IP_LIMITER", "namespace_id": "4101", "simple": { "limit": 240, "period": 60 } },
+    { "name": "AI_LIMITER", "namespace_id": "4102", "simple": { "limit": 10, "period": 60 } }
+  ]
+}
