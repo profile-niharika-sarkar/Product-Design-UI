@@ -1,0 +1,23 @@
+/* Sign-in, workspace setup and team screens. Colours, type and controls come from crm.css. */
+[hidden]{display:none!important}
+.gate{min-height:100svh;display:grid;place-content:center;justify-items:center;padding:32px 16px}
+.gate-card{width:min(420px,calc(100vw - 32px));display:grid;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px}
+.gate-card h1{margin:0;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-.02em}
+.gate-card p{margin:0}
+.gate-card form{display:grid;gap:14px}
+.gate-card .btn.primary{min-height:44px;justify-content:center}
+.gate-card .logo{font-size:22px;color:var(--ink);text-decoration:none;justify-self:start}
+.gate-alt{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;font-size:13.5px}
+.gate-alt button,.gate-alt a{border:0;background:none;padding:6px 0;color:var(--acc-text);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.gate-check{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.gate-check input{accent-color:var(--acc);width:18px;height:18px;margin:2px 0 0;flex:none}
+.gate-err{color:var(--red);font-size:14px}
+.team-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.team-row>div:first-child{flex:1;min-width:160px}
+.team-row small{display:block;color:var(--mute)}
+.copy{display:flex;gap:8px}.copy input{flex:1;min-width:0;font-size:13px}
+.team-row:last-child{border-bottom:0}
+.fs:has(>.team-row) + .fs h3,.fs:has(>.copy) h3,.fs:has(>code) h3{margin-bottom:6px}
+.fs>h3+p{margin-top:0}
+.fs>.copy,.fs>code{margin-top:8px}
+.fs>code{display:block}
