@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nudge · Close deals straight from WhatsApp</title>
+<meta name="description" content="WhatsApp-driven sales CRM and pipeline workspace. Text a command, and the lead, stage and follow-up update.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="module" src="/src/landing.js"></script>
+</head>
+<body class="sx" data-view="chat">
+<a class="skiplink" href="#work">Skip to the live workspace</a>
+
+<!-- orbit layer: two dashed rings + the luminous orb, fixed behind every section -->
+<div class="sx-orbit" id="orbit" aria-hidden="true">
+  <div class="sx-ring r2"><i class="sx-sat amber"></i></div><div class="sx-ring r1"><i class="sx-sat"></i></div>
+  <div class="sx-orbstage"><div class="sx-orb"></div></div>
+</div>
+
+<!-- fixed heads-up frame -->
+<div class="sx-hud">
+  <div class="sx-progress" aria-hidden="true"><i id="sxProg"></i></div>
+  <a class="sx-mark" href="#top" aria-label="nudge, back to top">nudge<i>.</i></a>
+  <div class="sx-tr">
+    <nav class="sx-jump sx-micro" aria-label="Sections">
+      <a href="#workspace" data-sec="workspace"><span>01</span>Workspace</a>
+      <a href="#capabilities" data-sec="capabilities"><span>02</span>Capabilities</a>
+      <a href="#benchmarks" data-sec="benchmarks"><span>03</span>Benchmarks</a>
+    </nav>
+    <a class="sx-pill sx-micro" href="/app"><span class="sx-roll"><span>Open Nudge →</span><span aria-hidden="true">Open Nudge →</span></span></a>
+  </div>
+  <div class="sx-status sx-micro" role="status" aria-live="off"><span class="sx-dot" id="sxDot"></span><span id="sxStatus">Live demo · <b>loading</b></span></div>
+  <button type="button" class="sx-menubtn" id="sxMenuB" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="sxSheet"><i></i><i></i></button>
+</div>
+<div class="sx-sheet sx-micro" id="sxSheet" hidden>
+  <a href="#top"><span>00</span>Opening</a>
+  <a href="#workspace"><span>01</span>Live workspace</a>
+  <a href="#capabilities"><span>02</span>Capabilities</a>
+  <a href="#benchmarks"><span>03</span>Workflow benchmarks</a>
+  <a href="#declaration"><span>04</span>Declaration</a>
+  <a href="#start"><span>05</span>Start selling</a>
+  <a href="/app"><span>→</span>Sign in or create a workspace</a>
+  <hr>
+  <button type="button" data-act="theme"><span data-ico="sun" aria-hidden="true"></span>Switch theme</button>
+  <button type="button" data-act="tests"><span data-ico="check" aria-hidden="true"></span>Run diagnostics &amp; tests</button>
+  <button type="button" data-act="reset"><span data-ico="undo" aria-hidden="true"></span>Reset demo data</button>
+</div>
+
+<main class="sx-main">
+
+  <!-- 1 · orbital staggered opening -->
+  <section class="sx-hero sx-grid" id="top" data-orbit="hero" aria-label="Opening">
+    <h1 class="sx-display">
+      <span class="l1"><span>Close deals</span></span>
+      <span class="l2"><span>Straight from</span></span>
+      <span class="l3"><span>WhatsApp</span></span>
+    </h1>
+    <p class="tag1 sx-micro"><span>(00)</span><span>WhatsApp-driven sales CRM<br>and pipeline workspace</span></p>
+    <p class="tag2 sx-micro">Made for teams<br>who sell in chat</p>
+    <a class="sx-cue sx-micro" href="#manifesto" aria-label="Scroll to the next section"><span>Scroll</span><i></i></a>
+  </section>
+
+  <!-- ticker: the commands Nudge understands, drifting past (decorative; the same commands are listed in the workspace) -->
+  <div class="sx-ticker sx-micro" aria-hidden="true"><div class="sx-tick-track" id="sxTicker"></div></div>
+
+  <!-- 2 · inset manifesto + twin support columns -->
+  <section class="sx-manif sx-grid" id="manifesto" data-orbit="manifesto" aria-label="Manifesto">
+    <p class="sx-manifesto">With chat + pipeline, we turn daily messages into closed revenue.</p>
+    <p class="sum sx-eyebrow"><i class="sx-micro">(A) In short</i>Built for small teams selling on WhatsApp</p>
+    <div class="para sx-body">
+      <p>Nudge lives in the chat your customers already use. Type <code class="sx-cmd">add Priya Nair 98765 43210 40k</code> and a lead lands on the board, scored and assigned.</p>
+      <p><code class="sx-cmd">remind Priya fri 4pm</code> books the follow-up and Nudge pings you when it's due. <code class="sx-cmd">won Priya 38k</code> closes the deal, clears her open follow-ups and logs the revenue. The board, the morning digest and the win rate update on their own.</p>
+    </div>
+  </section>
+
+  <!-- 3 · the live workspace, framed like an artwork -->
+  <section class="sx-work sx-grid" id="workspace" data-orbit="workspace" aria-label="Live workspace">
+    <aside class="sx-rail">
+      <span class="idx sx-eyebrow">01 / Live workspace</span>
+      <span class="sx-outline sx-micro">Interactive demo</span>
+      <ol class="sx-micro" aria-label="Things to try">
+        <li><b>a</b><span>Tap a chip under the phone, or type <code class="sx-cmd">today</code></span></li>
+        <li><b>b</b><span>Drag a card to another stage, or focus it and press Shift + ←/→</span></li>
+        <li><b>c</b><span>Press +1d in the header to fast-forward the clock</span></li>
+        <li><b>d</b><span>Switch persona to see what a member or customer sees</span></li>
+      </ol>
+    </aside>
+    <div class="sx-mat" id="mat">
+      <header class="hdr" id="hdr"></header>
+      <nav class="switch" aria-label="Choose view"><div class="seg" role="tablist" id="viewSwitch">
+        <button type="button" role="tab" data-view="chat">WhatsApp</button>
+        <button type="button" role="tab" data-view="work">Workspace</button>
+      </div></nav>
+      <div class="app">
+        <section class="chatcol" id="chatcol" aria-label="WhatsApp simulator"></section>
+        <section class="work" id="work" aria-label="Workspace" tabindex="-1">
+          <div class="whead" id="whead"></div>
+          <div class="kpis" id="kpis" aria-label="Key numbers"></div>
+          <div class="tabs" id="tabs" role="tablist" aria-label="Workspace sections"></div>
+          <p class="desc" id="desc"></p>
+          <div id="view" role="tabpanel" tabindex="0"></div>
+        </section>
+      </div>
+    </div>
+    <p class="sx-cap sx-micro"><span>Fig. 01 — Nudge, running live in this page</span><span>This demo is saved in this browser only. <a href="/app">Create a workspace</a> to keep your real leads</span></p>
+  </section>
+
+  <!-- 4 · floating capability constellation -->
+  <section class="sx-cons" id="capabilities" data-orbit="capabilities" aria-label="Capabilities">
+    <header>
+      <span class="sx-eyebrow">02 / Capabilities<sup>06</sup></span>
+      <p class="sx-statement">What Nudge does while you reply</p>
+    </header>
+
+    <article class="sx-fc c1" aria-labelledby="fc1">
+      <div class="top sx-micro"><b id="fc1">Natural-language follow-ups</b><span>C/01</span></div>
+      <p>Write the reminder the way you'd say it. This is the same parser the bot uses.</p>
+      <input type="text" id="sxWhen" value="fri 4pm send revised quote" aria-label="Type a follow-up in plain words" autocomplete="off" spellcheck="false">
+      <div class="sx-chips" aria-label="Examples">
+        <button type="button" data-when="tomorrow 11am call back">tomorrow 11am</button>
+        <button type="button" data-when="in 3 hours share price list">in 3 hours</button>
+        <button type="button" data-when="25 dec 6pm festive offer">25 dec 6pm</button>
+        <button type="button" data-when="next mon site visit">next mon</button>
+        <button type="button" data-when="tonight confirm booking">tonight</button>
+      </div>
+      <dl class="sx-parse" aria-live="polite"><dt class="sx-micro">When</dt><dd id="sxWhenAt">—</dd><dt class="sx-micro">Task</dt><dd id="sxWhenWhat">—</dd><dt class="sx-micro">Due</dt><dd id="sxWhenRel">—</dd></dl>
+    </article>
+
+    <article class="sx-fc c2" aria-labelledby="fc2">
+      <div class="top sx-micro"><b id="fc2">Automatic lead scoring</b><span>C/02</span></div>
+      <div class="sx-score"><b id="sxScore" class="sx-num">0</b><span class="tag" id="sxTier">—</span></div>
+      <div class="sx-meter"><i id="sxMeter" style="width:0"></i></div>
+      <label class="sx-range"><span>Deal value <output id="sxValO"></output></span><input type="range" id="sxVal" min="0" max="150000" step="5000" value="60000"></label>
+      <label class="sx-range"><span>Stage <output id="sxStgO"></output></span><input type="range" id="sxStg" min="0" max="3" step="1" value="2"></label>
+      <label class="sx-range"><span>Days since last message <output id="sxQuietO"></output></span><input type="range" id="sxQuiet" min="0" max="12" step="1" value="1"></label>
+      <p id="sxWhy" class="sx-micro" style="color:var(--mute)"></p>
+    </article>
+
+    <article class="sx-fc c3" aria-labelledby="fc3">
+      <div class="top sx-micro"><b id="fc3">Morning digest</b><span id="sxDigestAt">C/03 · 09:00</span></div>
+      <div class="sx-wa"><div class="sx-bub" id="sxDigest">…</div></div>
+      <p>Each person gets their own list on WhatsApp: overdue first, then today, then leads going quiet.</p>
+    </article>
+
+    <article class="sx-fc c4" aria-labelledby="fc4">
+      <div class="top sx-micro"><b id="fc4">Customer auto-replies</b><span>C/04</span></div>
+      <div class="sx-wa">
+        <div class="sx-bub me">Hi! Is the corner sofa still available in teal?<small>10:02</small></div>
+        <div class="sx-typing" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="sx-bub" id="sxAuto">…</div>
+      </div>
+      <p>New numbers get an instant hello and become a lead on the board. The owner gets a ping.</p>
+    </article>
+
+    <article class="sx-fc c5" aria-labelledby="fc5">
+      <div class="top sx-micro"><b id="fc5">Undo</b><span>C/05</span></div>
+      <div class="sx-undo">
+        <span class="glyph" aria-hidden="true">↶</span>
+        <span class="st" id="sxUndoSt" aria-live="polite">Arjun → Won</span>
+        <button type="button" class="sx-pill sx-micro" id="sxUndoB" style="height:34px;padding:0 14px"><span class="sx-roll"><span>Undo</span><span aria-hidden="true">Undo</span></span></button>
+      </div>
+    </article>
+
+    <article class="sx-fc c6 sx-win" aria-labelledby="fc6">
+      <div class="top sx-micro"><b id="fc6">30-day win rate</b><span>C/06</span></div>
+      <b id="sxWin" class="sx-num">—</b>
+      <p id="sxWinSub">Live from the workspace above.</p>
+      <div class="sx-bars" id="sxBars" aria-hidden="true"></div>
+      <div class="sx-barl" id="sxBarL" aria-hidden="true"></div>
+    </article>
+  </section>
+
+  <!-- 5 · indexed proof ledger -->
+  <section class="sx-ledger sx-grid" id="benchmarks" data-orbit="benchmarks" aria-label="Workflow benchmarks">
+    <header>
+      <h2 class="sx-eyebrow" style="font-weight:400">03 / Workflow benchmarks<sup>05</sup></h2>
+      <p class="sx-body">Superscripts are counted from this build's own config and modules, not typed in by hand.</p>
+    </header>
+    <ol class="sx-rows">
+      <li><span class="ix sx-micro">01</span><h3>Chat-to-CRM commands</h3>
+        <p>Type <code class="sx-cmd">add</code>, <code class="sx-cmd">remind</code> or <code class="sx-cmd">won</code> in WhatsApp and the lead, stage and follow-ups update. Typos get a “did you mean”.</p>
+        <span class="tags sx-micro"><span>WhatsApp commands<sup data-count="commands">12</sup></span><span>Pipeline stages<sup data-count="stages">06</sup></span></span></li>
+      <li><span class="ix sx-micro">02</span><h3>Natural date parsing</h3>
+        <p>“fri 4pm”, “in 3 hours” and “25 dec” become exact follow-ups in your time zone. No date picker.</p>
+        <span class="tags sx-micro"><span>Natural date parsing<sup>01</sup></span><span>Default hour<sup data-count="hour">10</sup></span><span>Snooze minutes<sup data-count="snooze">120</sup></span></span></li>
+      <li><span class="ix sx-micro">03</span><h3>Role-based permissions</h3>
+        <p>Owners, members and customers each see only what their role allows. Every service call checks it, not just the buttons.</p>
+        <span class="tags sx-micro"><span>Role-based permissions<sup data-count="roles">03</sup></span><span>Permission rules<sup data-count="perms">13</sup></span></span></li>
+      <li><span class="ix sx-micro">04</span><h3>Instant undo stack</h3>
+        <p>Each change stores its exact inverse. One tap reverses it, per person, inside a single transaction.</p>
+        <span class="tags sx-micro"><span>Instant undo stack<sup data-count="undo">20</sup></span><span>Inverse operations<sup>08</sup></span></span></li>
+      <li><span class="ix sx-micro">05</span><h3>Scoring &amp; self-checks</h3>
+        <p>Leads are ranked 0–100 from value, recency, stage and urgency. A built-in test suite checks the whole engine in your browser.</p>
+        <span class="tags sx-micro"><span>Scoring signals<sup>04</sup></span><span>Cold after days<sup data-count="cold">05</sup></span><span>Built-in tests<sup data-count="tests">60</sup></span></span></li>
+    </ol>
+  </section>
+
+  <!-- 6 · bounded colour declaration -->
+  <section class="sx-decl" id="declaration" data-orbit="declaration" aria-label="Declaration">
+    <div class="sx-panel">
+      <div class="hd sx-micro"><span>04 / Declaration</span><span>Nudge colour system</span></div>
+      <p class="sx-statement">No heavy tabs. No manual data entry. Just reply and close.</p>
+      <div class="ft sx-micro">
+        <span class="sx-sw"><i style="background:#1a7f56"></i>Emerald #1A7F56</span>
+        <span class="sx-sw"><i style="background:#dff3e7"></i>Mint #DFF3E7</span>
+        <span class="sx-sw"><i style="background:#fbf1dc"></i>Amber #FBF1DC</span>
+        <span class="sx-sw"><i style="background:#f8f7f3"></i>Alabaster #F8F7F3</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · monumental closing invitation -->
+  <footer class="sx-close sx-grid" id="start" data-orbit="start" aria-label="Start">
+    <h2 class="sx-inv sx-display">
+      <span>Ready to turn</span>
+      <span>chats into</span>
+      <span>deals, <a class="sx-pill xl" href="/app"><span class="sx-roll"><span><span>Start selling</span><span>→</span></span><span aria-hidden="true"><span>Start selling</span><span>→</span></span></span></a></span>
+      <span>to<span class="sx-plus">+</span>gether</span>
+    </h2>
+    <nav class="sx-navs sx-micro" aria-label="Footer">
+      <div><h4 class="sx-micro">Product</h4><ul>
+        <li><a href="#workspace">Workspace</a></li><li><a href="#capabilities">Capabilities</a></li><li><a href="#benchmarks">Benchmarks</a></li></ul></div>
+      <div><h4 class="sx-micro">Try a command</h4><ul>
+        <li><button type="button" data-say="today">today</button></li><li><button type="button" data-say="list">list</button></li><li><button type="button" data-say="help">help</button></li></ul></div>
+      <div><h4 class="sx-micro">Workspace</h4><ul>
+        <li><a href="/app">Sign in</a></li><li><button type="button" data-act="tests">Diagnostics</button></li><li><button type="button" data-act="settings">Demo settings</button></li><li><button type="button" data-act="reset">Reset demo</button></li></ul></div>
+    </nav>
+    <div class="sx-foot">
+      <div class="meta sx-micro"><span>© 2026 Nudge</span><span>WhatsApp is a trademark of its owner; Nudge is not affiliated.</span></div>
+      <span class="sx-big" aria-hidden="true">nudge<i>.</i></span>
+    </div>
+  </footer>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Lead details" aria-hidden="true" tabindex="-1"></aside>
+<dialog class="dlg" id="dlg"></dialog>
+<div class="menu" id="menu" role="menu" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+</body>
+</html>

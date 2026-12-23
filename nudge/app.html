@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nudge · Workspace</title>
+<meta name="description" content="Your Nudge workspace.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="module" src="/src/workspace.js"></script>
+</head>
+<body data-view="chat">
+<noscript>Nudge needs JavaScript to run.</noscript>
+<main id="gate" class="gate" aria-live="polite"><p class="muted">Loading…</p></main>
+<div id="shell" hidden>
+<a class="skiplink" href="#work">Skip to workspace</a>
+<header class="hdr" id="hdr"></header>
+<nav class="switch" aria-label="Choose view"><div class="seg" role="tablist" id="viewSwitch">
+  <button type="button" role="tab" data-view="chat">WhatsApp</button>
+  <button type="button" role="tab" data-view="work">Workspace</button>
+</div></nav>
+<div class="app">
+  <section class="chatcol" id="chatcol" aria-label="WhatsApp simulator"></section>
+  <section class="work" id="work" aria-label="Workspace" tabindex="-1">
+    <div class="whead" id="whead"></div>
+    <div class="kpis" id="kpis" aria-label="Key numbers"></div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Workspace sections"></div>
+    <p class="desc" id="desc"></p>
+    <div id="view" role="tabpanel" tabindex="0"></div>
+  </section>
+</div>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Lead details" aria-hidden="true" tabindex="-1"></aside>
+<dialog class="dlg" id="dlg"></dialog>
+<div class="menu" id="menu" role="menu" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+</body>
+</html>

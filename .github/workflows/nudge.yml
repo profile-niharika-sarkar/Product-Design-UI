@@ -1,0 +1,27 @@
+name: Nudge
+on:
+  push:
+    paths: ['nudge/**', '.github/workflows/nudge.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nudge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: nudge/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta
+      - name: Integration tests
+        run: |
+          npx supabase status -o env | tr -d '"' | sed -n 's/^API_URL=/SUPABASE_URL=/p; s/^PUBLISHABLE_KEY=/SUPABASE_PUBLISHABLE_KEY=/p; s/^SECRET_KEY=/SUPABASE_SECRET_KEY=/p' > .env.local
+          npm run test:integration
