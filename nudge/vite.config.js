@@ -6,6 +6,7 @@ function api() {
     let app = null;
     server.middlewares.use(async (req, res, next) => {
       if (/^\/app\/?(\?|$)/.test(req.url)) req.url = req.url.replace(/^\/app\/?/, '/app.html');
+      req.url = req.url.replace(/^\/(enquire|privacy|terms)\/?(?=\?|$)/, '/$1.html');
       if (!req.url.startsWith('/api/')) return next();
       try {
         const mode = server.config.mode;
@@ -25,5 +26,5 @@ function api() {
 export default defineConfig({
   appType: 'mpa',
   plugins: [api()],
-  build: { rollupOptions: { input: { index: 'index.html', app: 'app.html' } } },
+  build: { rollupOptions: { input: { index: 'index.html', app: 'app.html', enquire: 'enquire.html', privacy: 'privacy.html', terms: 'terms.html' } } },
 });

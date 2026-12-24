@@ -7,6 +7,10 @@ export function readEnv(e = process.env) {
     secretKey: first('SUPABASE_SECRET_KEY', 'SUPABASE_SERVICE_ROLE_KEY'),
     siteUrl: first('SITE_URL').replace(/\/+$/, ''),
     cronSecret: first('CRON_SECRET'),
+    enquiry: {
+      workspaceId: first('ENQUIRY_WORKSPACE_ID', 'WHATSAPP_WORKSPACE_ID'),
+      whatsappNumber: first('ENQUIRY_WHATSAPP_NUMBER').replace(/\D/g, ''),
+    },
     whatsapp: {
       token: first('WHATSAPP_TOKEN'), phoneNumberId: first('WHATSAPP_PHONE_NUMBER_ID'), appSecret: first('WHATSAPP_APP_SECRET'),
       verifyToken: first('WHATSAPP_VERIFY_TOKEN'), workspaceId: first('WHATSAPP_WORKSPACE_ID'),

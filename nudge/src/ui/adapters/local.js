@@ -68,6 +68,8 @@ function createLocalAdapter({ storage = globalThis.localStorage, key = 'nudge.cr
       if (!phone) throw E.validation('A WhatsApp number is required.', { field: 'phone' });
       deliver('cust:' + phone, text, { name }); scheduler.tick(); return { ok: true };
     },
+    /** Demo only: the public enquiry form writes to this browser's sample board. */
+    enquiry: data => { engine.enquire(data); return { ok: true }; },
     clock: clockOp, tick: () => scheduler.tick(),
   };
   for (const op of Object.keys(Ops.ROUTES)) if (!H[op]) throw new Error(`Local adapter is missing "${op}"`);

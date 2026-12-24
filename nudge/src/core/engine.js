@@ -40,6 +40,18 @@ function createEngine({ store, clock = Sch.createClock(), onPost = null }) {
     });
   }
 
+  /** One submission of the public enquiry form: saves the lead and tells its owner. */
+  function enquire(data) {
+    return store.transaction(() => {
+      const { contact, created } = services.enquiry(data);
+      if (contact.ownerId) post('actor:' + contact.ownerId, {
+        from: 'nudge', text: created ? `📝 New website enquiry: *${contact.name}*` : `📝 *${contact.name}* sent another enquiry`,
+        card: { title: created ? 'New lead' : 'Repeat enquiry', tone: 'acc', rows: [['Reference', data.reference], ['Details', data.summary]] },
+        actions: [{ label: 'Open lead', ui: 'open', id: contact.id }, { label: 'Remind me tomorrow', say: `remind ${contact.name} tomorrow reply to enquiry` }] });
+      return { created, contactId: contact.id };
+    });
+  }
+
   const threadView = ({ threadId, actorId }) => {
     const top = actorId && !String(actorId).startsWith('cust:') ? services.undoPeek(actorId) : null;
     return store.thread(threadId).map(m => m.undoId ? { ...m, canUndo: !!top && top.id === m.undoId } : m);
@@ -61,7 +73,7 @@ function createEngine({ store, clock = Sch.createClock(), onPost = null }) {
     thread: threadView,
     bot: ({ actorId, text, name }) => { const replies = deliver(actorId, text, { name }); scheduler.tick(); return { replies }; },
   };
-  return { store, clock, configRef, perms, services, scheduler, bot, deliver, seed, ops };
+  return { store, clock, configRef, perms, services, scheduler, bot, deliver, enquire, seed, ops };
 }
 
 /** Plain-text version of a chat message, for real WhatsApp (which has no cards or buttons). */
