@@ -1,0 +1,30 @@
+/* Enquiry, privacy and terms pages. Colours and controls come from crm.css. */
+[hidden]{display:none!important}
+body.pub{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow:auto;height:auto}
+.pub a{color:var(--acc-text)}
+.pub-hd,.pub-main,.pub-ft{width:min(720px,calc(100% - 32px));margin-inline:auto}
+.pub-hd{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.pub-hd .logo{font-size:24px;color:var(--ink);text-decoration:none}
+.pub h1{font-size:clamp(28px,5vw,40px);line-height:1.15;letter-spacing:-.02em;margin:24px 0 12px}
+.pub h2{font-size:19px;margin:28px 0 8px}
+.pub-note{background:var(--amber-soft);color:var(--amber);border-radius:10px;padding:12px 14px;margin:16px 0;font-size:14px}
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 8px;padding:0;list-style:none}
+.svc li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:6px;align-content:start}
+.svc h3{margin:0;font-size:16px}.svc p{margin:0;font-size:14px;color:var(--mute)}
+.svc button{justify-self:start}
+.pub .btn{min-height:44px;font-size:15px;padding:0 18px;cursor:pointer;text-decoration:none}
+.pub .btn.primary{color:var(--acc-ink)}
+.enq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0 32px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px)}
+.enq>*{min-width:0}
+.enq label{display:grid;gap:6px;font-size:14px;font-weight:500;align-content:start}
+.enq input,.enq select,.enq textarea{width:100%;box-sizing:border-box;min-height:44px;font:400 16px Inter,Arial,sans-serif;color:var(--ink)}
+.enq textarea{min-height:110px;resize:vertical}
+.enq .wide{grid-column:1/-1}
+.enq .check{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.enq .check input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--acc)}
+.enq .err{color:var(--red);font-size:13px;font-weight:400}
+.enq .hp{position:absolute;left:-9999px}
+.enq-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.done{background:var(--acc-soft);border-radius:14px;padding:24px;margin:16px 0 32px}
+.pub-ft{border-top:1px solid var(--line);padding:18px 0 32px;font-size:14px;display:flex;flex-wrap:wrap;gap:16px}
+@media(max-width:560px){.enq{grid-template-columns:1fr}}

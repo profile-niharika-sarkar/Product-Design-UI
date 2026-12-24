@@ -11,6 +11,7 @@ import { createWhatsApp, safeEqual } from './whatsapp.js';
 import { createWorkspaces } from './workspace.js';
 import { readArgs } from './args.js';
 import { normaliseBackup } from './restore.js';
+import { createEnquiries } from './enquiry.js';
 
 const MAX_BODY = 4_000_000;
 const SERVER_ONLY = new Set(['session', 'clock']);
@@ -20,6 +21,7 @@ export function createApp({ env = readEnv(), fetchImpl } = {}) {
   const db = () => client ||= createClient(env.supabaseUrl, env.secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const auth = createAuth(env), whatsapp = createWhatsApp(env.whatsapp, fetchImpl);
   const workspaces = createWorkspaces({ db, whatsapp });
+  const enquiries = createEnquiries({ env, db, workspaces });
 
   /* ── CRM operations ── */
   const isOwner = run => run.engine.services.actor(run.actorId).role === 'owner';
@@ -170,6 +172,7 @@ export function createApp({ env = readEnv(), fetchImpl } = {}) {
   async function route(ctx, method, path, query) {
     if (path === '/api/session' && method === 'GET') return session(ctx);
     if (path === '/api/health') return { ok: !env.missing.length, missing: env.missing, whatsapp: whatsapp.ready, cron: !!env.cronSecret };
+    if (path === '/api/enquiry' && method === 'GET') return enquiries.info();
     if (env.missing.length) throw new E.NudgeError('NETWORK', `The server is missing ${env.missing.join(', ')}.`);
 
     if (path === '/api/webhooks/whatsapp') {
@@ -188,6 +191,7 @@ export function createApp({ env = readEnv(), fetchImpl } = {}) {
       if (!body || typeof body !== 'object' || Array.isArray(body)) throw E.validation('The request must be a JSON object.');
     }
     const fixed = {
+      'POST /api/enquiry': () => enquiries.submit(ctx, body),
       'POST /api/auth/sign-up': () => auth.signUp(ctx, body), 'POST /api/auth/sign-in': () => auth.signIn(ctx, body), 'POST /api/auth/sign-out': () => auth.signOut(ctx),
       'POST /api/auth/forgot': () => auth.forgot(ctx, body), 'POST /api/auth/exchange': () => auth.exchange(ctx, body), 'POST /api/auth/password': () => auth.setPassword(ctx, body),
       'POST /api/workspace': () => createWorkspace(ctx, body), 'POST /api/workspace/join': () => joinWorkspace(ctx, body),

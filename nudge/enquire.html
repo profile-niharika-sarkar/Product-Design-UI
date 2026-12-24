@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send an enquiry · Nudge</title>
+<meta name="description" content="Tell us what you need and we will get back to you.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="module" src="/src/enquiry/page.js"></script>
+</head>
+<body class="pub">
+<header class="pub-hd"><a class="logo" href="/">nudge.</a><a href="/enquire">Enquire</a></header>
+<main class="pub-main">
+<h1>Tell us what you need</h1>
+<p>Send your requirements and choose how you want us to reply.</p>
+<p class="pub-note" id="sample" hidden>This is a test site. The services and budget ranges are samples, so send made-up details only.</p>
+<p class="pub-note" id="demo" hidden><b>Demo mode.</b> Nothing is sent to anyone. Your entry is added to the sample board in this browser only, so use made-up details.</p>
+<ul class="svc" id="services" aria-label="Services"></ul>
+<noscript><p class="pub-note">The enquiry form needs JavaScript.</p></noscript>
+<form class="enq" id="form" novalidate>
+  <label>Full name<input name="name" autocomplete="name" maxlength="80" required></label>
+  <label>WhatsApp number<input name="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" maxlength="24" required></label>
+  <label>Email address<input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+  <label>Business name (optional)<input name="business" autocomplete="organization" maxlength="80"></label>
+  <label>Service of interest<select name="service" required></select></label>
+  <label>Budget range<select name="budget" required></select></label>
+  <label>Expected start<select name="start" required></select></label>
+  <label>Preferred way to reply<select name="channel" required></select></label>
+  <label class="wide">Project requirements<textarea name="requirements" maxlength="500" required></textarea></label>
+  <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+  <label class="check wide"><input type="checkbox" name="consent" required><span>You may contact me about this enquiry by WhatsApp, email or phone.</span></label>
+  <label class="check wide"><input type="checkbox" name="privacy" required><span>I have read the <a href="/privacy" target="_blank">privacy policy</a>.</span></label>
+  <p class="err wide" id="formError" role="alert" hidden></p>
+  <div class="enq-actions wide">
+    <button class="btn primary" id="send" type="submit">Send enquiry</button>
+    <a class="btn" id="chat" target="_blank" rel="noopener" hidden>Contact on WhatsApp</a>
+    <button class="btn" id="fill" type="button" hidden>Fill with sample details</button>
+  </div>
+</form>
+<div class="done" id="done" role="status" tabindex="-1" hidden>
+  <h2 id="doneTitle">Enquiry received</h2>
+  <p id="doneText"></p>
+  <p class="enq-actions"><a class="btn primary" id="handoff" target="_blank" rel="noopener" hidden>Continue on WhatsApp</a><a class="btn" id="seeBoard" href="/#workspace" hidden>See it on the demo board</a></p>
+</div>
+</main>
+<footer class="pub-ft"><a href="/">Home</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms</a></footer>
+</body>
+</html>

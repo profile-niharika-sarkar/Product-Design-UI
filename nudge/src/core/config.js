@@ -19,7 +19,8 @@ const DEFAULT_CONFIG = deepFreeze({
   timezone: '',   // IANA name such as Asia/Kolkata; empty means the device's own zone (browser demo)
   stages: [
     { id: 'new', label: 'New', type: 'open' }, { id: 'contacted', label: 'Contacted', type: 'open' },
-    { id: 'quoted', label: 'Quoted', type: 'open' }, { id: 'negotiating', label: 'Negotiating', type: 'open' },
+    { id: 'qualified', label: 'Qualified', type: 'open' },
+    { id: 'quoted', label: 'Proposal Sent', type: 'open' }, { id: 'negotiating', label: 'Negotiation', type: 'open' },
     { id: 'won', label: 'Won', type: 'won' }, { id: 'lost', label: 'Lost', type: 'lost' },
   ],
   lostReasons: ['Price', 'Timing', 'Went elsewhere', 'No response', 'Other'],

@@ -192,3 +192,17 @@ describe('WhatsApp and the schedule', () => {
     expect(sent).toEqual([]); expect((await b.get('/api/outbox')).body.items[0].status).toBe('simulated');
   });
 });
+
+describe('public enquiry form', () => {
+  it('saves a lead without sign-in, merges repeats and limits one sender', async () => {
+    const owner = await setup('Enq');
+    const workspaceId = (await owner.get('/api/team/invite')).body.workspaceId;
+    const form = createApp({ env: { ...base, enquiry: { workspaceId, whatsappNumber: '' } } });
+    const visitor = browser(form), ip = { 'x-forwarded-for': `10.0.0.${Math.floor(Math.random() * 250)}-${run}` };
+    const body = { name: 'Test Visitor', phone: '+91 90000 00002', email: 'v@example.com', service: 'website', budget: 'Not sure yet', start: 'Just exploring', channel: 'Email', requirements: 'A made-up requirement.', consent: true, privacy: true };
+    const send = () => visitor.call('POST', '/api/enquiry', body, ip);
+    for (let i = 0; i < 5; i++) expect((await send()).body.reference).toMatch(/^NDG-/);
+    expect((await send()).status).toBe(429);
+    expect((await leads(owner)).filter(l => l.phone === '+919000000002')).toHaveLength(1);
+  });
+});

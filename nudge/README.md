@@ -48,6 +48,14 @@ If you use Vercel's Supabase integration, it adds the Supabase variables for you
 
 **5. Check.** `https://YOUR-APP/api/health` should say `"ok": true`. Open `/app`, create an account and a workspace.
 
+### Enquiry form
+
+`/enquire` starts in demo mode: it saves to the sample board in the visitor's browser and sends nothing. To take real enquiries:
+
+1. Run `npm run db:push` to add the `enquiries` table.
+2. Set `ENQUIRY_WORKSPACE_ID` (in the app under **Team**) and, for the WhatsApp buttons, `ENQUIRY_WHATSAPP_NUMBER`. Redeploy.
+3. Replace the sample services in `src/enquiry/schema.js`, set `SAMPLE` to `false`, and finish the drafts in `privacy.html` and `terms.html`.
+
 ### Connect WhatsApp
 
 Until this is done, Nudge records each message as “Not sent · WhatsApp not connected”.

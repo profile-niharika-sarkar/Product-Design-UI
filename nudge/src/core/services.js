@@ -124,6 +124,27 @@ function createServices({ store, clock, configRef, perms }) {
     });
   }
 
+  /**
+   * A lead from the public enquiry form. A known number adds to the existing lead instead of creating another,
+   * and nothing the visitor typed overwrites what the team already has. No undo entry: nobody here typed it.
+   */
+  function enquiry({ reference, name, phone, source, summary, details } = {}) {
+    const now = clock.now(), who = { id: 'cust:' + phone, role: 'customer', name: cleanName(name) };
+    return store.transaction(() => {
+      let c = store.contactByPhone(phone), created = false;
+      if (!c) {
+        const owner = team().find(t => t.role === 'owner') || team()[0];
+        c = store.putContact({ id: uid('c'), name: who.name, phone, value: 0, stage: firstOpen().id, ownerId: owner ? owner.id : null, source, createdAt: now, updatedAt: now, lastTouchAt: now, stageAt: now, lastInboundAt: null, lostReason: null, wonAt: null, closedAt: null });
+        created = true;
+        event(who, c, 'created', `New ${source.toLowerCase()} enquiry ${reference}`);
+      } else {
+        c = store.putContact({ ...c, updatedAt: now, lastTouchAt: now });
+      }
+      event(who, c, 'note', summary.slice(0, 1000), details);
+      return { contact: c, created };
+    });
+  }
+
   function updateLead(actorId, { id, name, phone, value, ownerId } = {}) {
     const actor = actorOf(actorId); perms.assertCan(actor, 'lead.update');
     const c = mustContact(id), patch = {};
@@ -392,7 +413,22 @@ function createServices({ store, clock, configRef, perms }) {
         const mineAll = all.filter(c => c.ownerId === t.id), open = mineAll.filter(c => c.stageType === 'open');
         return { id: t.id, name: t.name, role: t.role, open: open.length, pipeline: open.reduce((s, c) => s + c.value, 0), won: mineAll.filter(c => c.stageType === 'won').reduce((s, c) => s + c.value, 0), overdue: open.filter(c => c.overdue).length };
       });
+      // How far each lead ever got: its stage now, or any stage it was moved to before.
+      const order = cfg().stages.filter(s => s.type !== 'lost').map(s => s.id), deepest = new Map();
+      const reach = (id, stageId) => deepest.set(id, Math.max(deepest.get(id) || 0, order.indexOf(stageId)));
+      all.forEach(c => reach(c.id, c.stage));
+      store.events().forEach(e => { if (e.contactId && e.data && e.data.to) reach(e.contactId, e.data.to); });
+      const conversion = cfg().stages.filter(s => s.type !== 'lost').slice(1).map(st => {
+        const count = all.filter(c => (deepest.get(c.id) || 0) >= order.indexOf(st.id)).length;
+        return { label: st.label, count, rate: all.length ? count / all.length : null };
+      });
+      const weekly = Array.from({ length: 8 }, (_, i) => { const to = now - (7 - i) * 7 * W.DAY, from = to - 7 * W.DAY; return { from: from + W.DAY, count: all.filter(c => c.createdAt > from && c.createdAt <= to).length }; });
+      const monthKey = t => W.dayKey(t).slice(0, 7);
+      const months = [monthKey(now)];
+      while (months.length < 6) { const [y, m] = months[0].split('-').map(Number); months.unshift(m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`); }
+      const revenue = months.map(month => ({ month, value: won.filter(c => c.wonAt && monthKey(c.wonAt) === month).reduce((s, c) => s + c.value, 0) }));
       return {
+        conversion, weekly, revenue,
         funnel,
         won30: { count: won30.length, value: won30.reduce((s, c) => s + c.value, 0) },
         lost30: { count: lost30.length, value: lost30.reduce((s, c) => s + c.value, 0) },
@@ -422,7 +458,7 @@ function createServices({ store, clock, configRef, perms }) {
 
   return {
     // commands
-    addLead, inbound, updateLead, moveStage, addNote, scheduleReminder, rescheduleReminder, snoozeReminder, completeReminder, deleteLead, undo, updateConfig,
+    addLead, inbound, enquiry, updateLead, moveStage, addNote, scheduleReminder, rescheduleReminder, snoozeReminder, completeReminder, deleteLead, undo, updateConfig,
     exportCsv, backup, restore, clearUndo,
     // queries
     board, leads, kpis, followUps, outbox: outboxQuery, insights, activity, leadDetail, directory, undoPeek, enrich,
