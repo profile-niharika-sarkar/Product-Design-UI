@@ -54,9 +54,35 @@ export const skills: Skill[] = [
         explanation:
           'A readiness probe decides whether a pod should receive traffic. A liveness probe decides whether its container should be restarted. Mixing them up can turn a slow start into a restart loop.',
       },
+      {
+        id: 'resources',
+        skillId: 'kubernetes',
+        name: 'Requests and limits',
+        explanation:
+          'A request is what the scheduler reserves for a container when it chooses a node. A limit is the most it may use. Going over a memory limit gets the container killed; reaching a CPU limit only slows it down.',
+      },
     ],
   },
-  { id: 'docker', name: 'Docker', concepts: [] },
+  {
+    id: 'docker',
+    name: 'Docker',
+    concepts: [
+      {
+        id: 'container-process',
+        skillId: 'docker',
+        name: 'The main process',
+        explanation:
+          'A container runs one main process, chosen by the image’s `ENTRYPOINT` and `CMD`. The container stops when that process ends, even if nothing went wrong.',
+      },
+      {
+        id: 'image-layers',
+        skillId: 'docker',
+        name: 'Image layers',
+        explanation:
+          'An image is a stack of read-only layers, one for each instruction that changed files. Unchanged layers are shared between images and reused by later builds.',
+      },
+    ],
+  },
   { id: 'linux', name: 'Linux', concepts: [] },
   {
     id: 'networking',

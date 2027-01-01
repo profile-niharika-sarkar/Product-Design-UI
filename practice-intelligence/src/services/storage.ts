@@ -1,3 +1,4 @@
+import { findPath } from '@/data/paths';
 import { defaultPreferences, personaIds, personas, startingState } from '@/data/personas';
 import type { LearnerState, PersistedState } from '@/types';
 
@@ -40,6 +41,10 @@ export function save(state: PersistedState, storage: () => Storage = () => local
   }
 }
 
+/** Undefined if the path no longer exists. */
+const savedPath = ({ learner }: Record<string, unknown>) =>
+  isRecord(learner) && typeof learner.activePathId === 'string' ? findPath(learner.activePathId)?.id : undefined;
+
 function parse(data: unknown): PersistedState {
   if (!isRecord(data) || (data.version !== VERSION && data.version !== 1) || !isRecord(data.learners)) throw new Error('Unexpected shape');
   const learners: PersistedState['learners'] = {};
@@ -50,8 +55,8 @@ function parse(data: unknown): PersistedState {
     learners[id] = {
       // Version 1 was saved before learners had any history.
       ...(data.version === 1 ? startingState(id) : (saved as unknown as LearnerState)),
-      // Persona details come from code. New preferences get their default.
-      learner: personas[id].learner,
+      // Persona details come from code, except the path the learner chose. New preferences get their default.
+      learner: { ...personas[id].learner, activePathId: savedPath(saved) ?? personas[id].learner.activePathId },
       baseline: personas[id].baseline,
       preferences: { ...defaultPreferences(id), ...(isRecord(saved.preferences) ? saved.preferences : {}) },
     };

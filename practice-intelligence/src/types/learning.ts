@@ -21,6 +21,7 @@ export interface LearningPath {
   id: string;
   title: string;
   description: string;
+  level: Level;
   modules: Module[];
 }
 

@@ -4,6 +4,7 @@ import type { LearningPath } from '@/types';
 export const kubernetesPath: LearningPath = {
   id: 'kubernetes',
   title: 'Kubernetes for working engineers',
+  level: 'beginner',
   description: 'From your first pod to applications that stay up, with practice at each step that matters.',
   modules: [
     {
@@ -318,11 +319,3 @@ export const kubernetesPath: LearningPath = {
     },
   ],
 };
-
-export const paths = [kubernetesPath];
-export const findPath = (id: string) => paths.find((path) => path.id === id) ?? kubernetesPath;
-
-export const lessonsIn = (path: LearningPath) => path.modules.flatMap((module) => module.lessons.map((lesson) => ({ module, lesson })));
-export const allLessons = paths.flatMap(lessonsIn);
-export const findLesson = (id: string | undefined) => allLessons.find(({ lesson }) => lesson.id === id);
-export const lessonPath = (moduleId: string, lessonId: string) => `/learning/${moduleId}/${lessonId}`;

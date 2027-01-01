@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { ButtonLink, ProgressBar } from '@/components/ui';
 import { findChallenge } from '@/data/challenges';
-import { lessonPath } from '@/data/kubernetesPath';
+import { lessonPath } from '@/data/paths';
 import { nextAction, pathProgress } from '@/services/progress';
 import type { LearnerState, Recommendation } from '@/types';
 

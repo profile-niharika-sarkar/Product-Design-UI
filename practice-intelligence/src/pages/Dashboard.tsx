@@ -4,7 +4,8 @@ import { PendingChallenges } from '@/components/dashboard/PendingChallenges';
 import { QuickActions } from '@/components/dashboard/QuickActions';
 import { RecentAchievements } from '@/components/dashboard/RecentAchievements';
 import { RecommendedChallenge } from '@/components/dashboard/RecommendedChallenge';
-import { SkillSummary } from '@/components/dashboard/SkillSummary';
+import { RecentActivity } from '@/components/dashboard/RecentActivity';
+import { SkillCards } from '@/components/dashboard/SkillCards';
 import { WeeklyActivity } from '@/components/dashboard/WeeklyActivity';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { useNow } from '@/hooks/useNow';
@@ -31,7 +32,8 @@ export function Dashboard() {
         <RecommendedChallenge recommendation={recommended} />
         <PendingChallenges state={state} recommendedId={recommended?.challengeId} />
         <WeeklyActivity state={state} now={now} />
-        <SkillSummary state={state} />
+        <RecentActivity state={state} now={now} />
+        <SkillCards state={state} now={now} />
         <RecentAchievements state={state} now={now} />
         <QuickActions />
       </div>

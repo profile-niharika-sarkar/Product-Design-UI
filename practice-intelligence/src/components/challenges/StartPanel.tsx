@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Alert, Button, ButtonLink, Card, ConfirmDialog, DifficultyBadge, Modal, StatusBadge } from '@/components/ui';
 import { findChallenge } from '@/data/challenges';
-import { findLesson, lessonPath } from '@/data/kubernetesPath';
+import { findLesson, lessonPath } from '@/data/paths';
 import { skillName } from '@/data/skills';
 import { useNow } from '@/hooks/useNow';
 import { useLearner, useStore } from '@/hooks/useStore';

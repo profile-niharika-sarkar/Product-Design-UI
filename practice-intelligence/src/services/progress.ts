@@ -1,6 +1,6 @@
 import { findChallenge } from '@/data/challenges';
-import { findLesson, findPath, lessonsIn } from '@/data/kubernetesPath';
-import type { ActivityEvent, Attempt, ChallengeSummary, LearnerState, Lesson, Module } from '@/types';
+import { findLesson, findPath, lessonsIn, paths } from '@/data/paths';
+import type { ActivityEvent, Attempt, ChallengeSummary, LearnerState, LearningPath, Lesson, Module } from '@/types';
 import { dayKey, daysBefore } from '@/utils/dates';
 
 export type PathLesson = { module: Module; lesson: Lesson };
@@ -14,8 +14,11 @@ export const attemptsIn = (events: ActivityEvent[]): Attempt[] =>
 export const completedChallengeIds = (events: ActivityEvent[]) =>
   new Set(attemptsIn(events).flatMap((attempt) => (attempt.outcome === 'completed' ? [attempt.challengeId] : [])));
 
-export function pathProgress({ learner, events }: Pick<LearnerState, 'learner' | 'events'>) {
-  const path = findPath(learner.activePathId);
+/** Progress on the learner's current path, or on any other. */
+export function pathProgress(
+  { learner, events }: Pick<LearnerState, 'learner' | 'events'>,
+  path: LearningPath = findPath(learner.activePathId) ?? paths[0]!,
+) {
   const done = completedLessonIds(events);
   const lessons = lessonsIn(path);
   return {
@@ -29,7 +32,7 @@ export function pathProgress({ learner, events }: Pick<LearnerState, 'learner' |
 
 /** The unfinished lesson after this one, wrapping round so that skipped lessons are still offered. */
 export function nextLessonAfter(lessonId: string, state: Pick<LearnerState, 'learner' | 'events'>): PathLesson | undefined {
-  const { path, done } = pathProgress(state);
+  const { path, done } = pathProgress(state, findLesson(lessonId)?.path);
   const lessons = lessonsIn(path);
   const index = lessons.findIndex(({ lesson }) => lesson.id === lessonId);
   return [...lessons.slice(index + 1), ...lessons.slice(0, index)].find(({ lesson }) => !done.has(lesson.id));
@@ -38,10 +41,13 @@ export function nextLessonAfter(lessonId: string, state: Pick<LearnerState, 'lea
 /** Offered at the end of a completed lesson but not solved yet, most recent lesson first. */
 export function pendingChallenges(events: ActivityEvent[]): { challenge: ChallengeSummary; lessonId: string }[] {
   const solved = completedChallengeIds(events);
-  const lessons = findCompletedLessons(events);
-  return lessons.flatMap((lesson) => {
+  const offered = new Set<string>();
+  return findCompletedLessons(events).flatMap((lesson) => {
     const challenge = findChallenge(lesson.practiceChallengeId);
-    return challenge && !solved.has(challenge.id) ? [{ challenge, lessonId: lesson.id }] : [];
+    // Two lessons can lead to the same challenge.
+    if (!challenge || solved.has(challenge.id) || offered.has(challenge.id)) return [];
+    offered.add(challenge.id);
+    return [{ challenge, lessonId: lesson.id }];
   });
 }
 

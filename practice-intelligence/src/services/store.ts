@@ -1,4 +1,4 @@
-import { findLesson } from '@/data/kubernetesPath';
+import { findLesson, findPath } from '@/data/paths';
 import { startingState } from '@/data/personas';
 import { abandonSession, startSession } from './sessions';
 import type { LearnerState, PersistedState, PersonaId, Preferences } from '@/types';
@@ -7,6 +7,7 @@ export type StoreAction =
   | { type: 'sign-in'; personaId: PersonaId }
   | { type: 'sign-out' }
   | { type: 'set-preferences'; changes: Partial<Preferences> }
+  | { type: 'set-path'; pathId: string }
   | { type: 'complete-lesson'; lessonId: string; at: string }
   | { type: 'undo-lesson'; lessonId: string }
   | { type: 'start-challenge'; challengeId: string; at: string }
@@ -39,6 +40,8 @@ function reduceLearner(
   switch (action.type) {
     case 'set-preferences':
       return { ...learner, preferences: { ...learner.preferences, ...action.changes } };
+    case 'set-path':
+      return findPath(action.pathId) ? { ...learner, learner: { ...learner.learner, activePathId: action.pathId } } : learner;
     case 'complete-lesson': {
       const found = findLesson(action.lessonId);
       const already = learner.events.some((event) => event.kind === 'lesson-completed' && event.lessonId === action.lessonId);

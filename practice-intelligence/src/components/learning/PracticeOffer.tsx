@@ -2,7 +2,7 @@ import { ArrowRight, Undo2 } from 'lucide-react';
 import type { Ref } from 'react';
 import { ChallengeMeta } from '@/components/challenges/ChallengeMeta';
 import { Button, ButtonLink } from '@/components/ui';
-import { lessonPath } from '@/data/kubernetesPath';
+import { lessonPath } from '@/data/paths';
 import type { PathLesson } from '@/services/progress';
 import type { ChallengeSummary } from '@/types';
 
@@ -47,7 +47,7 @@ export function PracticeOffer({ challenge, solved, next, onUndo, headingRef }: P
           {challenge
             ? `You have already solved “${challenge.title}”.`
             : next
-              ? 'This lesson has no challenge of its own. Later ones build on it.'
+              ? 'This lesson has no challenge of its own.'
               : 'Challenges are the best way to keep it fresh.'}
         </p>
       )}

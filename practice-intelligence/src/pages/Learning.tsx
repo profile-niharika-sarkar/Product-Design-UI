@@ -1,14 +1,30 @@
 import { ArrowRight } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { LessonRow } from '@/components/learning/LessonRow';
-import { ButtonLink, Card, Disclosure, ProgressBar, StatusBadge } from '@/components/ui';
-import { lessonPath } from '@/data/kubernetesPath';
-import { useLearner } from '@/hooks/useStore';
+import { PathCards } from '@/components/learning/PathCards';
+import { Button, ButtonLink, Card, Disclosure, ProgressBar, StatusBadge } from '@/components/ui';
+import { findPath, lessonPath, paths } from '@/data/paths';
+import { useLearner, useStore } from '@/hooks/useStore';
 import { pathProgress } from '@/services/progress';
 import { duration } from '@/utils/dates';
 
 export function Learning() {
-  const { path, done, completed, total, next } = pathProgress(useLearner());
+  const state = useLearner();
+  const { dispatch } = useStore();
+  const [params] = useSearchParams();
+  const { path, done, completed, total, next } = pathProgress(state, findPath(params.get('path')));
+  const current = path.id === state.learner.activePathId;
+  // Choosing a path swaps the page's content without leaving it, so go to the top as a new page would.
+  const shown = useRef(path.id);
+  useEffect(() => {
+    if (shown.current === path.id) return;
+    shown.current = path.id;
+    window.scrollTo(0, 0);
+    document.getElementById('main')?.focus({ preventScroll: true });
+  }, [path.id]);
+
   const minutesLeft = path.modules
     .flatMap((module) => module.lessons)
     .reduce((sum, lesson) => sum + (done.has(lesson.id) ? 0 : lesson.minutes), 0);
@@ -20,7 +36,11 @@ export function Learning() {
         documentTitle="My Learning"
         description={path.description}
         actions={
-          next ? (
+          next && !current ? (
+            <Button variant="primary" onClick={() => dispatch({ type: 'set-path', pathId: path.id })}>
+              Make this my current path
+            </Button>
+          ) : next ? (
             <ButtonLink to={lessonPath(next.module.id, next.lesson.id)} variant="primary" iconEnd={ArrowRight}>
               Continue: {next.lesson.title}
             </ButtonLink>
@@ -38,6 +58,9 @@ export function Learning() {
           max={total}
           valueText={`${completed} of ${total} lessons`}
         />
+        <a href="#paths" className="tap-target mt-3 inline-block rounded-sm text-muted underline underline-offset-4 hover:text-ink">
+          See all {paths.length} paths
+        </a>
       </div>
       <ol className="grid gap-6 lg:grid-cols-2">
         {path.modules.map((module) => {
@@ -70,6 +93,7 @@ export function Learning() {
           );
         })}
       </ol>
+      <PathCards state={state} shownId={path.id} />
     </>
   );
 }

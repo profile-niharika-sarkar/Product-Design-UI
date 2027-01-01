@@ -1,5 +1,5 @@
 import { challenges } from '@/data/challenges';
-import { findLesson } from '@/data/kubernetesPath';
+import { findLesson } from '@/data/paths';
 import { skillName } from '@/data/skills';
 import type { Attempt, ChallengeSummary, LearnerState, Level, Recommendation, RecommendationFactor } from '@/types';
 import { relativeDay } from '@/utils/dates';

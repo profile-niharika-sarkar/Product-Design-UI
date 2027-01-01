@@ -24,6 +24,15 @@ describe('saved state', () => {
     expect(load(storage)).toEqual({ state });
   });
 
+  it('remembers the chosen path, unless it no longer exists', () => {
+    const storage = memory();
+    const state = reduce(reduce(emptyState(), { type: 'sign-in', personaId: 'beginner' }), { type: 'set-path', pathId: 'containers' });
+    save(state, storage);
+    expect(load(storage)).toEqual({ state });
+    storage().setItem(STORAGE_KEY, JSON.stringify(state).replace('"containers"', '"gone"'));
+    expect(load(storage).state.learners.beginner!.learner.activePathId).toBe('kubernetes');
+  });
+
   it.each(['not json', 'null', '[]', '{"version":99,"learners":{}}', '{"version":1,"learners":{"beginner":{}}}'])(
     'falls back safely on %s',
     (raw) => {

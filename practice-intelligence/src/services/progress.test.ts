@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { challenges, findChallenge } from '@/data/challenges';
-import { allLessons } from '@/data/kubernetesPath';
+import { allLessons, paths } from '@/data/paths';
 import { startingState } from '@/data/personas';
 import { findConcept } from '@/data/skills';
 import type { ActivityEvent, Attempt, LearnerState, PersistedState } from '@/types';
 import { achievements } from './achievements';
 import { activityByDay, nextAction, nextLessonAfter, pathProgress, pendingChallenges, streak, totalMinutes } from './progress';
 import { recommend } from './recommendations';
-import { skillLevels } from './skills';
+import { daysBefore } from '@/utils/dates';
+import { skillLevels, skillProgress } from './skills';
 import { reduce } from './store';
 
 const now = new Date(2027, 2, 29, 21, 0); // The day after clocks change in Europe.
@@ -87,6 +88,42 @@ describe('path and next action', () => {
 
   it('offers skipped lessons after the last one', () => {
     expect(nextLessonAfter('probes', maya)?.lesson.id).toBe('services');
+  });
+});
+
+describe('choosing a path', () => {
+  const state: PersistedState = { version: 2, signedInAs: 'beginner', learners: { beginner: maya } };
+
+  it('changes what comes next and keeps lessons already finished', () => {
+    const switched = reduce(state, { type: 'set-path', pathId: 'containers' }).learners.beginner!;
+    expect(pathProgress(switched)).toMatchObject({ completed: 0, total: 4, next: { lesson: { id: 'images-and-containers' } } });
+    expect(pathProgress(switched, paths[0]).completed).toBe(7);
+    expect(reduce(state, { type: 'set-path', pathId: 'nope' })).toEqual(state);
+  });
+
+  it('stays within a lesson’s own path, whichever one is current', () => {
+    expect(nextLessonAfter('exit-codes', maya)?.lesson.id).toBe('pending-pods');
+    expect(pathProgress(daniel)).toMatchObject({ completed: 1, total: 6, next: { lesson: { id: 'exit-codes' } } });
+  });
+
+  it('lists a challenge once when two lessons lead to it', () => {
+    const ids = pendingChallenges(withEvents(maya, lesson('exit-codes')).events).map((item) => item.challenge.id);
+    expect(ids).toEqual(['crash-loop', 'scale-for-the-sale']);
+  });
+});
+
+describe('skill cards', () => {
+  const since = daysBefore(now, 30);
+  it('show levels, gains and solved challenges that agree with the history', () => {
+    const rows = skillProgress(maya.baseline, maya.events, since);
+    expect(rows[0]).toMatchObject({ id: 'networking', level: 31, gained: 0, solved: 0 });
+    expect(rows.find((row) => row.id === 'kubernetes')).toMatchObject({ level: 42, gained: 4, solved: 1 });
+    // The same challenge solved twice is one challenge.
+    expect(rows.find((row) => row.id === 'docker')!.solved).toBe(1);
+  });
+
+  it('count only recent gains', () => {
+    expect(skillProgress(maya.baseline, maya.events, now).every((row) => row.gained === 0)).toBe(true);
   });
 });
 

@@ -1,13 +1,13 @@
 import { Flame } from 'lucide-react';
 import { Card } from '@/components/ui';
-import { completedChallengeIds, pathProgress, pendingChallenges, streak } from '@/services/progress';
+import { completedChallengeIds, completedLessonIds, pendingChallenges, streak } from '@/services/progress';
 import type { LearnerState } from '@/types';
 import { plural } from '@/utils/dates';
 
 export function Highlights({ state, now }: { state: LearnerState; now: Date }) {
   const { days, activeToday } = streak(state.events, now);
   const rows = [
-    ['Lessons completed', pathProgress(state).completed],
+    ['Lessons completed', completedLessonIds(state.events).size],
     ['Challenges completed', completedChallengeIds(state.events).size],
     ['Challenges pending', pendingChallenges(state.events).length],
   ] as const;

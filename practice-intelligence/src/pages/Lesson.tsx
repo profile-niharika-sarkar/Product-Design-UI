@@ -7,7 +7,7 @@ import { PracticeOffer } from '@/components/learning/PracticeOffer';
 import { CodeBlock } from '@/components/terminal/Terminal';
 import { Button, Disclosure, RichText } from '@/components/ui';
 import { findChallenge } from '@/data/challenges';
-import { findLesson } from '@/data/kubernetesPath';
+import { findLesson } from '@/data/paths';
 import { findConcept } from '@/data/skills';
 import { useLearner, useStore } from '@/hooks/useStore';
 import { completedChallengeIds, nextLessonAfter, pathProgress } from '@/services/progress';
@@ -21,10 +21,10 @@ export function LessonPage() {
   return found && found.module.id === moduleId ? <LessonView key={lessonId} {...found} /> : <NotFound />;
 }
 
-function LessonView({ module, lesson }: NonNullable<ReturnType<typeof findLesson>>) {
+function LessonView({ path, module, lesson }: NonNullable<ReturnType<typeof findLesson>>) {
   const state = useLearner();
   const { dispatch } = useStore();
-  const { done, next } = pathProgress(state);
+  const { done, next } = pathProgress(state, path);
   const complete = done.has(lesson.id);
   const offer = useRef<HTMLHeadingElement>(null);
   const finish = useRef<HTMLButtonElement>(null);
@@ -48,7 +48,7 @@ function LessonView({ module, lesson }: NonNullable<ReturnType<typeof findLesson
   return (
     <div className="gap-12 lg:grid lg:grid-cols-[minmax(0,1fr)_320px]">
       <article>
-        <PageHeader title={lesson.title} description={`${module.title} · ${lesson.minutes} min`} />
+        <PageHeader title={lesson.title} description={`${path.title} · ${lesson.minutes} min`} />
         <div className="grid max-w-[68ch] grid-cols-1 gap-6">
           {lesson.body.map((block, index) => (
             <Block key={index} block={block} />

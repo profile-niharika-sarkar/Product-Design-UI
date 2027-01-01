@@ -1,7 +1,7 @@
 import type { ActivityEvent, HintLevel, PersonaId } from '@/types';
 import { daysBefore } from '@/utils/dates';
 import { hintCost, scoring } from '@/services/scoring';
-import { findLesson } from './kubernetesPath';
+import { findLesson } from './paths';
 
 interface SeedAttempt {
   day: number;
@@ -60,6 +60,7 @@ const seeds: Record<PersonaId, Seed> = {
       [12, 'labels'],
       [6, 'services'],
       [5, 'cluster-dns'],
+      [4, 'triage'],
     ],
     attempts: [
       { day: 27, challengeId: 'disk-full', score: 96, minutes: 8 },

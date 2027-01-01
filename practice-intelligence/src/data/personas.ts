@@ -27,7 +27,7 @@ export const personas: Record<PersonaId, Persona> = {
       role: 'Cloud engineer, joining the on-call rota',
       level: 'intermediate',
       goal: 'Handle production failures alone',
-      activePathId: 'kubernetes',
+      activePathId: 'troubleshooting',
     },
     summary: 'Comfortable on the command line. Wants realistic faults and no interruptions.',
     proactiveHints: false,

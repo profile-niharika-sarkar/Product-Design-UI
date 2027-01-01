@@ -1,6 +1,6 @@
 import { Circle, CircleCheck, CircleDot, Target } from 'lucide-react';
 import { Link } from 'react-router';
-import { lessonPath } from '@/data/kubernetesPath';
+import { lessonPath } from '@/data/paths';
 import type { Lesson } from '@/types';
 import { cx } from '@/utils/cx';
 
