@@ -1,10 +1,11 @@
-import { ChartColumn, Trophy } from 'lucide-react';
+import { ChartColumn } from 'lucide-react';
 import { lazy } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { ToastProvider } from '@/components/ui';
 import { StoreProvider } from '@/hooks/useStore';
+import { Assessment } from '@/pages/Assessment';
 import { ChallengeBriefing } from '@/pages/ChallengeBriefing';
 import { Challenges } from '@/pages/Challenges';
 import { Dashboard } from '@/pages/Dashboard';
@@ -19,6 +20,7 @@ import { Settings } from '@/pages/Settings';
 // These bring the simulator with them, so they load when first opened.
 const Playground = lazy(() => import('@/pages/Playground'));
 const Lab = lazy(() => import('@/pages/Lab'));
+const Result = lazy(() => import('@/pages/Result'));
 const Assistant = lazy(() => import('@/pages/Assistant'));
 const DesignSystem = lazy(() => import('@/pages/DesignSystem'));
 
@@ -32,22 +34,12 @@ const router = createBrowserRouter([
       { path: '/learning/:moduleId/:lessonId', element: <LessonPage /> },
       { path: '/challenges', element: <Challenges /> },
       { path: '/challenges/:challengeId/play', element: <Playground /> },
+      { path: '/challenges/:challengeId/result/:attemptId', element: <Result /> },
       { path: '/challenges/:challengeId', element: <ChallengeBriefing /> },
       { path: '/labs', element: <Labs /> },
       { path: '/labs/:labId', element: <Lab /> },
       { path: '/assistant', element: <Assistant /> },
-      {
-        path: '/assessment',
-        element: (
-          <Planned
-            title="Skill Assessment"
-            description="What you have shown you can do, and where the gaps are."
-            icon={Trophy}
-            phase={7}
-            contents={['Levels for six skills', 'Knowledge gaps and how to close them']}
-          />
-        ),
-      },
+      { path: '/assessment', element: <Assessment /> },
       {
         path: '/analytics',
         element: (

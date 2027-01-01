@@ -59,4 +59,5 @@ export const scaleForTheSale: Scenario = {
     'files-match': (environment) => podsOf(environment).length > 0 && fileMatchesCluster('checkout.yaml', environment),
   },
   errors: [imageGuide(), crashGuide(), endpointsGuide(), manifestGuide],
+  planted: [],
 };

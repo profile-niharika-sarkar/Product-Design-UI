@@ -75,4 +75,5 @@ export const crashLoop: Scenario = {
     endpointsGuide(),
     manifestGuide,
   ],
+  planted: ['missing-setting'],
 };

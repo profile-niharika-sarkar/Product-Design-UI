@@ -23,6 +23,7 @@ export function relativeDay(iso: string, now: Date): string {
 
 export function duration(minutes: number): string {
   const whole = Math.round(minutes);
+  if (whole === 0 && minutes > 0) return 'under 1 min';
   if (whole < 60) return `${whole} min`;
   const rest = whole % 60;
   return rest ? `${Math.floor(whole / 60)} h ${rest} min` : `${Math.floor(whole / 60)} h`;

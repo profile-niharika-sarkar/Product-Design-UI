@@ -80,4 +80,5 @@ export const releaseNeverLive: Scenario = {
     crashGuide(),
     manifestGuide,
   ],
+  planted: ['image-tag', 'service-selector'],
 };

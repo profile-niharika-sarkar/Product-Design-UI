@@ -17,6 +17,10 @@ export const conceptTopics: Record<string, { aliases: string[]; command: string 
   'image-layers': { aliases: ['layer', 'image layer', 'build cache', 'dockerfile'], command: 'docker history <image>' },
   labels: { aliases: ['label', 'selector'], command: 'kubectl get pods --show-labels' },
   services: { aliases: ['service', 'endpoint', 'clusterip', 'nodeport', 'load balancer'], command: 'kubectl get endpoints' },
+  'disk-usage': { aliases: ['disk', 'disk space', 'no space left'], command: 'df -h' },
+  permissions: { aliases: ['permission', 'file permission', 'chmod', 'permission denied'], command: 'ls -l' },
+  subnets: { aliases: ['subnet', 'nat gateway', 'vpc'], command: 'aws ec2 describe-route-tables' },
+  pipelines: { aliases: ['pipeline', 'ci/cd', 'cicd', 'continuous integration'], command: 'env | sort' },
   'cluster-dns': { aliases: ['dns', 'service name', 'hostname'], command: 'curl <service>' },
 };
 

@@ -35,6 +35,8 @@ export interface Criterion {
   label: string;
   /** A command with which the learner can confirm it themselves. */
   verifyWith: string;
+  /** What a failed check means, without saying how to fix it. Playable challenges have one for each. */
+  ifNot?: string;
 }
 
 /** The behaviour half, for playable challenges and labs. */
@@ -44,6 +46,8 @@ export interface Scenario {
   /** Keyed by criterion id. Checks look at the state of the environment, never at what was typed. */
   checks: Record<string, (environment: Environment) => boolean>;
   errors: ErrorGuide[];
+  /** Ids of the faults built into the challenge, as opposed to ones a learner can cause. Diagnosis is scored on these. */
+  planted: string[];
 }
 
 export type ErrorClass = 'image' | 'configuration' | 'networking' | 'syntax' | 'runtime';
@@ -91,6 +95,8 @@ export interface ChallengeSession {
   hintsUsed: HintUse[];
   /** Validation runs, including unsuccessful ones. */
   validationAttempts: number;
+  /** What the last validation found, to recognise one where nothing has changed. */
+  lastValidation?: { commands: number; met: string[] };
   resets: number;
   /** Commands run when an offered hint was declined, so that it isn't offered again straight away. */
   hintDeclinedAt?: number;

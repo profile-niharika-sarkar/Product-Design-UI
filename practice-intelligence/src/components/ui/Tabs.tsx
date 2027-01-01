@@ -4,7 +4,7 @@ import { cx } from '@/utils/cx';
 export interface TabItem {
   id: string;
   label: string;
-  count?: number;
+  count?: number | string;
   content: ReactNode;
 }
 

@@ -3,7 +3,7 @@ import { findLesson } from '@/data/paths';
 import { skillName } from '@/data/skills';
 import type { Attempt, ChallengeSummary, LearnerState, Level, Recommendation, RecommendationFactor } from '@/types';
 import { relativeDay } from '@/utils/dates';
-import { attemptsIn, completedLessonIds, findCompletedLessons } from './progress';
+import { attemptsIn, completedLessonIds, findCompletedLessons, usedSolution } from './progress';
 import { lowestSkill, skillLevels, type SkillLevels } from './skills';
 
 const weights: Record<RecommendationFactor, number> = { 'knowledge-gap': 0.35, retry: 0.25, path: 0.2, 'level-fit': 0.2 };
@@ -12,7 +12,7 @@ const weights: Record<RecommendationFactor, number> = { 'knowledge-gap': 0.35, r
 const suits: Record<Level, number> = { beginner: 30, intermediate: 60, advanced: 85 };
 const stretch = 15;
 
-const usedSolution = (attempt: Attempt) => attempt.hintsUsed.some((hint) => hint.level === 3);
+
 
 interface Factor {
   factor: RecommendationFactor;

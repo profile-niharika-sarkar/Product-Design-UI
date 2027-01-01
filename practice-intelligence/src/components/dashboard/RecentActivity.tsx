@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Card } from '@/components/ui';
 import { findChallenge } from '@/data/challenges';
 import { findLesson, lessonPath } from '@/data/paths';
+import { resultPath } from '@/services/sessions';
 import type { ActivityEvent, LearnerState } from '@/types';
 import { duration, relativeDay } from '@/utils/dates';
 
@@ -38,7 +39,7 @@ function describe(event: ActivityEvent): Row | undefined {
           tone: solved ? 'text-success' : 'text-warning',
           title: challenge.title,
           detail: `${solved ? `Solved with ${attempt.score.total}` : 'Left unfinished'} · ${duration(attempt.elapsedSeconds / 60)}`,
-          to: `/challenges/${challenge.id}`,
+          to: resultPath(attempt),
         }
       );
     }

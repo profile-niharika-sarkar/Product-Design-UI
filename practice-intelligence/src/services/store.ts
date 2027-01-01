@@ -1,7 +1,7 @@
 import { findLesson, findPath } from '@/data/paths';
 import { startingState } from '@/data/personas';
-import { abandonSession, startSession } from './sessions';
-import type { AssistantMessage, ChallengeSession, LearnerState, PersistedState, PersonaId, Preferences } from '@/types';
+import { abandonSession, completeSession, startSession } from './sessions';
+import type { AssistantMessage, Attempt, ChallengeSession, LearnerState, PersistedState, PersonaId, Preferences } from '@/types';
 
 /** Older messages are dropped, so saved progress stays small. */
 const keptMessages = 60;
@@ -16,6 +16,7 @@ export type StoreAction =
   | { type: 'start-challenge'; challengeId: string; at: string }
   | { type: 'update-session'; session: ChallengeSession }
   | { type: 'abandon-challenge'; at: string }
+  | { type: 'complete-challenge'; attempt: Attempt }
   /** Repeated during a lab session. `at` is when it began, and identifies it. */
   | { type: 'log-lab'; labId: string; at: string; minutes: number }
   | { type: 'add-message'; message: AssistantMessage }
@@ -72,6 +73,8 @@ function reduceLearner(
       const others = learner.events.filter((event) => event.kind !== 'lab-used' || event.at !== at);
       return { ...learner, events: [...others, { kind: 'lab-used', at, labId, minutes }] };
     }
+    case 'complete-challenge':
+      return completeSession(learner, action.attempt);
     case 'abandon-challenge':
       return abandonSession(learner, action.at);
     case 'add-message': {

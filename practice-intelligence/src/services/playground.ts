@@ -66,6 +66,19 @@ export const visibleEntries = (session: ChallengeSession) => session.history.sli
 export const metCriteria = ({ environment }: OpenSession, scenario: Scenario) =>
   new Set(Object.entries(scenario.checks).flatMap(([id, check]) => (check(environment) ? [id] : [])));
 
+/** Runs every check and remembers the result. Free, however often it is done. */
+export function validate(session: OpenSession, scenario: Scenario) {
+  const met = [...metCriteria(session, scenario)];
+  const previous = session.lastValidation;
+  const commands = session.history.length;
+  return {
+    session: { ...session, validationAttempts: session.validationAttempts + 1, lastValidation: { commands, met } },
+    met: new Set(met),
+    /** Nothing was run, and nothing came out differently, since the last time. */
+    unchanged: previous !== undefined && previous.commands === commands && previous.met.join() === met.join(),
+  };
+}
+
 /** The fault to help with: the latest one noticed that is still there. */
 export const currentFault = (session: OpenSession, scenario: Scenario): ErrorGuide | undefined =>
   session.errorsSeen.toReversed().flatMap((id) => scenario.errors.find((guide) => guide.id === id) ?? []).find((guide) => guide.isActive(session.environment));

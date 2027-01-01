@@ -1,5 +1,5 @@
 import { ArrowLeft, Eraser, RotateCcw, TriangleAlert } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Link, useLocation } from 'react-router';
 import { usePageTitle } from '@/components/layout/PageHeader';
 import { Terminal, type TerminalHandle } from '@/components/terminal/Terminal';
@@ -22,12 +22,18 @@ interface WorkspaceProps {
   status: ReactNode;
   play: Play;
   /** The left panel: a challenge's task, or a lab's ideas. */
-  brief: { label: string; content: ReactNode };
+  brief: { label: string; content: ReactNode; count?: string };
   conceptIds: string[];
   scenario: Scenario;
   /** Absent in a lab, which has no goal and no score. */
   challenge?: { scenario: string; criteria: Criterion[] };
   intro: ReactNode;
+  ref?: Ref<WorkspaceHandle>;
+}
+
+export interface WorkspaceHandle {
+  /** Brings the terminal into view with a command ready to run. */
+  insert: (command: string) => void;
 }
 
 type Panel = 'brief' | 'terminal' | 'assistant';
@@ -45,7 +51,7 @@ export const Clock = ({ seconds }: { seconds: number }) => (
  * Three panels side by side from 1280px. On a tablet the terminal stays on top with the other two
  * in tabs; on a phone all three are tabs. The terminal is never unmounted, so nothing typed is lost.
  */
-export function Workspace({ title, back, status, play, brief, conceptIds, scenario, challenge, intro }: WorkspaceProps) {
+export function Workspace({ title, back, status, play, brief, conceptIds, scenario, challenge, intro, ref }: WorkspaceProps) {
   usePageTitle(title);
   const base = useId();
   const notify = useToast();
@@ -86,6 +92,8 @@ export function Workspace({ title, back, status, play, brief, conceptIds, scenar
     requestAnimationFrame(() => terminal.current && (then ? then(terminal.current) : terminal.current.focus()));
   };
 
+  useImperativeHandle(ref, () => ({ insert: (command) => toTerminal((handle) => handle.insert(command)) }));
+
   const panel = (id: Panel, label: string) => ({
     id: `${base}-${id}`,
     hidden: !shown(id),
@@ -95,7 +103,7 @@ export function Workspace({ title, back, status, play, brief, conceptIds, scenar
   const side = 'relative min-h-0 flex-2 bg-card md:order-3 xl:order-none xl:row-start-1';
 
   const tabs = [
-    { id: 'brief', label: brief.label },
+    { id: 'brief', label: brief.label, count: brief.count },
     ...(medium ? [] : [{ id: 'terminal', label: 'Terminal' }]),
     { id: 'assistant', label: 'Assistant', count: fault ? 1 : undefined },
   ];

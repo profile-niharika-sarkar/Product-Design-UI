@@ -75,7 +75,7 @@ function nextStep(context: AssistantContext | undefined): string {
   }
   if (!last) return 'Start by looking at what you have:\n\n```bash\nls\nkubectl get all\n```\n\nThe first shows your files, the second what is running already.';
   const [task] = context.incompleteTasks;
-  if (!task) return context.scenario ? 'Everything on the checklist works. There is nothing left to fix.' : 'Nothing looks broken. Try one of the ideas in the Ideas panel.';
+  if (!task) return context.scenario ? 'Everything on the checklist works. Press Validate to get your score.' : 'Nothing looks broken. Try one of the ideas in the Ideas panel.';
   return `I don’t see a problem in what you’ve run so far. Next on the checklist: ${task.label}.\n\nThis shows whether it’s done:\n\n\`\`\`bash\n${task.verifyWith}\n\`\`\``;
 }
 

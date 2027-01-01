@@ -22,6 +22,8 @@ export interface Attempt {
   errorsSeen: string[];
   hintsUsed: HintUse[];
   completedTaskIds: string[];
+  /** Built-in faults whose evidence was looked at before fixing them. Absent from demo history. */
+  diagnosed?: string[];
   score: ScoreBreakdown;
 }
 

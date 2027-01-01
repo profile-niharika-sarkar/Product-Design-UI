@@ -52,4 +52,5 @@ export const sandbox: Scenario = {
   },
   checks: {},
   errors: [imageGuide(), crashGuide(), endpointsGuide(), manifestGuide],
+  planted: [],
 };

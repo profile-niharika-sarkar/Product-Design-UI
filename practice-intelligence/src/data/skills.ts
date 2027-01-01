@@ -83,7 +83,26 @@ export const skills: Skill[] = [
       },
     ],
   },
-  { id: 'linux', name: 'Linux', concepts: [] },
+  {
+    id: 'linux',
+    name: 'Linux',
+    concepts: [
+      {
+        id: 'disk-usage',
+        skillId: 'linux',
+        name: 'Disk space',
+        explanation:
+          '`df` shows how full each disk is, and `du` shows what is using the space. A file that a running process still holds open keeps its space, even after it has been deleted.',
+      },
+      {
+        id: 'permissions',
+        skillId: 'linux',
+        name: 'File permissions',
+        explanation:
+          'Every file has an owner, a group, and separate rights for each of them and for everyone else. Give a user only the access they need. Opening a file to everyone hides the problem instead of solving it.',
+      },
+    ],
+  },
   {
     id: 'networking',
     name: 'Networking',
@@ -111,8 +130,32 @@ export const skills: Skill[] = [
       },
     ],
   },
-  { id: 'cloud', name: 'Cloud infrastructure', concepts: [] },
-  { id: 'cicd', name: 'CI/CD', concepts: [] },
+  {
+    id: 'cloud',
+    name: 'Cloud infrastructure',
+    concepts: [
+      {
+        id: 'subnets',
+        skillId: 'cloud',
+        name: 'Public and private subnets',
+        explanation:
+          'A subnet is public if its route table sends internet traffic to an internet gateway. Servers in a private subnet can still reach out through a NAT gateway, while nothing outside can start a connection to them.',
+      },
+    ],
+  },
+  {
+    id: 'cicd',
+    name: 'CI/CD',
+    concepts: [
+      {
+        id: 'pipelines',
+        skillId: 'cicd',
+        name: 'Repeatable pipelines',
+        explanation:
+          'A pipeline runs on a clean machine, so anything your laptop has by chance is missing: a setting, a tool version, a cached file. Pin versions and state every setting, and both will give the same result.',
+      },
+    ],
+  },
 ];
 
 export const skillName = (id: SkillId) => skills.find((skill) => skill.id === id)!.name;

@@ -83,12 +83,16 @@ flowchart LR
 | --- | --- | --- |
 | Correctness | 50 | Share of success criteria met |
 | Independence | 25 | Each fault: −2 for level 1, −3 more for level 2, −7 more for level 3. Never below 0 |
-| Diagnosis | 15 | Gathered the evidence (events, endpoints) before the fix |
+| Diagnosis | 15 | Share of the built-in faults whose evidence (events, logs, endpoints) was looked at before the fix. Full marks when nothing was broken |
 | Pace | 10 | Full marks within the target time, falling to 0 at three times the target |
 
 Free of charge: errors, failed validations, resets, concept explanations and questions to the assistant. Penalising mistakes would teach people to avoid the thing we want them to do. Errors are shown in the result as experience gained.
 
 **Leaving early.** Giving up after running at least one command records the attempt as unfinished, with no score. Leaving before that records nothing.
+
+**Validating.** Runs the same checks as the live checklist. A failed check says what it means and gives a command to look into it, never the fix. When everything passes, the learner chooses to finish or keep working. Only finishing ends the session and records the score.
+
+**Concepts.** Each concept is *shown* (a challenge that needs it was solved without the full solution), *needs practice* (tried, but left unfinished or solved with the full solution), *read about*, or *not started*. Skill Assessment lists the gaps that can be worked on in the prototype first.
 
 **Skill level, 0 to 100.** A completed challenge moves the level part of the way towards what it proves:
 

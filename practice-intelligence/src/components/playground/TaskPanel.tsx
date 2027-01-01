@@ -13,7 +13,7 @@ export function TaskPanel({ briefing, play }: { briefing: Briefing; play: Play }
     <div className="grid gap-6">
       {count === criteria.length && (
         <Alert tone="success" title="Everything works">
-          You met every criterion. Submitting it for a score arrives in phase 7. Until then, your work stays saved.
+          Press Validate to have it checked and get your score.
         </Alert>
       )}
       <section className="grid gap-3">

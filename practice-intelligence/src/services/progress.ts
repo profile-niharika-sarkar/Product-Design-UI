@@ -1,7 +1,7 @@
 import { findChallenge } from '@/data/challenges';
 import { findLesson, findPath, lessonsIn, paths } from '@/data/paths';
 import type { ActivityEvent, Attempt, ChallengeSummary, LearnerState, LearningPath, Lesson, Module } from '@/types';
-import { dayKey, daysBefore } from '@/utils/dates';
+import { dayKey, daysBefore, plural } from '@/utils/dates';
 
 export type PathLesson = { module: Module; lesson: Lesson };
 
@@ -13,6 +13,12 @@ export const attemptsIn = (events: ActivityEvent[]): Attempt[] =>
 
 export const completedChallengeIds = (events: ActivityEvent[]) =>
   new Set(attemptsIn(events).flatMap((attempt) => (attempt.outcome === 'completed' ? [attempt.challengeId] : [])));
+
+export const usedSolution = (attempt: Attempt) => attempt.hintsUsed.some((hint) => hint.level === 3);
+
+/** In words, and the same everywhere an attempt is listed. */
+export const helpUsed = (attempt: Attempt) =>
+  usedSolution(attempt) ? 'Used the solution' : attempt.hintsUsed.length === 0 ? 'No hints' : plural(attempt.hintsUsed.length, 'hint');
 
 /** Progress on the learner's current path, or on any other. */
 export function pathProgress(

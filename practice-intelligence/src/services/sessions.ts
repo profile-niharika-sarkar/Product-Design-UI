@@ -15,6 +15,8 @@ export const createSession = (challengeId: string, at: string): ChallengeSession
   resets: 0,
 });
 
+export const attemptId = ({ challengeId, startedAt }: ChallengeSession) => `${challengeId}-${startedAt}`;
+
 /**
  * Ends the open session without completing it. It is recorded only if something was tried: opening
  * a challenge and leaving shouldn't count against anyone.
@@ -25,7 +27,7 @@ export function abandonSession(state: LearnerState, at: string): LearnerState {
   const ended = { ...state, activeSession: null };
   if (session.history.length === 0) return ended;
   const attempt: Attempt = {
-    id: `${session.challengeId}-${session.startedAt}`,
+    id: attemptId(session),
     challengeId: session.challengeId,
     outcome: 'abandoned',
     finishedAt: at,
@@ -39,6 +41,13 @@ export function abandonSession(state: LearnerState, at: string): LearnerState {
   };
   const event: ActivityEvent = { kind: 'challenge-finished', at, attempt };
   return { ...ended, events: [...ended.events, event] };
+}
+
+/** Ends the open session with the result it earned. Ignored if that session has already ended. */
+export function completeSession(state: LearnerState, attempt: Attempt): LearnerState {
+  const session = state.activeSession;
+  if (!session || attemptId(session) !== attempt.id) return state;
+  return { ...state, activeSession: null, events: [...state.events, { kind: 'challenge-finished', at: attempt.finishedAt, attempt }] };
 }
 
 /** Starts a challenge, or returns the same state if it is already open or can't be played. */
@@ -66,3 +75,6 @@ export function bestScore(events: ActivityEvent[], challengeId: string): number 
   const scores = attemptsFor(events, challengeId).flatMap((attempt) => (attempt.outcome === 'completed' ? [attempt.score.total] : []));
   return scores.length > 0 ? Math.max(...scores) : undefined;
 }
+
+/** Where the record of an attempt can be read. */
+export const resultPath = ({ challengeId, id }: Pick<Attempt, 'challengeId' | 'id'>) => `/challenges/${challengeId}/result/${encodeURIComponent(id)}`;

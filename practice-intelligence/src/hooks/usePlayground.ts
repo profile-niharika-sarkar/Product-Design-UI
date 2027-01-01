@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { clearTerminal, currentFault, metCriteria, passTime, pastFaults, resetEnvironment, runLine, saveFile, visibleEntries, type OpenSession } from '@/services/playground';
+import { clearTerminal, currentFault, metCriteria, passTime, pastFaults, resetEnvironment, runLine, saveFile, validate, visibleEntries, type OpenSession } from '@/services/playground';
 import { openNextHint } from '@/services/hints';
 import { isSettling } from '@/services/simulator';
 import type { Scenario } from '@/types';
@@ -65,6 +65,11 @@ export function usePlayground(scenario: Scenario, session: OpenSession, onChange
       const result = runLine(upToDate(), scenario, line);
       commit(result.session);
       if (result.openEditor) setEditing(result.openEditor);
+    },
+    validate: () => {
+      const result = validate(upToDate(), scenario);
+      commit(result.session);
+      return result;
     },
     clear: () => commit(clearTerminal(latest.current)),
     reset: () => {

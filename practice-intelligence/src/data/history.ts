@@ -1,6 +1,7 @@
 import type { ActivityEvent, HintLevel, PersonaId } from '@/types';
 import { daysBefore } from '@/utils/dates';
-import { hintCost, scoring } from '@/services/scoring';
+import { hintCost, paceScore, scoring } from '@/services/scoring';
+import { findChallenge } from './challenges';
 import { findLesson } from './paths';
 
 interface SeedAttempt {
@@ -32,9 +33,9 @@ const seeds: Record<PersonaId, Seed> = {
       [1, 'labels'],
     ],
     attempts: [
-      { day: 26, challengeId: 'permission-denied', score: 64, minutes: 19, hint: 3 },
-      { day: 20, challengeId: 'disk-full', score: 75, minutes: 16, hint: 2 },
-      { day: 15, challengeId: 'first-pod-check', score: 84, minutes: 9, hint: 1 },
+      { day: 26, challengeId: 'permission-denied', score: 64, minutes: 28, hint: 3 },
+      { day: 20, challengeId: 'disk-full', score: 75, minutes: 24, hint: 2 },
+      { day: 15, challengeId: 'first-pod-check', score: 84, minutes: 14, hint: 1 },
       { day: 11, challengeId: 'dns-lookup', minutes: 22, hint: 2 },
       { day: 8, challengeId: 'container-exits', score: 82, minutes: 12, hint: 1 },
       { day: 3, challengeId: 'container-exits', score: 93, minutes: 9 },
@@ -63,12 +64,12 @@ const seeds: Record<PersonaId, Seed> = {
       [4, 'triage'],
     ],
     attempts: [
-      { day: 27, challengeId: 'disk-full', score: 96, minutes: 8 },
-      { day: 21, challengeId: 'scale-for-the-sale', score: 97, minutes: 5 },
-      { day: 19, challengeId: 'crash-loop', score: 71, minutes: 21, hint: 3 },
+      { day: 27, challengeId: 'disk-full', score: 96, minutes: 21 },
+      { day: 21, challengeId: 'scale-for-the-sale', score: 97, minutes: 13 },
+      { day: 19, challengeId: 'crash-loop', score: 71, minutes: 17, hint: 3 },
       { day: 14, challengeId: 'slim-image', score: 88, minutes: 27, hint: 1 },
       { day: 7, challengeId: 'private-subnet', minutes: 31, hint: 1 },
-      { day: 5, challengeId: 'missing-setting', score: 92, minutes: 17 },
+      { day: 5, challengeId: 'missing-setting', score: 92, minutes: 21 },
       { day: 2, challengeId: 'private-subnet', score: 85, minutes: 24, hint: 2 },
       { day: 1, challengeId: 'stuck-pipeline', score: 95, minutes: 11 },
     ],
@@ -107,10 +108,10 @@ export function seedEvents(id: PersonaId, now: Date): ActivityEvent[] {
 function toAttempt({ day, challengeId, score, minutes, hint = 0 as HintLevel }: SeedAttempt, finishedAt: string) {
   const completed = score !== undefined;
   const total = score ?? 0;
-  // Split the total the way a real result would be: full marks for correctness, then help, method and pace.
+  // Split the way a real result is: everything follows the scoring rules, and diagnosis is what remains.
   const independence = completed ? scoring.independence - hintCost(hint) : 0;
-  const rest = completed ? total - scoring.correctness - independence : 0;
-  const diagnosis = Math.min(scoring.diagnosis, Math.max(0, rest));
+  const pace = completed ? paceScore(minutes * 60, findChallenge(challengeId)!.targetMinutes) : 0;
+  const diagnosis = completed ? total - scoring.correctness - independence - pace : 0;
   const levels = ([1, 2, 3] as const).filter((level) => level <= hint);
   return {
     id: `seed-${challengeId}-${day}`,
@@ -123,6 +124,6 @@ function toAttempt({ day, challengeId, score, minutes, hint = 0 as HintLevel }: 
     errorsSeen: ['main-fault'],
     hintsUsed: levels.map((level) => ({ errorId: 'main-fault', level, atCommandCount: 2 + level * 2 })),
     completedTaskIds: [],
-    score: { correctness: completed ? scoring.correctness : 0, independence, diagnosis, pace: Math.max(0, rest - diagnosis), total },
+    score: { correctness: completed ? scoring.correctness : 0, independence, diagnosis, pace, total },
   };
 }
