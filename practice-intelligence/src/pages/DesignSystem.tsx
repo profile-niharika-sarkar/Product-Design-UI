@@ -537,7 +537,7 @@ function TerminalSpecimen() {
     <Stack>
       <Section
         title="Terminal"
-        note="Display and input only. No cluster is attached on this page; commands start working in phase 5. Up and Down recall commands, Ctrl+C clears the line, and Tab leaves the terminal."
+        note="Display and input only. No cluster is attached on this page; try it for real in Practice Labs. Up and Down recall commands, Ctrl+C clears the line, and Tab leaves the terminal."
       >
         <div className="h-96">
           <Terminal

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import { memo, useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import type { HistoryEntry, OutputTone } from '@/types';
 import { cx } from '@/utils/cx';
 
@@ -54,7 +54,15 @@ function TerminalEntry({ entry, cwd }: { entry: HistoryEntry; cwd: string }) {
  * Past commands and output. Tables keep their columns and scroll sideways, since wrapping would make
  * them unreadable. It takes focus so that scrolling also works from the keyboard.
  */
-export function TerminalLog({ entries, cwd = '~', label = 'Terminal output' }: { entries: HistoryEntry[]; cwd?: string; label?: string }) {
+export const TerminalLog = memo(function TerminalLog({
+  entries,
+  cwd = '~',
+  label = 'Terminal output',
+}: {
+  entries: HistoryEntry[];
+  cwd?: string;
+  label?: string;
+}) {
   return (
     <div role="log" aria-label={label} tabIndex={entries.length > 0 ? 0 : undefined} className="overflow-x-auto rounded-sm">
       {entries.map((entry, index) => (
@@ -62,6 +70,12 @@ export function TerminalLog({ entries, cwd = '~', label = 'Terminal output' }: {
       ))}
     </div>
   );
+});
+
+export interface TerminalHandle {
+  focus: () => void;
+  /** Puts text on the command line, ready to be edited or run. */
+  insert: (text: string) => void;
 }
 
 interface TerminalProps {
@@ -72,20 +86,33 @@ interface TerminalProps {
   intro?: ReactNode;
   busy?: boolean;
   actions?: ReactNode;
-  inputRef?: Ref<HTMLInputElement>;
+  /** What Up and Down go through. Differs from `entries` after the screen has been cleared. */
+  recallable?: string[];
+  /** Words to tap instead of typing. Shown on touch screens only. */
+  snippets?: string[];
+  ref?: Ref<TerminalHandle>;
 }
 
 /**
  * Presentation only: it displays entries and reports what was typed. What a command does is decided
  * by whoever passes `onCommand`.
  */
-export function Terminal({ entries, onCommand, cwd = '~', intro, busy = false, actions, inputRef }: TerminalProps) {
+export function Terminal({ entries, onCommand, cwd = '~', intro, busy = false, actions, recallable = entries.map((entry) => entry.command), snippets, ref }: TerminalProps) {
   const [value, setValue] = useState('');
   /** How many commands back from the newest; 0 is the line being written. */
   const [recall, setRecall] = useState(0);
   const draft = useRef('');
   const scroller = useRef<HTMLDivElement>(null);
-  const form = useRef<HTMLFormElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  useImperativeHandle(ref, () => ({
+    focus: () => input.current?.focus(),
+    insert: (text) => {
+      setValue(text);
+      setRecall(0);
+      input.current?.focus();
+    },
+  }));
 
   useEffect(() => {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight });
@@ -101,11 +128,11 @@ export function Terminal({ entries, onCommand, cwd = '~', intro, busy = false, a
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault();
-      const next = Math.min(Math.max(recall + (event.key === 'ArrowUp' ? 1 : -1), 0), entries.length);
+      const next = Math.min(Math.max(recall + (event.key === 'ArrowUp' ? 1 : -1), 0), recallable.length);
       if (next === recall) return;
       if (recall === 0) draft.current = value;
       setRecall(next);
-      setValue(next === 0 ? draft.current : (entries.at(-next)?.command ?? ''));
+      setValue(next === 0 ? draft.current : (recallable.at(-next) ?? ''));
     } else if (event.key === 'c' && event.ctrlKey && !window.getSelection()?.toString()) {
       event.preventDefault();
       setValue('');
@@ -118,18 +145,17 @@ export function Terminal({ entries, onCommand, cwd = '~', intro, busy = false, a
     <TerminalFrame actions={actions}>
       <div
         ref={scroller}
-        className="min-h-0 flex-1 overflow-y-auto p-4 font-mono text-terminal"
+        className="relative min-h-0 flex-1 overflow-y-auto p-4 font-mono text-terminal"
         onClick={(event) => {
           // Click anywhere to type, as in a real terminal, unless text is being selected.
           if (window.getSelection()?.toString()) return;
           if (event.target instanceof HTMLButtonElement) return;
-          form.current?.querySelector('input')?.focus();
+          input.current?.focus();
         }}
       >
         {intro && <div className="pb-3 text-muted">{intro}</div>}
         <TerminalLog entries={entries} cwd={cwd} />
         <form
-          ref={form}
           className="flex gap-2 rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-accent-text"
           onSubmit={(event) => {
             event.preventDefault();
@@ -138,7 +164,7 @@ export function Terminal({ entries, onCommand, cwd = '~', intro, busy = false, a
         >
           <Prompt cwd={cwd} />
           <input
-            ref={inputRef}
+            ref={input}
             aria-label="Command"
             aria-busy={busy || undefined}
             value={value}
@@ -156,6 +182,25 @@ export function Terminal({ entries, onCommand, cwd = '~', intro, busy = false, a
           </button>
         </form>
       </div>
+      {snippets && (
+        <div role="group" aria-label="Command parts" className="hidden shrink-0 gap-2 overflow-x-auto border-t border-line bg-sidebar p-2 pointer-coarse:flex">
+          {snippets.map((snippet) => (
+            <button
+              key={snippet}
+              type="button"
+              // Keeps the on-screen keyboard open.
+              onPointerDown={(event) => event.preventDefault()}
+              onClick={() => {
+                setValue((current) => `${current && !current.endsWith(' ') ? `${current} ` : current}${snippet} `);
+                input.current?.focus();
+              }}
+              className="tap-target shrink-0 rounded-sm border border-control px-3 font-mono text-body"
+            >
+              {snippet}
+            </button>
+          ))}
+        </div>
+      )}
     </TerminalFrame>
   );
 }

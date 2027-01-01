@@ -18,16 +18,21 @@ interface TabsProps {
   keepMounted?: boolean;
 }
 
-export function Tabs({ label, items, value, onChange, keepMounted = false }: TabsProps) {
-  const base = useId();
-  const [internal, setInternal] = useState(items[0]?.id);
-  const buttons = useRef(new Map<string, HTMLButtonElement>());
-  const active = value ?? internal;
+interface TabListProps {
+  label: string;
+  items: Pick<TabItem, 'id' | 'label' | 'count'>[];
+  active: string | undefined;
+  onSelect: (id: string) => void;
+  /** Ids of the panels being controlled: `${base}-${item.id}`, each labelled by the same id plus `-tab`. */
+  base: string;
+  /** Whether a tab's panel is in the page while it isn't selected. */
+  hasPanel?: (id: string) => boolean;
+  className?: string;
+}
 
-  const select = (id: string) => {
-    setInternal(id);
-    onChange?.(id);
-  };
+/** The row of tabs alone, for layouts that place the panels themselves. */
+export function TabList({ label, items, active, onSelect, base, hasPanel, className }: TabListProps) {
+  const buttons = useRef(new Map<string, HTMLButtonElement>());
 
   const onKeyDown = (event: KeyboardEvent) => {
     const index = items.findIndex((item) => item.id === active);
@@ -39,42 +44,54 @@ export function Tabs({ label, items, value, onChange, keepMounted = false }: Tab
     }[event.key];
     if (!target) return;
     event.preventDefault();
-    select(target.id);
+    onSelect(target.id);
     buttons.current.get(target.id)?.focus();
   };
 
   return (
+    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className={cx('flex gap-6 overflow-x-auto border-b border-line', className)}>
+      {items.map((item) => {
+        const selected = item.id === active;
+        return (
+          <button
+            key={item.id}
+            ref={(node) => {
+              if (node) buttons.current.set(item.id, node);
+              else buttons.current.delete(item.id);
+            }}
+            type="button"
+            role="tab"
+            id={`${base}-${item.id}-tab`}
+            aria-selected={selected}
+            aria-controls={selected || hasPanel?.(item.id) ? `${base}-${item.id}` : undefined}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => onSelect(item.id)}
+            className={cx(
+              'tap-target flex h-10 shrink-0 items-center gap-2 border-b-2 font-semibold -outline-offset-2 transition-colors',
+              selected ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink',
+            )}
+          >
+            {item.label}
+            {item.count !== undefined && <span className="rounded-sm bg-raised px-1.5 text-caption text-muted tabular-nums">{item.count}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function Tabs({ label, items, value, onChange, keepMounted = false }: TabsProps) {
+  const base = useId();
+  const [internal, setInternal] = useState(items[0]?.id);
+  const active = value ?? internal;
+  const select = (id: string) => {
+    setInternal(id);
+    onChange?.(id);
+  };
+
+  return (
     <div className="grid min-w-0 gap-6">
-      <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex gap-6 overflow-x-auto border-b border-line">
-        {items.map((item) => {
-          const selected = item.id === active;
-          return (
-            <button
-              key={item.id}
-              ref={(node) => {
-                if (node) buttons.current.set(item.id, node);
-                else buttons.current.delete(item.id);
-              }}
-              type="button"
-              role="tab"
-              id={`${base}-${item.id}-tab`}
-              aria-selected={selected}
-              aria-controls={selected || keepMounted ? `${base}-${item.id}` : undefined}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => select(item.id)}
-              className={cx(
-                'tap-target flex h-10 shrink-0 items-center gap-2 border-b-2 font-semibold -outline-offset-2 transition-colors',
-                selected ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink',
-              )}
-            >
-              {item.label}
-              {item.count !== undefined && (
-                <span className="rounded-sm bg-raised px-1.5 text-caption text-muted tabular-nums">{item.count}</span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      <TabList label={label} items={items} active={active} onSelect={select} base={base} hasPanel={() => keepMounted} />
       {items.map((item) =>
         item.id === active || keepMounted ? (
           <div

@@ -1,5 +1,5 @@
 import type { Level, SkillId } from './learning';
-import type { CommandResult, Environment } from './simulator';
+import type { CommandResult, Environment, Evidence } from './simulator';
 
 /** What the catalogue, recommendations and dashboard need to know. */
 export interface ChallengeSummary {
@@ -37,20 +37,13 @@ export interface Criterion {
   verifyWith: string;
 }
 
-/** The behaviour half, for playable challenges only. */
+/** The behaviour half, for playable challenges and labs. */
 export interface Scenario {
-  challengeId: string;
+  id: string;
   createEnvironment: () => Environment;
   /** Keyed by criterion id. Checks look at the state of the environment, never at what was typed. */
-  checks: Record<string, (environment: Environment, session: SessionFacts) => boolean>;
+  checks: Record<string, (environment: Environment) => boolean>;
   errors: ErrorGuide[];
-  /** Evidence that counts as diagnosing before fixing. */
-  diagnosticEvidence: string[];
-}
-
-/** The parts of a live session a check may consult besides the environment. */
-export interface SessionFacts {
-  evidence: string[];
 }
 
 export type ErrorClass = 'image' | 'configuration' | 'networking' | 'syntax' | 'runtime';
@@ -65,7 +58,12 @@ export interface ErrorGuide {
   /** Exactly three, in order: directional, technical, solution. */
   hints: [Hint, Hint, Hint];
   verification: string[];
-  isResolved: (environment: Environment) => boolean;
+  /** Whether the fault exists and can be noticed right now. */
+  isActive: (environment: Environment) => boolean;
+  /** Output that shows the fault to the learner. */
+  signs: RegExp;
+  /** What counts as looking into this fault before changing something. */
+  evidence: Evidence[];
 }
 
 export type HintLevel = 1 | 2 | 3;
@@ -86,12 +84,16 @@ export interface ChallengeSession {
   /** Null until the playground has prepared it. The clock starts then, not when Start is pressed. */
   environment: Environment | null;
   history: HistoryEntry[];
+  /** What was looked at while each fault was present, as `errorId:evidence`. */
   evidence: string[];
+  /** In the order they were first noticed. */
   errorsSeen: string[];
   hintsUsed: HintUse[];
   /** Validation runs, including unsuccessful ones. */
   validationAttempts: number;
   resets: number;
+  /** How many entries `clear` has hidden. They still count as commands run. */
+  cleared?: number;
 }
 
 export interface HistoryEntry {

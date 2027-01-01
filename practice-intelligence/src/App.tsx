@@ -1,4 +1,4 @@
-import { ChartColumn, FlaskConical, MessageSquareCode, Trophy } from 'lucide-react';
+import { ChartColumn, MessageSquareCode, Trophy } from 'lucide-react';
 import { lazy } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
@@ -8,14 +8,17 @@ import { StoreProvider } from '@/hooks/useStore';
 import { ChallengeBriefing } from '@/pages/ChallengeBriefing';
 import { Challenges } from '@/pages/Challenges';
 import { Dashboard } from '@/pages/Dashboard';
+import { Labs } from '@/pages/Labs';
 import { Learning } from '@/pages/Learning';
 import { LessonPage } from '@/pages/Lesson';
 import { Login } from '@/pages/Login';
 import { NotFound } from '@/pages/NotFound';
 import { Planned } from '@/pages/Planned';
-import { Playground } from '@/pages/Playground';
 import { Settings } from '@/pages/Settings';
 
+// These bring the simulator with them, so they load when first opened.
+const Playground = lazy(() => import('@/pages/Playground'));
+const Lab = lazy(() => import('@/pages/Lab'));
 const DesignSystem = lazy(() => import('@/pages/DesignSystem'));
 
 const router = createBrowserRouter([
@@ -29,18 +32,8 @@ const router = createBrowserRouter([
       { path: '/challenges', element: <Challenges /> },
       { path: '/challenges/:challengeId/play', element: <Playground /> },
       { path: '/challenges/:challengeId', element: <ChallengeBriefing /> },
-      {
-        path: '/labs',
-        element: (
-          <Planned
-            title="Practice Labs"
-            description="Try commands freely. No score and no timer."
-            icon={FlaskConical}
-            phase={5}
-            contents={['A sandbox with the same simulated terminal as the challenges']}
-          />
-        ),
-      },
+      { path: '/labs', element: <Labs /> },
+      { path: '/labs/:labId', element: <Lab /> },
       {
         path: '/assistant',
         element: (

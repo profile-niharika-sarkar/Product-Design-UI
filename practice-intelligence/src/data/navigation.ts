@@ -64,3 +64,6 @@ export const findNavItem = (pathname: string) =>
   );
 
 export const groupLabel = (item: NavItem) => navGroups.find((group) => group.items.includes(item))?.label ?? 'Reference';
+
+/** Pages that fill the window and scroll inside themselves: the playground and the labs. */
+export const isWorkspace = (pathname: string) => /^\/(challenges\/[^/]+\/play|labs\/[^/]+)\/?$/.test(pathname);

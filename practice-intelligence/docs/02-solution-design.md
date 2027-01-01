@@ -11,7 +11,7 @@ How the product works: routes, the flagship challenge, the simulator, scoring, l
 | (sign in) | `/login` | Pick a persona | |
 | Overview | `/` | What should I do next? | 01 |
 | My Learning | `/learning`, `/learning/:moduleId/:lessonId` | Learn, then cross into practice | 02 |
-| Practice Labs | `/labs`, `/labs/:labId` | Free exploration. No score, no timer | |
+| Practice Labs | `/labs`, `/labs/kubernetes-sandbox` | Free exploration. No score, no timer | |
 | Challenges | `/challenges`, `/challenges/:id` | Scored scenarios and their briefings | 03, 10 |
 | | `/challenges/:id/play` | The playground | 04, 05 |
 | | `/challenges/:id/result/:attemptId` | Validation and next step | 07 |
@@ -65,6 +65,10 @@ flowchart LR
 - Files are real state. `kubectl apply -f` parses the learner's edited YAML, so a new mistake produces a new, believable error.
 - Files are edited with `nano` or `vi`, which open an editor over the terminal, or with a simple `sed -i`.
 - Supported: `kubectl get | describe | apply | diff | rollout status | logs | set image | scale | delete`, and `ls`, `cat`, `pwd`, `curl`, `sed -i`, `nano`, `vi`, `history`, `clear`, `help`. Anything else says it isn't available in the simulation.
+- Also: `set env`, `create deployment`, `run`, `rollout history | undo | restart`, pipes into `grep`, `head`, `tail`, `sort` and `wc -l`, and `&&`, `||`, `;`, `>`.
+- **Nothing derived is stored.** Pod status, restarts, events and endpoints are worked out from the pods and a clock, so they can't contradict each other. The clock follows the learner's active time; `rollout status` moves it forward instead of making anyone wait.
+- **It says when it differs from the real thing.** Lines beginning `(simulation)` are the product speaking: an option it leaves out, a field that has no effect, a wait that was skipped.
+- Faults are recognised by the state of the cluster *and* by output that shows them, so help appears when the learner sees the problem, not before. Looking at the evidence while a fault is present is recorded for the diagnosis score.
 - The terminal header always reads **Simulated environment**.
 
 ## 4. Hints, scoring and skill level

@@ -7,8 +7,10 @@ import { cx } from '@/utils/cx';
 import { BrandMark, BrandName } from './Brand';
 import { NavLinks } from './NavLinks';
 
-export function Sidebar() {
-  const { sidebarCollapsed } = useLearner().preferences;
+/** `rail` forces icons only, for pages that need the width. */
+export function Sidebar({ rail: forced = false }: { rail?: boolean }) {
+  const { sidebarCollapsed: preferred } = useLearner().preferences;
+  const sidebarCollapsed = preferred || forced;
   const { dispatch } = useStore();
   const wide = useMediaQuery('(min-width: 80rem)');
   const rail = sidebarCollapsed || !wide;
@@ -28,7 +30,7 @@ export function Sidebar() {
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
         <NavLinks mode={sidebarCollapsed ? 'rail' : 'auto'} railVisible={rail} />
       </div>
-      <div className={cx('hidden border-t border-line py-4 xl:block', rail ? 'px-4' : 'px-3.5')}>
+      <div className={cx('hidden border-t border-line py-4', !forced && 'xl:block', rail ? 'px-4' : 'px-3.5')}>
         {!rail && (
           <p className="mb-3 px-2.5 text-caption text-muted">Independent concept. Not an official KodeKloud product.</p>
         )}

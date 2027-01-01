@@ -1,7 +1,7 @@
 import { findLesson, findPath } from '@/data/paths';
 import { startingState } from '@/data/personas';
 import { abandonSession, startSession } from './sessions';
-import type { LearnerState, PersistedState, PersonaId, Preferences } from '@/types';
+import type { ChallengeSession, LearnerState, PersistedState, PersonaId, Preferences } from '@/types';
 
 export type StoreAction =
   | { type: 'sign-in'; personaId: PersonaId }
@@ -11,7 +11,10 @@ export type StoreAction =
   | { type: 'complete-lesson'; lessonId: string; at: string }
   | { type: 'undo-lesson'; lessonId: string }
   | { type: 'start-challenge'; challengeId: string; at: string }
+  | { type: 'update-session'; session: ChallengeSession }
   | { type: 'abandon-challenge'; at: string }
+  /** Repeated during a lab session. `at` is when it began, and identifies it. */
+  | { type: 'log-lab'; labId: string; at: string; minutes: number }
   | { type: 'reset-progress' };
 
 export function reduce(state: PersistedState, action: StoreAction): PersistedState {
@@ -56,6 +59,14 @@ function reduceLearner(
       };
     case 'start-challenge':
       return startSession(learner, action.challengeId, action.at);
+    case 'update-session':
+      // A late update must not bring back a session that has ended.
+      return learner.activeSession?.startedAt === action.session.startedAt ? { ...learner, activeSession: action.session } : learner;
+    case 'log-lab': {
+      const { labId, at, minutes } = action;
+      const others = learner.events.filter((event) => event.kind !== 'lab-used' || event.at !== at);
+      return { ...learner, events: [...others, { kind: 'lab-used', at, labId, minutes }] };
+    }
     case 'abandon-challenge':
       return abandonSession(learner, action.at);
     case 'reset-progress':

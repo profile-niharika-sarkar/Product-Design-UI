@@ -1,7 +1,7 @@
 import { CircleCheck, CircleDashed, Play } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Alert, Button, ButtonLink, Card, ConfirmDialog, DifficultyBadge, Modal, StatusBadge } from '@/components/ui';
+import { Alert, Button, ButtonLink, Card, DifficultyBadge, Modal, StatusBadge } from '@/components/ui';
 import { findChallenge } from '@/data/challenges';
 import { findLesson, lessonPath } from '@/data/paths';
 import { skillName } from '@/data/skills';
@@ -11,6 +11,7 @@ import { completedLessonIds } from '@/services/progress';
 import { recommend } from '@/services/recommendations';
 import { bestScore, challengeStatus } from '@/services/sessions';
 import type { ChallengeSummary } from '@/types';
+import { GiveUpDialog, giveUpConsequence } from './GiveUpDialog';
 
 /** The decision at the side of a briefing: the facts needed to make it, and the one main action. */
 export function StartPanel({ challenge }: { challenge: ChallengeSummary }) {
@@ -82,8 +83,7 @@ function StartActions({
   const [dialog, setDialog] = useState<'switch' | 'give-up' | null>(null);
   const active = findChallenge(state.activeSession?.challengeId);
   const playPath = `/challenges/${challenge.id}/play`;
-  const tried = (state.activeSession?.history.length ?? 0) > 0;
-  const consequence = tried ? 'It will be recorded as unfinished, and you can start it again later.' : 'You haven’t run anything yet, so nothing is recorded.';
+  const consequence = giveUpConsequence(state.activeSession);
 
   const start = () => {
     dispatch({ type: 'start-challenge', challengeId: challenge.id, at: new Date().toISOString() });
@@ -99,17 +99,7 @@ function StartActions({
         <Button variant="ghost" onClick={() => setDialog('give-up')}>
           Give up
         </Button>
-        <ConfirmDialog
-          open={dialog === 'give-up'}
-          onClose={() => setDialog(null)}
-          onConfirm={() => dispatch({ type: 'abandon-challenge', at: new Date().toISOString() })}
-          title="Give up on this challenge?"
-          confirmLabel="Give up"
-          cancelLabel="Keep going"
-          destructive
-        >
-          Your terminal and files are cleared. {consequence}
-        </ConfirmDialog>
+        <GiveUpDialog open={dialog === 'give-up'} onClose={() => setDialog(null)} />
       </div>
     );
   }

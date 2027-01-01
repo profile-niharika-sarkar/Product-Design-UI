@@ -3,11 +3,13 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { Kbd, Menu } from '@/components/ui';
 import { designSystemItem, findNavItem, groupLabel } from '@/data/navigation';
 import { useLearner, useStore } from '@/hooks/useStore';
+import { cx } from '@/utils/cx';
 import { Avatar, BrandMark } from './Brand';
 
 const shortcut = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘ K' : 'Ctrl K';
 
-export function TopBar({ onFind }: { onFind: () => void }) {
+/** `compact` leaves it out on phones, where a workspace needs the height and has its own way back. */
+export function TopBar({ onFind, compact = false }: { onFind: () => void; compact?: boolean }) {
   const { learner } = useLearner();
   const { dispatch } = useStore();
   const navigate = useNavigate();
@@ -15,7 +17,12 @@ export function TopBar({ onFind }: { onFind: () => void }) {
   const section = findNavItem(pathname);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-4 border-b border-line bg-canvas px-4 md:px-6 xl:px-8">
+    <header
+      className={cx(
+        'sticky top-0 z-30 h-16 shrink-0 items-center gap-4 border-b border-line bg-canvas px-4 md:flex md:px-6 xl:px-8',
+        compact ? 'hidden' : 'flex',
+      )}
+    >
       <Link to="/" aria-label="Practice Intelligence, overview" className="tap-target flex items-center rounded-md md:hidden">
         <BrandMark />
       </Link>

@@ -1,0 +1,189 @@
+import { ArrowLeft, Eraser, RotateCcw, TriangleAlert } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import { usePageTitle } from '@/components/layout/PageHeader';
+import { Terminal, type TerminalHandle } from '@/components/terminal/Terminal';
+import { ConfirmDialog, IconButton, TabList, useToast } from '@/components/ui';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import type { Play } from '@/hooks/usePlayground';
+import { cx } from '@/utils/cx';
+import { FileEditor } from './FileEditor';
+import { HelpPanel } from './HelpPanel';
+
+interface WorkspaceProps {
+  title: string;
+  /** Shown on phones, where the top bar and its own way back are left out. */
+  back: { to: string; label: string };
+  /** Progress, clock and menu, at the right of the title. */
+  status: ReactNode;
+  play: Play;
+  /** The left panel: a challenge's task, or a lab's ideas. */
+  brief: { label: string; content: ReactNode };
+  conceptIds: string[];
+  intro: ReactNode;
+}
+
+type Panel = 'brief' | 'terminal' | 'help';
+
+const clock = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+
+export const Clock = ({ seconds }: { seconds: number }) => (
+  <span className="tabular-nums">
+    <span className="sr-only">Time spent: </span>
+    {clock(seconds)}
+  </span>
+);
+
+/**
+ * Three panels side by side from 1280px. On a tablet the terminal stays on top with the other two
+ * in tabs; on a phone all three are tabs. The terminal is never unmounted, so nothing typed is lost.
+ */
+export function Workspace({ title, back, status, play, brief, conceptIds, intro }: WorkspaceProps) {
+  usePageTitle(title);
+  const base = useId();
+  const notify = useToast();
+  const wide = useMediaQuery('(min-width: 80rem)');
+  const medium = useMediaQuery('(min-width: 48rem)');
+  const [tab, setTab] = useState<Panel>('terminal');
+  const [resetting, setResetting] = useState(false);
+  const terminal = useRef<TerminalHandle>(null);
+  const { editing, fault } = play;
+
+  // A file opened from the task has to bring its editor into view. Done while rendering, so that the
+  // editor is already visible when it takes focus.
+  const [opened, setOpened] = useState(editing?.name);
+  if (opened !== editing?.name) {
+    setOpened(editing?.name);
+    if (editing && !medium) setTab('terminal');
+  }
+
+  const active: Panel = medium && tab === 'terminal' ? 'brief' : tab;
+  const shown = (panel: Panel) => wide || panel === active || (medium && panel === 'terminal');
+
+  // Ready to type straight away, unless that would open an on-screen keyboard uninvited.
+  useEffect(() => {
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+    const frame = requestAnimationFrame(() => terminal.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const toTerminal = (then?: (handle: TerminalHandle) => void) => {
+    setTab((current) => (medium ? current : 'terminal'));
+    // After the panel is visible and the editor has gone, or focus would be refused.
+    requestAnimationFrame(() => terminal.current && (then ? then(terminal.current) : terminal.current.focus()));
+  };
+
+  const panel = (id: Panel, label: string) => ({
+    id: `${base}-${id}`,
+    hidden: !shown(id),
+    ...(wide || (medium && id === 'terminal') ? { 'aria-label': label } : { role: 'tabpanel', 'aria-labelledby': `${base}-${id}-tab` }),
+  });
+  // `relative` keeps visually hidden text inside the panel, where it can't stretch the page.
+  const side = 'relative min-h-0 flex-2 overflow-y-auto bg-card p-4 md:p-6 xl:row-start-1 xl:p-5';
+
+  const tabs = [
+    { id: 'brief', label: brief.label },
+    ...(medium ? [] : [{ id: 'terminal', label: 'Terminal' }]),
+    { id: 'help', label: 'Help', count: fault ? 1 : undefined },
+  ];
+
+  return (
+    <div className="flex h-full flex-col">
+      <header className="flex min-h-14 shrink-0 items-center gap-3 border-b border-line px-2 py-2 md:pr-4 md:pl-6">
+        <Link to={back.to} aria-label={back.label} title={back.label} className="tap-target grid size-10 shrink-0 place-items-center rounded-md text-muted hover:bg-card hover:text-ink md:hidden">
+          <ArrowLeft aria-hidden size={20} />
+        </Link>
+        <h1 className="min-w-0 flex-1 truncate text-heading">{title}</h1>
+        {status}
+      </header>
+
+      <div className="flex min-h-0 flex-1 flex-col xl:grid xl:grid-cols-[280px_minmax(0,1fr)_320px] xl:grid-rows-1 2xl:grid-cols-[304px_minmax(0,1fr)_360px]">
+        {!wide && (
+          <TabList
+            label="Workspace panels"
+            items={tabs}
+            active={active}
+            onSelect={(id) => setTab(id as Panel)}
+            base={base}
+            hasPanel={() => true}
+            className="shrink-0 bg-card px-4 md:order-2 md:border-t md:px-6"
+          />
+        )}
+
+        <section {...panel('brief', brief.label)} tabIndex={wide ? undefined : 0} className={cx(side, 'md:order-3 xl:order-none xl:col-start-1 xl:border-r xl:border-line', !shown('brief') && 'hidden')}>
+          <h2 className="sr-only text-heading xl:not-sr-only xl:mb-4">{brief.label}</h2>
+          {brief.content}
+        </section>
+
+        <div {...panel('terminal', 'Terminal and editor')} className={cx('relative min-h-0 flex-3 flex-col p-2 md:order-1 md:p-4 xl:order-none xl:col-start-2 xl:row-start-1 xl:p-3', shown('terminal') ? 'flex' : 'hidden')} role={wide || medium ? 'region' : 'tabpanel'}>
+          {!wide && fault && active !== 'help' && (
+            <div className="mb-2 flex shrink-0 items-center gap-3 rounded-md bg-warning/12 py-1 pr-1 pl-3 text-warning-text">
+              <TriangleAlert aria-hidden size={16} className="shrink-0" />
+              <span className="min-w-0 flex-1 truncate font-medium">{fault.title}</span>
+              <button type="button" onClick={() => setTab('help')} className="tap-target h-9 rounded-sm px-3 font-semibold underline underline-offset-4">
+                Explain
+              </button>
+            </div>
+          )}
+          <div className="relative min-h-0 flex-1">
+            <div className="h-full" inert={editing !== null}>
+              <Terminal
+                ref={terminal}
+                entries={play.entries}
+                recallable={play.commands}
+                onCommand={play.run}
+                intro={play.entries.length === 0 ? intro : undefined}
+                snippets={['kubectl', 'get', 'pods', 'describe', 'apply -f', 'logs', 'endpoints', ...play.files]}
+                actions={
+                  <>
+                    <IconButton icon={Eraser} label="Clear terminal" size="sm" onClick={() => { play.clear(); toTerminal(); }} />
+                    <IconButton icon={RotateCcw} label="Reset environment" size="sm" onClick={() => setResetting(true)} />
+                  </>
+                }
+              />
+            </div>
+            {editing && (
+              <FileEditor
+                key={editing.name}
+                {...editing}
+                onClose={() => {
+                  play.edit(null);
+                  toTerminal();
+                }}
+                onSave={(text) => {
+                  play.save(editing.name, text);
+                  play.edit(null);
+                  notify({ id: 'file', tone: 'success', title: `Saved ${editing.name}`, description: 'The cluster changes when you apply it.' });
+                  toTerminal();
+                }}
+              />
+            )}
+          </div>
+        </div>
+
+        <section {...panel('help', 'Help')} tabIndex={wide ? undefined : 0} className={cx(side, 'md:order-3 xl:order-none xl:col-start-3 xl:border-l xl:border-line', !shown('help') && 'hidden')}>
+          <h2 className="sr-only text-heading xl:not-sr-only xl:mb-4">Help</h2>
+          <HelpPanel play={play} conceptIds={conceptIds} onUse={(command) => toTerminal((handle) => handle.insert(command))} />
+        </section>
+      </div>
+
+      <p role="status" className="sr-only">
+        {fault && `Problem noticed: ${fault.title}. The Help panel explains it.`}
+      </p>
+      <ConfirmDialog
+        open={resetting}
+        onClose={() => setResetting(false)}
+        onConfirm={() => {
+          play.reset();
+          toTerminal();
+        }}
+        title="Reset the environment?"
+        confirmLabel="Reset environment"
+        cancelLabel="Keep working"
+        destructive
+      >
+        Your files and everything in the cluster go back to how they were at the start. This doesn’t cost points, and the clock keeps running.
+      </ConfirmDialog>
+    </div>
+  );
+}

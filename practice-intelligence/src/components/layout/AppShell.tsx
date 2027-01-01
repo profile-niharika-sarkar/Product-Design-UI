@@ -1,7 +1,9 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { Skeleton } from '@/components/ui';
+import { isWorkspace } from '@/data/navigation';
 import { useStore } from '@/hooks/useStore';
+import { cx } from '@/utils/cx';
 import { MobileNav } from './MobileNav';
 import { PageFinder } from './PageFinder';
 import { Sidebar } from './Sidebar';
@@ -13,6 +15,7 @@ export function AppShell() {
   const [finding, setFinding] = useState(false);
   const main = useRef<HTMLElement>(null);
   const previous = useRef(pathname);
+  const workspace = isWorkspace(pathname);
   const signedIn = state.signedInAs !== null;
 
   // After navigating, start at the top and move screen readers and keyboard users to the new page.
@@ -44,18 +47,18 @@ export function AppShell() {
       >
         Skip to content
       </a>
-      <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar onFind={() => setFinding(true)} />
-        <main ref={main} id="main" tabIndex={-1} className="flex-1 px-4 pt-6 pb-28 md:p-6 xl:p-8">
-          <div className="mx-auto max-w-7xl">
+      <Sidebar rail={workspace} />
+      <div className={cx('flex min-w-0 flex-1 flex-col', workspace && 'h-dvh overflow-hidden')}>
+        <TopBar onFind={() => setFinding(true)} compact={workspace} />
+        <main ref={main} id="main" tabIndex={-1} className={workspace ? 'min-h-0 flex-1' : 'flex-1 px-4 pt-6 pb-28 md:p-6 xl:p-8'}>
+          <div className={workspace ? 'h-full' : 'mx-auto max-w-7xl'}>
             <Suspense fallback={<PageSkeleton />}>
               <Outlet />
             </Suspense>
           </div>
         </main>
       </div>
-      <MobileNav />
+      {!workspace && <MobileNav />}
       <PageFinder open={finding} onClose={() => setFinding(false)} />
     </div>
   );

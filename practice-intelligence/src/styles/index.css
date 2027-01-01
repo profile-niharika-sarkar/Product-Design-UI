@@ -64,6 +64,16 @@
 }
 
 /* The page grid: 4 columns on mobile, 8 on tablet, 12 from 1024px. */
+/* Joined symbols such as an arrow for `->` hide what has to be typed. */
+@layer base {
+  code,
+  kbd,
+  pre,
+  .font-mono {
+    font-variant-ligatures: none;
+  }
+}
+
 @utility layout-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
