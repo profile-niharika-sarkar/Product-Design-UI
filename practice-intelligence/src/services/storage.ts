@@ -1,6 +1,6 @@
 import { findPath } from '@/data/paths';
 import { defaultPreferences, personaIds, personas, startingState } from '@/data/personas';
-import type { LearnerState, PersistedState } from '@/types';
+import type { AssistantMessage, LearnerState, PersistedState } from '@/types';
 
 export const STORAGE_KEY = 'practice-intelligence';
 const VERSION = 2;
@@ -58,6 +58,8 @@ function parse(data: unknown): PersistedState {
       // Persona details come from code, except the path the learner chose. New preferences get their default.
       learner: { ...personas[id].learner, activePathId: savedPath(saved) ?? personas[id].learner.activePathId },
       baseline: personas[id].baseline,
+      // Added after the first saves, so older ones don't have it.
+      conversation: Array.isArray(saved.conversation) ? (saved.conversation as AssistantMessage[]) : [],
       preferences: { ...defaultPreferences(id), ...(isRecord(saved.preferences) ? saved.preferences : {}) },
     };
   }

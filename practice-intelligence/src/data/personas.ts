@@ -50,5 +50,6 @@ export const startingState = (id: PersonaId, now = new Date()): LearnerState => 
   baseline: personas[id].baseline,
   events: seedEvents(id, now),
   activeSession: null,
+  conversation: [],
   preferences: defaultPreferences(id),
 });

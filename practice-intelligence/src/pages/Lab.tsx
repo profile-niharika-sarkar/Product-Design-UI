@@ -37,6 +37,7 @@ function Sandbox() {
       title="Kubernetes sandbox"
       back={{ to: '/labs', label: 'Back to Practice Labs' }}
       play={play}
+      scenario={sandbox}
       conceptIds={['pods', 'deployments', 'images', 'labels', 'services']}
       intro={
         <>

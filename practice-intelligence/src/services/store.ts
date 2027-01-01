@@ -1,7 +1,10 @@
 import { findLesson, findPath } from '@/data/paths';
 import { startingState } from '@/data/personas';
 import { abandonSession, startSession } from './sessions';
-import type { ChallengeSession, LearnerState, PersistedState, PersonaId, Preferences } from '@/types';
+import type { AssistantMessage, ChallengeSession, LearnerState, PersistedState, PersonaId, Preferences } from '@/types';
+
+/** Older messages are dropped, so saved progress stays small. */
+const keptMessages = 60;
 
 export type StoreAction =
   | { type: 'sign-in'; personaId: PersonaId }
@@ -15,6 +18,8 @@ export type StoreAction =
   | { type: 'abandon-challenge'; at: string }
   /** Repeated during a lab session. `at` is when it began, and identifies it. */
   | { type: 'log-lab'; labId: string; at: string; minutes: number }
+  | { type: 'add-message'; message: AssistantMessage }
+  | { type: 'clear-conversation' }
   | { type: 'reset-progress' };
 
 export function reduce(state: PersistedState, action: StoreAction): PersistedState {
@@ -69,6 +74,13 @@ function reduceLearner(
     }
     case 'abandon-challenge':
       return abandonSession(learner, action.at);
+    case 'add-message': {
+      // A reply belongs to the question before it. If that is gone, the reply is too late.
+      if (action.message.role === 'assistant' && learner.conversation.at(-1)?.role !== 'learner') return learner;
+      return { ...learner, conversation: [...learner.conversation, action.message].slice(-keptMessages) };
+    }
+    case 'clear-conversation':
+      return { ...learner, conversation: [] };
     case 'reset-progress':
       return { ...startingState(learner.learner.personaId), preferences: learner.preferences };
   }

@@ -73,7 +73,9 @@ flowchart LR
 
 ## 4. Hints, scoring and skill level
 
-**Hint pacing.** Level 1 is always open. Level 2 unlocks after level 1 has been read and one more command has been run; level 3 works the same way after level 2. This discourages clicking straight through to the answer. Anyone really stuck can choose "Show me anyway" on a locked level, so nobody hits a dead end.
+**Hint pacing.** Level 1 is always open. Level 2 unlocks after level 1 has been read and one more command has been run; level 3 works the same way after level 2. This discourages clicking straight through to the answer. Anyone really stuck can choose "Show me anyway" on a locked level, so nobody hits a dead end. Typing mistakes and `clear` don't count as a try.
+
+**Offering a hint.** With the setting on, a hint is offered after two failed commands, or once the same problem has been on screen three times. Declining starts the count again. Nothing opens by itself.
 
 **Score, out of 100.** Shown in full on the briefing, before the learner starts.
 
@@ -169,7 +171,9 @@ Imports only go downwards: pages → components → hooks → services → data 
 - **State:** React context and a reducer. There is one store, so a state library would add little.
 - **One source of truth:** lessons, finished challenges and lab use are saved as events. The Overview, Assessment and Analytics pages are calculated from that list, so finishing a challenge updates all of them without extra code. Seeded history uses the same events, dated relative to today, so it never looks stale.
 - **Persistence:** one versioned `localStorage` document. Unreadable or outdated data falls back to the seed rather than crashing.
-- **AI:** the app depends on the `AssistantProvider` interface. The mock streams its replies, so a live model can replace it without UI changes. A live version must go through a backend, because an API key in browser code is public. Level 3 content is left out of the context until it is unlocked, so a real model could not leak it.
+- **AI:** the app depends on the `AssistantProvider` interface. The mock streams its replies, so a live model can replace it without UI changes. A live version must go through a backend, because an API key in browser code is public. Hints that haven't been opened are left out of what the assistant is told, so a real model couldn't leak them; a test checks this for every fault. The learner's recent commands and output are included, which a live version would have to tell them.
+- **Hints don't depend on AI.** They are written content, opened in the panel, and work when the assistant can't be reached.
+- **The mock** answers from a written library (`data/assistantTopics.ts`, `data/commandGuide.ts` and the concepts). It says when it has no answer, and the screen says that answers are prepared. General knowledge is free; anything that points at the cause of the fault in front of the learner is a hint.
 
 ## 8. Delivery plan
 

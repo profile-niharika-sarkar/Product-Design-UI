@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { clearTerminal, currentFault, metCriteria, passTime, pastFaults, resetEnvironment, runLine, saveFile, visibleEntries, type OpenSession } from '@/services/playground';
+import { openNextHint } from '@/services/hints';
 import { isSettling } from '@/services/simulator';
 import type { Scenario } from '@/types';
 
@@ -51,6 +52,7 @@ export function usePlayground(scenario: Scenario, session: OpenSession, onChange
   }, [commit, upToDate]);
 
   return {
+    session,
     /** Active seconds, for the clock on screen. */
     seconds,
     files: Object.keys(session.environment.files).sort(),
@@ -69,6 +71,8 @@ export function usePlayground(scenario: Scenario, session: OpenSession, onChange
       setEditing(null);
       commit(resetEnvironment(upToDate(), scenario));
     },
+    openHint: (errorId: string) => commit(openNextHint(upToDate(), errorId)),
+    declineHint: () => commit({ ...latest.current, hintDeclinedAt: latest.current.history.length }),
     editing: editing === null ? null : { name: editing, text: session.environment.files[editing] ?? '', isNew: session.environment.files[editing] === undefined },
     edit: setEditing,
     save: (name: string, text: string) => commit(saveFile(upToDate(), name, text)),

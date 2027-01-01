@@ -92,6 +92,8 @@ export interface ChallengeSession {
   /** Validation runs, including unsuccessful ones. */
   validationAttempts: number;
   resets: number;
+  /** Commands run when an offered hint was declined, so that it isn't offered again straight away. */
+  hintDeclinedAt?: number;
   /** How many entries `clear` has hidden. They still count as commands run. */
   cleared?: number;
 }

@@ -4,7 +4,7 @@ From passive learning to practical engineering confidence.
 
 An independent concept prototype inspired by KodeKloud's learning ecosystem. It is not affiliated with, commissioned by or endorsed by KodeKloud. The terminal and the AI assistant are simulated in the browser; nothing connects to real infrastructure.
 
-**Status:** Phase 5 of 10. The Overview, three learning paths, challenge briefings, the playground and a practice lab work. Three challenges can be solved in a simulated cluster. Hints and questions come in phase 6, scoring in phase 7.
+**Status:** Phase 6 of 10. The Overview, three learning paths, challenge briefings, the playground, a practice lab, three-level hints and the assistant work. Three challenges can be solved in a simulated cluster. The assistant answers from a written library, not a live AI model. Scoring comes in phase 7.
 
 - [Discovery and UX architecture](docs/01-discovery-and-ux-architecture.md)
 - [Solution design](docs/02-solution-design.md)

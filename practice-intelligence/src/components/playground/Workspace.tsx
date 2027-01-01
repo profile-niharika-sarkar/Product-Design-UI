@@ -1,14 +1,18 @@
 import { ArrowLeft, Eraser, RotateCcw, TriangleAlert } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router';
 import { usePageTitle } from '@/components/layout/PageHeader';
 import { Terminal, type TerminalHandle } from '@/components/terminal/Terminal';
 import { ConfirmDialog, IconButton, TabList, useToast } from '@/components/ui';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { Play } from '@/hooks/usePlayground';
+import { useLearner } from '@/hooks/useStore';
+import { buildContext } from '@/services/assistant/context';
+import { seemsStuck } from '@/services/hints';
+import type { Criterion, Scenario } from '@/types';
 import { cx } from '@/utils/cx';
 import { FileEditor } from './FileEditor';
-import { HelpPanel } from './HelpPanel';
+import { AssistantPanel } from './AssistantPanel';
 
 interface WorkspaceProps {
   title: string;
@@ -20,10 +24,13 @@ interface WorkspaceProps {
   /** The left panel: a challenge's task, or a lab's ideas. */
   brief: { label: string; content: ReactNode };
   conceptIds: string[];
+  scenario: Scenario;
+  /** Absent in a lab, which has no goal and no score. */
+  challenge?: { scenario: string; criteria: Criterion[] };
   intro: ReactNode;
 }
 
-type Panel = 'brief' | 'terminal' | 'help';
+type Panel = 'brief' | 'terminal' | 'assistant';
 
 const clock = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
@@ -38,16 +45,22 @@ export const Clock = ({ seconds }: { seconds: number }) => (
  * Three panels side by side from 1280px. On a tablet the terminal stays on top with the other two
  * in tabs; on a phone all three are tabs. The terminal is never unmounted, so nothing typed is lost.
  */
-export function Workspace({ title, back, status, play, brief, conceptIds, intro }: WorkspaceProps) {
+export function Workspace({ title, back, status, play, brief, conceptIds, scenario, challenge, intro }: WorkspaceProps) {
   usePageTitle(title);
   const base = useId();
   const notify = useToast();
   const wide = useMediaQuery('(min-width: 80rem)');
   const medium = useMediaQuery('(min-width: 48rem)');
-  const [tab, setTab] = useState<Panel>('terminal');
+  const [tab, setTab] = useState<Panel>((useLocation().state as { panel?: Panel } | null)?.panel ?? 'terminal');
   const [resetting, setResetting] = useState(false);
   const terminal = useRef<TerminalHandle>(null);
-  const { editing, fault } = play;
+  const { editing, fault, session } = play;
+  const { proactiveHints } = useLearner().preferences;
+  const context = useMemo(
+    () => buildContext({ title, session, scenario, challenge }),
+    [title, session, scenario, challenge],
+  );
+  const offered = proactiveHints && fault !== undefined && seemsStuck(session, fault);
 
   // A file opened from the task has to bring its editor into view. Done while rendering, so that the
   // editor is already visible when it takes focus.
@@ -79,12 +92,12 @@ export function Workspace({ title, back, status, play, brief, conceptIds, intro 
     ...(wide || (medium && id === 'terminal') ? { 'aria-label': label } : { role: 'tabpanel', 'aria-labelledby': `${base}-${id}-tab` }),
   });
   // `relative` keeps visually hidden text inside the panel, where it can't stretch the page.
-  const side = 'relative min-h-0 flex-2 overflow-y-auto bg-card p-4 md:p-6 xl:row-start-1 xl:p-5';
+  const side = 'relative min-h-0 flex-2 bg-card md:order-3 xl:order-none xl:row-start-1';
 
   const tabs = [
     { id: 'brief', label: brief.label },
     ...(medium ? [] : [{ id: 'terminal', label: 'Terminal' }]),
-    { id: 'help', label: 'Help', count: fault ? 1 : undefined },
+    { id: 'assistant', label: 'Assistant', count: fault ? 1 : undefined },
   ];
 
   return (
@@ -110,18 +123,18 @@ export function Workspace({ title, back, status, play, brief, conceptIds, intro 
           />
         )}
 
-        <section {...panel('brief', brief.label)} tabIndex={wide ? undefined : 0} className={cx(side, 'md:order-3 xl:order-none xl:col-start-1 xl:border-r xl:border-line', !shown('brief') && 'hidden')}>
+        <section {...panel('brief', brief.label)} tabIndex={wide ? undefined : 0} className={cx(side, 'overflow-y-auto p-4 md:p-6 xl:col-start-1 xl:p-5 xl:border-r xl:border-line', !shown('brief') && 'hidden')}>
           <h2 className="sr-only text-heading xl:not-sr-only xl:mb-4">{brief.label}</h2>
           {brief.content}
         </section>
 
         <div {...panel('terminal', 'Terminal and editor')} className={cx('relative min-h-0 flex-3 flex-col p-2 md:order-1 md:p-4 xl:order-none xl:col-start-2 xl:row-start-1 xl:p-3', shown('terminal') ? 'flex' : 'hidden')} role={wide || medium ? 'region' : 'tabpanel'}>
-          {!wide && fault && active !== 'help' && (
+          {!wide && fault && active !== 'assistant' && (
             <div className="mb-2 flex shrink-0 items-center gap-3 rounded-md bg-warning/12 py-1 pr-1 pl-3 text-warning-text">
               <TriangleAlert aria-hidden size={16} className="shrink-0" />
-              <span className="min-w-0 flex-1 truncate font-medium">{fault.title}</span>
-              <button type="button" onClick={() => setTab('help')} className="tap-target h-9 rounded-sm px-3 font-semibold underline underline-offset-4">
-                Explain
+              <span className="min-w-0 flex-1 truncate font-medium">{offered ? 'Would a hint help?' : fault.title}</span>
+              <button type="button" onClick={() => setTab('assistant')} className="tap-target h-9 rounded-sm px-3 font-semibold underline underline-offset-4">
+                {offered ? 'See hints' : 'Explain'}
               </button>
             </div>
           )}
@@ -161,14 +174,13 @@ export function Workspace({ title, back, status, play, brief, conceptIds, intro 
           </div>
         </div>
 
-        <section {...panel('help', 'Help')} tabIndex={wide ? undefined : 0} className={cx(side, 'md:order-3 xl:order-none xl:col-start-3 xl:border-l xl:border-line', !shown('help') && 'hidden')}>
-          <h2 className="sr-only text-heading xl:not-sr-only xl:mb-4">Help</h2>
-          <HelpPanel play={play} conceptIds={conceptIds} onUse={(command) => toTerminal((handle) => handle.insert(command))} />
+        <section {...panel('assistant', 'Assistant')} tabIndex={wide ? undefined : 0} className={cx(side, 'flex-col overflow-hidden md:max-xl:flex-3 xl:col-start-3 xl:border-l xl:border-line', shown('assistant') ? 'flex' : 'hidden')}>
+          <AssistantPanel play={play} context={context} conceptIds={conceptIds} offered={offered} onUse={(command) => toTerminal((handle) => handle.insert(command))} />
         </section>
       </div>
 
       <p role="status" className="sr-only">
-        {fault && `Problem noticed: ${fault.title}. The Help panel explains it.`}
+        {fault && `Problem noticed: ${fault.title}. The Assistant panel explains it.`}{offered && ' Would a hint help? They are in the same panel.'}
       </p>
       <ConfirmDialog
         open={resetting}

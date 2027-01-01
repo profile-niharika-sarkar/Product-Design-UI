@@ -1,3 +1,4 @@
+import type { AssistantMessage } from './assistant';
 import type { ChallengeSession, HintUse } from './challenge';
 import type { Learner, PersonaId, SkillId } from './learning';
 
@@ -46,6 +47,8 @@ export interface LearnerState {
   baseline: Record<SkillId, number>;
   events: ActivityEvent[];
   activeSession: ChallengeSession | null;
+  /** One conversation, shared by the assistant's page and the playground. Finished messages only. */
+  conversation: AssistantMessage[];
   preferences: Preferences;
 }
 

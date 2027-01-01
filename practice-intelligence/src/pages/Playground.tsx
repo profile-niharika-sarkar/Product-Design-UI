@@ -1,5 +1,5 @@
 import { Ellipsis, FileText, Flag } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { GiveUpDialog } from '@/components/challenges/GiveUpDialog';
 import { TaskPanel } from '@/components/playground/TaskPanel';
@@ -35,6 +35,7 @@ function ChallengeWorkspace({ challenge, scenario, session }: { challenge: Chall
   const [givingUp, setGivingUp] = useState(false);
   const play = usePlayground(scenario, session, (next) => dispatch({ type: 'update-session', session: next }));
   const briefing = briefings[challenge.id]!;
+  const goal = useMemo(() => ({ scenario: challenge.scenario, criteria: briefing.criteria }), [challenge, briefing]);
   const path = `/challenges/${challenge.id}`;
 
   return (
@@ -44,6 +45,8 @@ function ChallengeWorkspace({ challenge, scenario, session }: { challenge: Chall
         back={{ to: path, label: 'Back to the briefing' }}
         play={play}
         conceptIds={challenge.conceptIds}
+        scenario={scenario}
+        challenge={goal}
         brief={{ label: 'Task', content: <TaskPanel briefing={briefing} play={play} /> }}
         intro={
           <>

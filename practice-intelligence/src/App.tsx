@@ -1,4 +1,4 @@
-import { ChartColumn, MessageSquareCode, Trophy } from 'lucide-react';
+import { ChartColumn, Trophy } from 'lucide-react';
 import { lazy } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
@@ -19,6 +19,7 @@ import { Settings } from '@/pages/Settings';
 // These bring the simulator with them, so they load when first opened.
 const Playground = lazy(() => import('@/pages/Playground'));
 const Lab = lazy(() => import('@/pages/Lab'));
+const Assistant = lazy(() => import('@/pages/Assistant'));
 const DesignSystem = lazy(() => import('@/pages/DesignSystem'));
 
 const router = createBrowserRouter([
@@ -34,18 +35,7 @@ const router = createBrowserRouter([
       { path: '/challenges/:challengeId', element: <ChallengeBriefing /> },
       { path: '/labs', element: <Labs /> },
       { path: '/labs/:labId', element: <Lab /> },
-      {
-        path: '/assistant',
-        element: (
-          <Planned
-            title="AI Assistant"
-            description="Ask about a concept, a command or the challenge you have open."
-            icon={MessageSquareCode}
-            phase={6}
-            contents={['One conversation, shared with the playground', 'Three levels of hint']}
-          />
-        ),
-      },
+      { path: '/assistant', element: <Assistant /> },
       {
         path: '/assessment',
         element: (

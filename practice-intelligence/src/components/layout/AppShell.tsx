@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { Skeleton } from '@/components/ui';
 import { isWorkspace } from '@/data/navigation';
+import { ConversationProvider } from '@/hooks/useConversation';
 import { useStore } from '@/hooks/useStore';
 import { cx } from '@/utils/cx';
 import { MobileNav } from './MobileNav';
@@ -52,9 +53,11 @@ export function AppShell() {
         <TopBar onFind={() => setFinding(true)} compact={workspace} />
         <main ref={main} id="main" tabIndex={-1} className={workspace ? 'min-h-0 flex-1' : 'flex-1 px-4 pt-6 pb-28 md:p-6 xl:p-8'}>
           <div className={workspace ? 'h-full' : 'mx-auto max-w-7xl'}>
-            <Suspense fallback={<PageSkeleton />}>
-              <Outlet />
-            </Suspense>
+            <ConversationProvider key={state.signedInAs}>
+              <Suspense fallback={<PageSkeleton />}>
+                <Outlet />
+              </Suspense>
+            </ConversationProvider>
           </div>
         </main>
       </div>
