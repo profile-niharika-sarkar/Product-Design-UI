@@ -1,5 +1,5 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts';
-import type { DayActivity } from '@/services/progress';
+import type { ActivityBucket } from '@/services/analytics';
 import { duration } from '@/utils/dates';
 
 const series = {
@@ -7,16 +7,13 @@ const series = {
   lessons: { name: 'Lessons', color: 'var(--color-chart-lessons)' },
 } as const;
 
-const weekday = (date: Date) => date.toLocaleDateString('en-GB', { weekday: 'short' });
-const fullDay = (date: Date) => date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
-
 interface SegmentProps {
   x?: number;
   y?: number;
   width?: number;
   height?: number;
   fill?: string;
-  payload?: DayActivity;
+  payload?: ActivityBucket;
 }
 
 /** Only the top of a stack is rounded, and stacked segments are separated by 2px of background. */
@@ -35,11 +32,11 @@ function Segment({ x = 0, y = 0, width = 0, height = 0, fill, payload, stack }: 
 }
 
 function DayTooltip({ active, payload }: Partial<TooltipContentProps>) {
-  const day = payload?.[0]?.payload as DayActivity | undefined;
+  const day = payload?.[0]?.payload as ActivityBucket | undefined;
   if (!active || !day) return null;
   return (
     <div className="grid gap-1 rounded-md border border-line bg-raised px-3 py-2 shadow-overlay">
-      <p className="font-semibold">{fullDay(day.date)}</p>
+      <p className="font-semibold">{day.title}</p>
       {(['lessons', 'practice'] as const).map((key) => (
         <p key={key} className="flex items-center gap-2 text-caption text-muted">
           <span aria-hidden style={{ background: series[key].color }} className="size-2.5 rounded-sm" />
@@ -51,14 +48,15 @@ function DayTooltip({ active, payload }: Partial<TooltipContentProps>) {
   );
 }
 
-export default function ActivityChart({ days }: { days: DayActivity[] }) {
+export default function ActivityChart({ buckets, per }: { buckets: ActivityBucket[]; per: 'day' | 'week' }) {
   const axis = { fill: 'var(--color-muted)', fontSize: 12 };
+  const title = `Minutes of activity per ${per}`;
   return (
-    <div className="h-56" aria-label="Minutes of activity per day" role="group">
+    <div className="h-56" aria-label={title} role="group">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={days} margin={{ top: 8, right: 0, bottom: 0, left: -16 }} title="Minutes of activity per day">
+        <BarChart data={buckets} margin={{ top: 8, right: 0, bottom: 0, left: -16 }} title={title}>
           <CartesianGrid vertical={false} stroke="var(--color-line)" />
-          <XAxis dataKey={(day: DayActivity) => weekday(day.date)} tick={axis} tickLine={false} axisLine={{ stroke: 'var(--color-control)' }} />
+          <XAxis dataKey="label" minTickGap={12} tick={axis} tickLine={false} axisLine={{ stroke: 'var(--color-control)' }} />
           <YAxis
             tick={axis}
             tickLine={false}

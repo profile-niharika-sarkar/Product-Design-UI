@@ -45,7 +45,7 @@ export function Learning() {
               Continue: {next.lesson.title}
             </ButtonLink>
           ) : (
-            <ButtonLink to="/challenges" variant="primary" iconEnd={ArrowRight}>
+            <ButtonLink to="/challenges?view=all" variant="primary" iconEnd={ArrowRight}>
               Browse challenges
             </ButtonLink>
           )

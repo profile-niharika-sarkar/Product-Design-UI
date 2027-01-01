@@ -3,7 +3,7 @@ import { ButtonLink, Card } from '@/components/ui';
 
 const actions = [
   { to: '/learning', label: 'View learning path', icon: GraduationCap },
-  { to: '/challenges', label: 'Browse challenges', icon: Target },
+  { to: '/challenges?view=all', label: 'Browse challenges', icon: Target },
   { to: '/labs', label: 'Open a practice lab', icon: FlaskConical },
   { to: '/assistant', label: 'Ask the assistant', icon: MessageSquareCode },
 ];

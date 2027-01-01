@@ -1,10 +1,10 @@
-import { ChartColumn } from 'lucide-react';
 import { lazy } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { ToastProvider } from '@/components/ui';
 import { StoreProvider } from '@/hooks/useStore';
+import { Analytics } from '@/pages/Analytics';
 import { Assessment } from '@/pages/Assessment';
 import { ChallengeBriefing } from '@/pages/ChallengeBriefing';
 import { Challenges } from '@/pages/Challenges';
@@ -14,7 +14,6 @@ import { Learning } from '@/pages/Learning';
 import { LessonPage } from '@/pages/Lesson';
 import { Login } from '@/pages/Login';
 import { NotFound } from '@/pages/NotFound';
-import { Planned } from '@/pages/Planned';
 import { Settings } from '@/pages/Settings';
 
 // These bring the simulator with them, so they load when first opened.
@@ -40,18 +39,7 @@ const router = createBrowserRouter([
       { path: '/labs/:labId', element: <Lab /> },
       { path: '/assistant', element: <Assistant /> },
       { path: '/assessment', element: <Assessment /> },
-      {
-        path: '/analytics',
-        element: (
-          <Planned
-            title="Learning Analytics"
-            description="Your habits, and whether you need less help over time."
-            icon={ChartColumn}
-            phase={8}
-            contents={['Activity and consistency', 'Completion rate, time and hint use']}
-          />
-        ),
-      },
+      { path: '/analytics', element: <Analytics /> },
       { path: '/settings', element: <Settings /> },
       { path: '/design-system', element: <DesignSystem /> },
       { path: '*', element: <NotFound /> },

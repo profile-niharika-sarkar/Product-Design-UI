@@ -1,4 +1,4 @@
-import type { Attempt, ChallengeSummary, Scenario, ScoreBreakdown } from '@/types';
+import type { Attempt, ChallengeSummary, Scenario, ScorePart } from '@/types';
 import { duration, plural } from '@/utils/dates';
 import { pointsSpent } from './hints';
 import type { OpenSession } from './playground';
@@ -35,15 +35,6 @@ export function buildAttempt(session: OpenSession, scenario: Scenario, challenge
     diagnosed,
     score: { ...parts, total: Object.values(parts).reduce((sum, points) => sum + points, 0) },
   };
-}
-
-export interface ScorePart {
-  id: keyof Omit<ScoreBreakdown, 'total'>;
-  name: string;
-  points: number;
-  of: number;
-  /** Why it came out like this. */
-  why: string;
 }
 
 /** Each part of a score with its reason, so that no point is lost without an explanation. */

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { ChartFigure } from '@/components/analytics/ChartFigure';
-import { Card, Skeleton } from '@/components/ui';
+import { ButtonLink, Card, Skeleton } from '@/components/ui';
+import { activityBuckets } from '@/services/analytics';
 import { activityByDay, totalMinutes } from '@/services/progress';
 import type { LearnerState } from '@/types';
 import { duration } from '@/utils/dates';
@@ -9,6 +10,7 @@ const ActivityChart = lazy(() => import('@/components/analytics/ActivityChart'))
 
 export function WeeklyActivity({ state, now }: { state: LearnerState; now: Date }) {
   const days = activityByDay(state.events, now, 7);
+  const buckets = activityBuckets(days);
   const total = totalMinutes(days);
   if (total === 0) {
     return (
@@ -23,7 +25,15 @@ export function WeeklyActivity({ state, now }: { state: LearnerState; now: Date 
     Math.round(difference) === 0 ? 'the same as the week before' : `${duration(Math.abs(difference))} ${difference > 0 ? 'more' : 'less'} than the week before`;
 
   return (
-    <Card title="Last 7 days" className="col-span-full lg:col-span-7">
+    <Card
+      title="Last 7 days"
+      className="col-span-full lg:col-span-7"
+      action={
+        <ButtonLink to="/analytics" size="sm">
+          See your analytics
+        </ButtonLink>
+      }
+    >
       <ChartFigure
         summary={
           <>
@@ -36,15 +46,11 @@ export function WeeklyActivity({ state, now }: { state: LearnerState; now: Date 
         ]}
         table={{
           columns: ['Day', 'Lessons', 'Practice'],
-          rows: days.map((day) => [
-            day.date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }),
-            duration(day.lessons),
-            duration(day.practice),
-          ]),
+          rows: buckets.map(({ title, lessons, practice }) => [title, duration(lessons), duration(practice)]),
         }}
       >
         <Suspense fallback={<Skeleton className="h-56" />}>
-          <ActivityChart days={days} />
+          <ActivityChart buckets={buckets} per="day" />
         </Suspense>
       </ChartFigure>
     </Card>

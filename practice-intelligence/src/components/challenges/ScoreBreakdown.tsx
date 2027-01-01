@@ -1,4 +1,4 @@
-import type { ScorePart } from '@/services/results';
+import type { ScorePart } from '@/types';
 
 /** The four parts of a score, each with the reason for it. */
 export const ScoreBreakdown = ({ parts }: { parts: ScorePart[] }) => (

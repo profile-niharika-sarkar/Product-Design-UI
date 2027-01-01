@@ -10,6 +10,15 @@ export interface ScoreBreakdown {
   total: number;
 }
 
+export interface ScorePart {
+  id: keyof Omit<ScoreBreakdown, 'total'>;
+  name: string;
+  points: number;
+  of: number;
+  /** Why it came out like this. */
+  why: string;
+}
+
 /** The record of one finished or abandoned challenge. Immutable once written. */
 export interface Attempt {
   id: string;
@@ -65,7 +74,10 @@ export type RecommendationFactor = 'knowledge-gap' | 'retry' | 'path' | 'level-f
 
 export interface Recommendation {
   challengeId: string;
+  /** 0 to 100: the sum of the points in `factors`. */
   score: number;
+  /** Everything that was weighed, in a fixed order. Empty when there was nothing to rank, only scores to beat. */
+  factors: { factor: RecommendationFactor; points: number; of: number }[];
   /** The factors that actually drove the ranking, strongest first, in plain language. */
   reasons: { factor: RecommendationFactor; text: string }[];
 }

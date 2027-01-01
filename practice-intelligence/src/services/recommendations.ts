@@ -2,11 +2,13 @@ import { challenges } from '@/data/challenges';
 import { findLesson } from '@/data/paths';
 import { skillName } from '@/data/skills';
 import type { Attempt, ChallengeSummary, LearnerState, Level, Recommendation, RecommendationFactor } from '@/types';
-import { relativeDay } from '@/utils/dates';
+import { plural, relativeDay } from '@/utils/dates';
 import { attemptsIn, completedLessonIds, findCompletedLessons, usedSolution } from './progress';
 import { lowestSkill, skillLevels, type SkillLevels } from './skills';
 
-const weights: Record<RecommendationFactor, number> = { 'knowledge-gap': 0.35, retry: 0.25, path: 0.2, 'level-fit': 0.2 };
+/** Points each factor can add. They add up to 100. */
+export const weights: Record<RecommendationFactor, number> = { 'knowledge-gap': 35, retry: 25, path: 20, 'level-fit': 20 };
+const order = Object.keys(weights) as RecommendationFactor[];
 
 /** The skill level each difficulty suits, and how far above the learner the ideal challenge sits. */
 const suits: Record<Level, number> = { beginner: 30, intermediate: 60, advanced: 85 };
@@ -40,15 +42,21 @@ export function recommend(state: Pick<LearnerState, 'baseline' | 'events'>, now:
     return !last || last.outcome === 'abandoned' || usedSolution(last);
   });
 
-  // Everything solved unaided: offer the ones that went least well, so there is always a next step.
+  // Everything solved unaided: offer the ones that took most help, so there is always a next step.
   if (open.length === 0) {
     return ready
       .map((challenge) => ({ challenge, last: latest(challenge.id)! }))
-      .sort((a, b) => a.last.score.total - b.last.score.total)
+      .sort((a, b) => a.last.score.independence - b.last.score.independence || a.last.score.total - b.last.score.total)
       .map(({ challenge, last }) => ({
         challengeId: challenge.id,
-        score: 1 - last.score.total / 100,
-        reasons: [{ factor: 'retry', text: `You scored ${last.score.total}. Try to beat it` }],
+        score: 100 - last.score.total,
+        factors: [],
+        reasons: [
+          {
+            factor: 'retry',
+            text: last.hintsUsed.length > 0 ? `You opened ${plural(last.hintsUsed.length, 'hint')} last time. Try it unaided` : `You scored ${last.score.total}. Try to beat it`,
+          },
+        ],
       }));
   }
 
@@ -60,9 +68,15 @@ export function recommend(state: Pick<LearnerState, 'baseline' | 'events'>, now:
         path(challenge, events),
         fit(challenge, levels),
       ].filter((factor) => factor !== undefined);
+      // Whole points, so that what is shown adds up to what was ranked.
+      const points = order.map((factor) => {
+        const strength = factors.find((item) => item.factor === factor)?.strength ?? 0;
+        return { factor, points: Math.round(weights[factor] * strength), of: weights[factor] };
+      });
       return {
         challengeId: challenge.id,
-        score: factors.reduce((sum, { factor, strength }) => sum + weights[factor] * strength, 0),
+        score: points.reduce((sum, item) => sum + item.points, 0),
+        factors: points,
         reasons: factors
           .filter(({ strength }) => strength >= 0.4)
           .sort((a, b) => weights[b.factor] * b.strength - weights[a.factor] * a.strength)
@@ -71,6 +85,16 @@ export function recommend(state: Pick<LearnerState, 'baseline' | 'events'>, now:
       };
     })
     .sort((a, b) => b.score - a.score);
+}
+
+/** Playable challenges the learner isn't ready for, with the lessons in the way. Nearest first. */
+export function upcoming({ events }: Pick<LearnerState, 'events'>) {
+  const done = completedLessonIds(events);
+  return challenges
+    .filter((challenge) => challenge.playable)
+    .map((challenge) => ({ challenge, missing: challenge.prerequisiteLessonIds.filter((id) => !done.has(id)).flatMap((id) => findLesson(id) ?? []) }))
+    .filter(({ missing }) => missing.length > 0)
+    .sort((a, b) => a.missing.length - b.missing.length);
 }
 
 function gap(challenge: ChallengeSummary, levels: SkillLevels): Factor {

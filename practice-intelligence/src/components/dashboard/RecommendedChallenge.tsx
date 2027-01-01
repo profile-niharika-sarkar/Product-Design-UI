@@ -1,15 +1,9 @@
-import { ChartNoAxesColumnIncreasing, Crosshair, RotateCcw, Route, Target, type LucideIcon } from 'lucide-react';
+import { Target } from 'lucide-react';
 import { ChallengeMeta } from '@/components/challenges/ChallengeMeta';
+import { Reasons } from '@/components/challenges/Reasons';
 import { ButtonLink, Card, EmptyState } from '@/components/ui';
 import { findChallenge } from '@/data/challenges';
-import type { Recommendation, RecommendationFactor } from '@/types';
-
-const icons: Record<RecommendationFactor, LucideIcon> = {
-  'knowledge-gap': Crosshair,
-  retry: RotateCcw,
-  path: Route,
-  'level-fit': ChartNoAxesColumnIncreasing,
-};
+import type { Recommendation } from '@/types';
 
 export function RecommendedChallenge({ recommendation }: { recommendation?: Recommendation }) {
   const challenge = findChallenge(recommendation?.challengeId);
@@ -26,7 +20,14 @@ export function RecommendedChallenge({ recommendation }: { recommendation?: Reco
     <Card
       title="Recommended challenge"
       className="col-span-full lg:col-span-7"
-      footer={<ButtonLink to={`/challenges/${challenge.id}`}>Read the briefing</ButtonLink>}
+      footer={
+        <>
+          <ButtonLink to={`/challenges/${challenge.id}`}>Read the briefing</ButtonLink>
+          <ButtonLink to="/challenges" variant="ghost">
+            See all recommendations
+          </ButtonLink>
+        </>
+      }
     >
       <div className="grid gap-2">
         <h3 className="text-heading">{challenge.title}</h3>
@@ -35,17 +36,7 @@ export function RecommendedChallenge({ recommendation }: { recommendation?: Reco
       </div>
       <div className="grid gap-2">
         <p className="font-medium">Why this one</p>
-        <ul className="grid gap-2">
-          {recommendation.reasons.map(({ factor, text }) => {
-            const Icon = icons[factor];
-            return (
-              <li key={factor} className="flex items-start gap-3">
-                <Icon aria-hidden size={16} className="mt-0.5 shrink-0 text-accent-text" />
-                {text}
-              </li>
-            );
-          })}
-        </ul>
+        <Reasons reasons={recommendation.reasons} />
       </div>
     </Card>
   );

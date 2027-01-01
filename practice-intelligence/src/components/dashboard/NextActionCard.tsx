@@ -46,7 +46,7 @@ function describe(state: LearnerState, recommended: Recommendation | undefined):
         to: `/challenges/${challenge.id}`,
         action: 'Read the briefing',
       }
-    : { label: 'Path complete', title: 'Choose a challenge', detail: 'You have finished every lesson.', to: '/challenges', action: 'Browse challenges' };
+    : { label: 'Path complete', title: 'Choose a challenge', detail: 'You have finished every lesson.', to: '/challenges', action: 'See what fits you' };
 }
 
 /** The Overview's one main action. */

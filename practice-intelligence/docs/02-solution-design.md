@@ -12,7 +12,7 @@ How the product works: routes, the flagship challenge, the simulator, scoring, l
 | Overview | `/` | What should I do next? | 01 |
 | My Learning | `/learning`, `/learning/:moduleId/:lessonId` | Learn, then cross into practice | 02 |
 | Practice Labs | `/labs`, `/labs/kubernetes-sandbox` | Free exploration. No score, no timer | |
-| Challenges | `/challenges`, `/challenges/:id` | Scored scenarios and their briefings | 03, 10 |
+| Challenges | `/challenges` (For you), `/challenges?view=all`, `/challenges/:id` | Scored scenarios and their briefings | 03, 10 |
 | | `/challenges/:id/play` | The playground | 04, 05 |
 | | `/challenges/:id/result/:attemptId` | Validation and next step | 07 |
 | AI Assistant | `/assistant` | The same conversation, full width | 06 |
@@ -112,7 +112,9 @@ With their demo history, Kubernetes levels are 42 for Maya and 68 for Daniel. Ex
 | Path | 20% | "Follows the Services lesson you completed" |
 | Level fit | 20% | "One step above your current level" |
 
-The reasons on screen come from the same numbers as the ranking, so they can't contradict it.
+The reasons on screen come from the same numbers as the ranking, so they can't contradict it. Challenges → For you shows those numbers in full. Once everything ready is solved unaided, it offers the challenge that took most help.
+
+**Analytics.** Covers the last 7, 30 or 90 days. Changes against the earlier period appear only when the learner's history covers all of it. A direction for hints or scores needs four solved challenges: it compares the older half with the newer. With fewer, the values are shown without a line, and the page says how many more are needed.
 
 ## 5. Playground layout
 

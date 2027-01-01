@@ -59,7 +59,7 @@ export function PracticeOffer({ challenge, solved, next, onUndo, headingRef }: P
         )}
         {nextLink}
         {!next && !offer && (
-          <ButtonLink to="/challenges" variant="primary" iconEnd={ArrowRight}>
+          <ButtonLink to="/challenges?view=all" variant="primary" iconEnd={ArrowRight}>
             Browse challenges
           </ButtonLink>
         )}

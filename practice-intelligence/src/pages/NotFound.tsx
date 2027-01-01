@@ -14,7 +14,7 @@ export function NotFound() {
             <ButtonLink to="/" variant="primary">
               Go to Overview
             </ButtonLink>
-            <ButtonLink to="/challenges">Browse challenges</ButtonLink>
+            <ButtonLink to="/challenges?view=all">Browse challenges</ButtonLink>
           </div>
         }
       >
