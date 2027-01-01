@@ -16,7 +16,9 @@ The important word is *independently*. KodeKloud already has labs, playgrounds a
 | Unproductive hint use goes with lower learning gains, most of all for learners with less prior knowledge | [An et al., LAK 2026](https://www.cs.cmu.edu/afs/cs.cmu.edu/Web/People/bmclaren/pubs/AnEtAl-RevisitingTheHintButton-LAK2026.pdf) | Hints need pacing, and hint use is worth measuring |
 | A full solution can still teach, if studied as a worked example | [Shih et al., 2008](https://www.cmu.edu/dietrich/philosophy/docs/scheines/Shih_Koedinger_Scheines_2008_EDM.pdf) | Never block the answer; follow it with an unaided retry |
 
-These are a handful of public posts and papers read through search summaries, not user research. They are good enough to shape a prototype. Interviews with 5 to 8 learners should test them before anything is built for real.
+KodeKloud's [home page](https://kodekloud.com/) (read January 2027) lists courses, paths, hands-on labs, playgrounds, practice tests and KodeKloud Engineer's real-world tasks as separate destinations. That makes the opportunity the connection between them: which practice fits the lesson just finished, what happens when it breaks, and what the result proves. This concept is that connecting layer, not another catalogue.
+
+These are a handful of public posts and papers mostly read through search summaries, not user research. They are good enough to shape a prototype. Interviews with 5 to 8 learners should test them before anything is built for real.
 
 **Product bet:** if learners diagnose realistic failures, with help that arrives in small steps, they will need less help over time. So the number that matters most is the **unaided completion rate**: the share of completed challenges where the learner never opened a level 3 hint.
 
