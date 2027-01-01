@@ -1,0 +1,70 @@
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { Navigate, Outlet, useLocation } from 'react-router';
+import { Skeleton } from '@/components/ui';
+import { useStore } from '@/hooks/useStore';
+import { MobileNav } from './MobileNav';
+import { PageFinder } from './PageFinder';
+import { Sidebar } from './Sidebar';
+import { TopBar } from './TopBar';
+
+export function AppShell() {
+  const { state } = useStore();
+  const { pathname } = useLocation();
+  const [finding, setFinding] = useState(false);
+  const main = useRef<HTMLElement>(null);
+  const previous = useRef(pathname);
+  const signedIn = state.signedInAs !== null;
+
+  // After navigating, start at the top and move screen readers and keyboard users to the new page.
+  useEffect(() => {
+    if (previous.current === pathname) return;
+    previous.current = pathname;
+    window.scrollTo(0, 0);
+    main.current?.focus({ preventScroll: true });
+  }, [pathname]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey)) return;
+      event.preventDefault();
+      // Never stack on top of a dialog that is already asking something.
+      if (!document.querySelector('dialog[open]')) setFinding(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  if (!signedIn) return <Navigate to="/login" replace state={{ from: pathname }} />;
+
+  return (
+    <div className="flex min-h-dvh">
+      <a
+        href="#main"
+        className="fixed top-2 left-2 z-50 -translate-y-20 rounded-md bg-accent px-4 py-2.5 font-semibold text-accent-ink focus:translate-y-0"
+      >
+        Skip to content
+      </a>
+      <Sidebar />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TopBar onFind={() => setFinding(true)} />
+        <main ref={main} id="main" tabIndex={-1} className="flex-1 px-4 pt-6 pb-28 md:p-6 xl:p-8">
+          <div className="mx-auto max-w-7xl">
+            <Suspense fallback={<PageSkeleton />}>
+              <Outlet />
+            </Suspense>
+          </div>
+        </main>
+      </div>
+      <MobileNav />
+      <PageFinder open={finding} onClose={() => setFinding(false)} />
+    </div>
+  );
+}
+
+const PageSkeleton = () => (
+  <div role="status" className="grid gap-6">
+    <span className="sr-only">Loading page</span>
+    <Skeleton className="h-10 w-64" />
+    <Skeleton className="h-64" />
+  </div>
+);

@@ -1,0 +1,173 @@
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import type { HistoryEntry, OutputTone } from '@/types';
+import { cx } from '@/utils/cx';
+
+const tones: Record<OutputTone, string> = {
+  default: 'text-ink',
+  muted: 'text-muted',
+  success: 'text-success-text',
+  warning: 'text-warning-text',
+  error: 'text-danger-text',
+};
+
+const Prompt = ({ cwd }: { cwd: string }) => (
+  <span className="shrink-0 select-none">
+    <span className="text-accent-text">learner@sandbox</span>
+    <span className="text-muted">:{cwd}$</span>
+  </span>
+);
+
+/** The window around a terminal. Always states that the environment is simulated. */
+export function TerminalFrame({ actions, children }: { actions?: ReactNode; children: ReactNode }) {
+  return (
+    <section aria-label="Terminal" className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-line bg-canvas">
+      <header className="flex h-12 shrink-0 items-center justify-between gap-4 border-b border-line bg-sidebar pr-2 pl-4">
+        <div className="flex items-baseline gap-3">
+          <h2 className="font-semibold">Terminal</h2>
+          <span className="text-caption text-muted">Simulated environment</span>
+        </div>
+        <div className="flex items-center gap-1">{actions}</div>
+      </header>
+      {children}
+    </section>
+  );
+}
+
+/** One command and what it printed. */
+function TerminalEntry({ entry, cwd }: { entry: HistoryEntry; cwd: string }) {
+  return (
+    <div className="pb-3">
+      <div className="flex flex-wrap gap-x-2">
+        <Prompt cwd={cwd} />
+        <span className="min-w-0 break-all whitespace-pre-wrap">{entry.command}</span>
+      </div>
+      {entry.output.map((line, index) => (
+        <div key={index} className={cx('min-h-[1lh] w-max min-w-full whitespace-pre', tones[line.tone])}>
+          {line.text}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Past commands and output. Tables keep their columns and scroll sideways, since wrapping would make
+ * them unreadable. It takes focus so that scrolling also works from the keyboard.
+ */
+export function TerminalLog({ entries, cwd = '~', label = 'Terminal output' }: { entries: HistoryEntry[]; cwd?: string; label?: string }) {
+  return (
+    <div role="log" aria-label={label} tabIndex={entries.length > 0 ? 0 : undefined} className="overflow-x-auto rounded-sm">
+      {entries.map((entry, index) => (
+        <TerminalEntry key={index} entry={entry} cwd={cwd} />
+      ))}
+    </div>
+  );
+}
+
+interface TerminalProps {
+  entries: HistoryEntry[];
+  onCommand: (command: string) => void;
+  cwd?: string;
+  /** Shown before the first command. */
+  intro?: ReactNode;
+  busy?: boolean;
+  actions?: ReactNode;
+  inputRef?: Ref<HTMLInputElement>;
+}
+
+/**
+ * Presentation only: it displays entries and reports what was typed. What a command does is decided
+ * by whoever passes `onCommand`.
+ */
+export function Terminal({ entries, onCommand, cwd = '~', intro, busy = false, actions, inputRef }: TerminalProps) {
+  const [value, setValue] = useState('');
+  /** How many commands back from the newest; 0 is the line being written. */
+  const [recall, setRecall] = useState(0);
+  const draft = useRef('');
+  const scroller = useRef<HTMLDivElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    scroller.current?.scrollTo({ top: scroller.current.scrollHeight });
+  }, [entries]);
+
+  const submit = () => {
+    if (busy || !value.trim()) return;
+    onCommand(value);
+    setValue('');
+    setRecall(0);
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      const next = Math.min(Math.max(recall + (event.key === 'ArrowUp' ? 1 : -1), 0), entries.length);
+      if (next === recall) return;
+      if (recall === 0) draft.current = value;
+      setRecall(next);
+      setValue(next === 0 ? draft.current : (entries.at(-next)?.command ?? ''));
+    } else if (event.key === 'c' && event.ctrlKey && !window.getSelection()?.toString()) {
+      event.preventDefault();
+      setValue('');
+      setRecall(0);
+    }
+    // Tab is left alone on purpose, so keyboard users can always get out.
+  };
+
+  return (
+    <TerminalFrame actions={actions}>
+      <div
+        ref={scroller}
+        className="min-h-0 flex-1 overflow-y-auto p-4 font-mono text-terminal"
+        onClick={(event) => {
+          // Click anywhere to type, as in a real terminal, unless text is being selected.
+          if (window.getSelection()?.toString()) return;
+          if (event.target instanceof HTMLButtonElement) return;
+          form.current?.querySelector('input')?.focus();
+        }}
+      >
+        {intro && <div className="pb-3 text-muted">{intro}</div>}
+        <TerminalLog entries={entries} cwd={cwd} />
+        <form
+          ref={form}
+          className="flex gap-2 rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-accent-text"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submit();
+          }}
+        >
+          <Prompt cwd={cwd} />
+          <input
+            ref={inputRef}
+            aria-label="Command"
+            aria-busy={busy || undefined}
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            onKeyDown={onKeyDown}
+            autoCapitalize="none"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="go"
+            className="min-w-0 flex-1 bg-transparent caret-accent-text outline-none"
+          />
+          <button type="submit" className="sr-only" tabIndex={-1}>
+            Run command
+          </button>
+        </form>
+      </div>
+    </TerminalFrame>
+  );
+}
+
+/** A block of code or configuration to read, not to type in. */
+export function CodeBlock({ code, label }: { code: string; label: string }) {
+  return (
+    <figure className="overflow-hidden rounded-md border border-line bg-canvas">
+      <figcaption className="border-b border-line bg-sidebar px-4 py-2 font-mono text-caption text-muted">{label}</figcaption>
+      <pre tabIndex={0} aria-label={label} className="overflow-x-auto p-4 font-mono text-terminal -outline-offset-2">
+        <code>{code}</code>
+      </pre>
+    </figure>
+  );
+}

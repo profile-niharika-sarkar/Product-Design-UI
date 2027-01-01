@@ -1,0 +1,48 @@
+# Design system
+
+The live reference is the `/design-system` page: real components, with token values and contrast read from the stylesheet. This file covers the rules the page can't show.
+
+## Where things are
+
+| Part | Location |
+| --- | --- |
+| Tokens: colour, type, spacing, radius, shadow, motion, breakpoints | `src/styles/tokens.css` |
+| Base styles, page grid, touch targets | `src/styles/index.css` |
+| General components | `src/components/ui` |
+| Terminal and code block | `src/components/terminal` |
+| Sidebar, top bar, mobile navigation, page header | `src/components/layout` |
+
+## Rules
+
+1. **Values come from tokens.** Tailwind's default colours, text sizes, radii, shadows and breakpoints are switched off, so `bg-gray-800` or `text-lg` has no effect. If something is missing, add a token rather than a one-off value.
+2. **Fill, text and ink are different colours.** `accent` fills a shape, `accent-text` colours words, and `accent-ink` is for words on top of the fill. `npm test` fails if any pair drops below WCAG AA.
+3. **`line` decorates, `control` is usable.** Anything that can be clicked or typed in has a `control` edge or a filled background.
+4. **Monospace means it exists in the environment.** Commands, files, resources and states use it. Numbers, labels and headings don't.
+5. **One primary button per view.** Use `ButtonLink` when the result is a new page, and `Button` when something happens here.
+6. **Colour never works alone.** Every state also has an icon or a word. Use `StatusBadge` rather than colouring text by hand.
+7. **Spacing goes in steps of 8px** between elements. 4px and 12px are for the inside of controls.
+8. **Cards don't go inside cards.** Use a `Disclosure`, a divider or a heading.
+
+## Choosing a component
+
+| Need | Use |
+| --- | --- |
+| Confirm something just worked | Toast |
+| Say something that stays true until it is fixed | `Alert` |
+| Ask before losing work | `ConfirmDialog`, naming the action on the button |
+| A setting that applies immediately | `Switch` |
+| A choice applied later with a button | `Checkbox` |
+| 2 to 4 short options | `RadioGroup` |
+| More options | `SelectField` |
+| Switch between views of the same subject | `Tabs`; add `keepMounted` if a view holds unsaved state |
+| Extra detail that most people skip | `Disclosure` |
+| An icon-only button | `IconButton`, whose `label` is required |
+
+## Built-in accessibility
+
+- Dialogs trap focus, close with Escape and return focus to where it came from. Destructive ones start on the safe choice.
+- Menus and tabs work with arrow keys, Home and End.
+- Changing page moves focus to the new content. A skip link comes first on every page.
+- On touch screens, controls grow to at least 44px.
+- Tab always leaves the terminal. New output is announced, and wide output can be scrolled from the keyboard.
+- Motion stops when the system or the learner asks for less.

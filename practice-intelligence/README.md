@@ -4,7 +4,11 @@ From passive learning to practical engineering confidence.
 
 An independent concept prototype inspired by KodeKloud's learning ecosystem. It is not affiliated with, commissioned by or endorsed by KodeKloud. The terminal and the AI assistant are simulated in the browser; nothing connects to real infrastructure.
 
-**Status:** Phase 1 of 10, product architecture and UX planning. See [discovery and UX architecture](docs/01-discovery-and-ux-architecture.md) and [solution design](docs/02-solution-design.md).
+**Status:** Phase 2 of 10, design system and app shell. The eight main pages are in place; those not built yet say which phase will fill them.
+
+- [Discovery and UX architecture](docs/01-discovery-and-ux-architecture.md)
+- [Solution design](docs/02-solution-design.md)
+- [Design system](docs/03-design-system.md), live at `/design-system`
 
 ## Run it
 
@@ -18,4 +22,4 @@ npm install
 npm run dev
 ```
 
-`npm run build` type-checks and builds for production.
+`npm test` runs the unit tests. `npm run build` type-checks and builds for production.

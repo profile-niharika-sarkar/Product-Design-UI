@@ -54,6 +54,7 @@ export interface Preferences {
   terminalFontSize: 'small' | 'medium' | 'large';
   proactiveHints: boolean;
   reduceMotion: boolean;
+  sidebarCollapsed: boolean;
 }
 
 export type RecommendationFactor = 'knowledge-gap' | 'retry' | 'path' | 'level-fit';
