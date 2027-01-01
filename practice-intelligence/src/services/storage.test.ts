@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { emptyState, load, save, STORAGE_KEY } from './storage';
+import { clear, emptyState, load, save, STORAGE_KEY } from './storage';
 import { reduce } from './store';
 
 const memory = (initial?: string) => {
   const data = new Map(initial === undefined ? [] : [[STORAGE_KEY, initial]]);
   return () =>
-    ({ getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) }) as unknown as Storage;
+    ({ getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v), removeItem: (k: string) => void data.delete(k) }) as unknown as Storage;
 };
 const blocked = () => {
   throw new DOMException('denied', 'SecurityError');
@@ -22,6 +22,13 @@ describe('saved state', () => {
     state = reduce(state, { type: 'set-preferences', changes: { terminalFontSize: 'large' } });
     expect(save(state, storage)).toBe(true);
     expect(load(storage)).toEqual({ state });
+  });
+
+  it('can be forgotten, and blocked storage is no obstacle', () => {
+    const storage = memory('{broken');
+    clear(storage);
+    expect(load(storage)).toEqual({ state: emptyState() });
+    expect(() => clear(blocked)).not.toThrow();
   });
 
   it('remembers the chosen path, unless it no longer exists', () => {

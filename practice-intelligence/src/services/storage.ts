@@ -41,6 +41,15 @@ export function save(state: PersistedState, storage: () => Storage = () => local
   }
 }
 
+/** Forgets everything. Reload afterwards, or the state in memory would be saved again. */
+export function clear(storage: () => Storage = () => localStorage) {
+  try {
+    storage().removeItem(STORAGE_KEY);
+  } catch {
+    // Blocked storage has nothing to forget.
+  }
+}
+
 /** Undefined if the path no longer exists. */
 const savedPath = ({ learner }: Record<string, unknown>) =>
   isRecord(learner) && typeof learner.activePathId === 'string' ? findPath(learner.activePathId)?.id : undefined;
