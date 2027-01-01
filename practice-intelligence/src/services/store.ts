@@ -1,10 +1,14 @@
+import { findLesson } from '@/data/kubernetesPath';
 import { startingState } from '@/data/personas';
-import type { PersistedState, PersonaId, Preferences } from '@/types';
+import type { LearnerState, PersistedState, PersonaId, Preferences } from '@/types';
 
 export type StoreAction =
   | { type: 'sign-in'; personaId: PersonaId }
   | { type: 'sign-out' }
-  | { type: 'set-preferences'; changes: Partial<Preferences> };
+  | { type: 'set-preferences'; changes: Partial<Preferences> }
+  | { type: 'complete-lesson'; lessonId: string; at: string }
+  | { type: 'undo-lesson'; lessonId: string }
+  | { type: 'reset-progress' };
 
 export function reduce(state: PersistedState, action: StoreAction): PersistedState {
   switch (action.type) {
@@ -16,14 +20,35 @@ export function reduce(state: PersistedState, action: StoreAction): PersistedSta
       };
     case 'sign-out':
       return { ...state, signedInAs: null };
-    case 'set-preferences': {
+    default: {
       const id = state.signedInAs;
       const current = id && state.learners[id];
       if (!id || !current) return state;
-      return {
-        ...state,
-        learners: { ...state.learners, [id]: { ...current, preferences: { ...current.preferences, ...action.changes } } },
-      };
+      return { ...state, learners: { ...state.learners, [id]: reduceLearner(current, action) } };
     }
+  }
+}
+
+function reduceLearner(
+  learner: LearnerState,
+  action: Exclude<StoreAction, { type: 'sign-in' | 'sign-out' }>,
+): LearnerState {
+  switch (action.type) {
+    case 'set-preferences':
+      return { ...learner, preferences: { ...learner.preferences, ...action.changes } };
+    case 'complete-lesson': {
+      const found = findLesson(action.lessonId);
+      const already = learner.events.some((event) => event.kind === 'lesson-completed' && event.lessonId === action.lessonId);
+      if (!found || already) return learner;
+      const { id: lessonId, minutes } = found.lesson;
+      return { ...learner, events: [...learner.events, { kind: 'lesson-completed', at: action.at, lessonId, minutes }] };
+    }
+    case 'undo-lesson':
+      return {
+        ...learner,
+        events: learner.events.filter((event) => event.kind !== 'lesson-completed' || event.lessonId !== action.lessonId),
+      };
+    case 'reset-progress':
+      return { ...startingState(learner.learner.personaId), preferences: learner.preferences };
   }
 }

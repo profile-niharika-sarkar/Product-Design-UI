@@ -1,4 +1,4 @@
-import { LogOut } from 'lucide-react';
+import { LogOut, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { Avatar } from '@/components/layout/Brand';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -16,7 +16,7 @@ export function Settings() {
   const { learner, preferences } = useLearner();
   const { dispatch } = useStore();
   const notify = useToast();
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<'preferences' | 'progress' | null>(null);
   const set = (changes: Partial<Preferences>) => dispatch({ type: 'set-preferences', changes });
 
   return (
@@ -39,9 +39,12 @@ export function Settings() {
             <dt className="text-muted">Goal</dt>
             <dd>{learner.goal}</dd>
           </dl>
-          <div>
+          <div className="flex flex-wrap gap-2">
             <Button icon={LogOut} onClick={() => dispatch({ type: 'sign-out' })}>
               Switch learner
+            </Button>
+            <Button icon={RotateCcw} variant="ghost" onClick={() => setConfirming('progress')}>
+              Reset progress
             </Button>
           </div>
         </Card>
@@ -50,7 +53,7 @@ export function Settings() {
           title="Preferences"
           className="col-span-full lg:col-span-7"
           footer={
-            <Button variant="ghost" onClick={() => setConfirming(true)}>
+            <Button variant="ghost" onClick={() => setConfirming('preferences')}>
               Restore defaults
             </Button>
           }
@@ -84,8 +87,8 @@ export function Settings() {
       </div>
 
       <ConfirmDialog
-        open={confirming}
-        onClose={() => setConfirming(false)}
+        open={confirming === 'preferences'}
+        onClose={() => setConfirming(null)}
         onConfirm={() => {
           set(defaultPreferences(learner.personaId));
           notify({ tone: 'success', title: 'Preferences restored' });
@@ -94,6 +97,21 @@ export function Settings() {
         confirmLabel="Restore defaults"
       >
         Your hint, motion and text size choices return to their starting values. Progress isn’t affected.
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={confirming === 'progress'}
+        onClose={() => setConfirming(null)}
+        onConfirm={() => {
+          dispatch({ type: 'reset-progress' });
+          notify({ tone: 'success', title: 'Progress reset' });
+        }}
+        title={`Reset progress for ${learner.name.split(' ')[0]}?`}
+        confirmLabel="Reset progress"
+        cancelLabel="Keep progress"
+        destructive
+      >
+        Lessons and challenges you completed here are removed, and the demo history starts again from today. Preferences are kept.
+        This can’t be undone.
       </ConfirmDialog>
     </>
   );

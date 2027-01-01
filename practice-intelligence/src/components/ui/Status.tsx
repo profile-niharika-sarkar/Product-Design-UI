@@ -93,7 +93,7 @@ export function ProgressBar({ label, value, max = 100, valueText, tone = 'accent
     <div className="grid gap-2">
       <div className="flex items-baseline justify-between gap-4">
         <span className="font-medium">{label}</span>
-        <span className="text-caption text-muted tabular-nums">{text}</span>
+        <span className="text-caption whitespace-nowrap text-muted tabular-nums">{text}</span>
       </div>
       <div
         role="progressbar"

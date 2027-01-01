@@ -22,7 +22,6 @@ export interface Attempt {
   hintsUsed: HintUse[];
   completedTaskIds: string[];
   score: ScoreBreakdown;
-  skillChange?: { skillId: SkillId; from: number; to: number };
 }
 
 /**
@@ -36,14 +35,14 @@ export type ActivityEvent =
 
 /** The localStorage document. Bump `version` with a migration whenever the shape changes. */
 export interface PersistedState {
-  version: 1;
+  version: 2;
   signedInAs: PersonaId | null;
   learners: Partial<Record<PersonaId, LearnerState>>;
 }
 
 export interface LearnerState {
   learner: Learner;
-  /** Skill level before any event, on a 0-100 scale. */
+  /** Skill level before any event, 0-100. The current level is calculated by replaying the events. */
   baseline: Record<SkillId, number>;
   events: ActivityEvent[];
   activeSession: ChallengeSession | null;

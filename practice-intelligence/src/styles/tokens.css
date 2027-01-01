@@ -41,6 +41,10 @@
   --color-danger-text: #f87171;
   --color-danger-ink: #0b1120;
 
+  /* Chart series. Checked as a pair for colour-blind separation on `card`; always shown with a legend. */
+  --color-chart-practice: #0d9488;
+  --color-chart-lessons: #3b82f6;
+
   --color-scrim: rgb(4 8 18 / 0.72);
 
   /* Type. Inter is the product speaking; JetBrains Mono is anything that exists in the environment. */

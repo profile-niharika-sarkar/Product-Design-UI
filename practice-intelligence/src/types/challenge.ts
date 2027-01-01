@@ -1,7 +1,8 @@
 import type { Level, SkillId } from './learning';
 import type { CommandResult, Environment } from './simulator';
 
-export interface Challenge {
+/** What the catalogue, recommendations and dashboard need to know. */
+export interface ChallengeSummary {
   id: string;
   title: string;
   /** The situation in one or two sentences, written like a real ticket. */
@@ -9,9 +10,16 @@ export interface Challenge {
   difficulty: Level;
   targetMinutes: number;
   primarySkill: SkillId;
+  /** Practised along the way. Earns half as much as the primary skill. */
+  secondarySkills: SkillId[];
   conceptIds: string[];
+  prerequisiteLessonIds: string[];
+  /** Preview challenges have a briefing but can't be started in this prototype. */
+  playable: boolean;
+}
+
+export interface Challenge extends ChallengeSummary {
   objectives: string[];
-  prerequisites: Prerequisite[];
   expectedOutcome: string;
   expectedOutput: string;
   tasks: Task[];
@@ -19,11 +27,6 @@ export interface Challenge {
   /** Evidence that counts as diagnosing before fixing. */
   diagnosticEvidence: string[];
   createEnvironment: () => Environment;
-}
-
-export interface Prerequisite {
-  label: string;
-  lessonId?: string;
 }
 
 /** A checklist item and a success criterion are the same thing, so they can never disagree. */

@@ -32,9 +32,18 @@ describe('saved state', () => {
   );
 
   it('fills in preferences that did not exist when the data was saved', () => {
-    const raw = JSON.stringify({ version: 1, signedInAs: 'beginner', learners: { beginner: { events: [], preferences: { reduceMotion: true } } } });
+    const raw = JSON.stringify({ version: 2, signedInAs: 'beginner', learners: { beginner: { events: [], preferences: { reduceMotion: true } } } });
     const { preferences } = load(memory(raw)).state.learners.beginner!;
     expect(preferences).toMatchObject({ reduceMotion: true, terminalFontSize: 'medium' });
+  });
+
+  it('keeps version 1 preferences and adds the history it lacked', () => {
+    const raw = JSON.stringify({ version: 1, signedInAs: 'beginner', learners: { beginner: { events: [], preferences: { reduceMotion: true } } } });
+    const { state, problem } = load(memory(raw));
+    expect(problem).toBeUndefined();
+    expect(state.signedInAs).toBe('beginner');
+    expect(state.learners.beginner!.preferences.reduceMotion).toBe(true);
+    expect(state.learners.beginner!.events.length).toBeGreaterThan(0);
   });
 
   it('keeps working when storage is blocked', () => {

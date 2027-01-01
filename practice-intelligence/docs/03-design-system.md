@@ -23,6 +23,8 @@ The live reference is the `/design-system` page: real components, with token val
 7. **Spacing goes in steps of 8px** between elements. 4px and 12px are for the inside of controls.
 8. **Cards don't go inside cards.** Use a `Disclosure`, a divider or a heading.
 
+9. **Charts come in a `ChartFigure`**, which adds a written takeaway, a legend and a table of the same data. Series use the `chart-*` tokens, in order, and a series keeps its colour everywhere.
+
 ## Choosing a component
 
 | Need | Use |

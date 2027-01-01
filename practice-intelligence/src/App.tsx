@@ -1,10 +1,14 @@
-import { ChartColumn, FlaskConical, GraduationCap, LayoutDashboard, MessageSquareCode, Target, Trophy } from 'lucide-react';
+import { ChartColumn, FlaskConical, MessageSquareCode, Target, Trophy } from 'lucide-react';
 import { lazy } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { ToastProvider } from '@/components/ui';
 import { StoreProvider } from '@/hooks/useStore';
+import { ChallengeBriefing } from '@/pages/ChallengeBriefing';
+import { Dashboard } from '@/pages/Dashboard';
+import { Learning } from '@/pages/Learning';
+import { LessonPage } from '@/pages/Lesson';
 import { Login } from '@/pages/Login';
 import { NotFound } from '@/pages/NotFound';
 import { Planned } from '@/pages/Planned';
@@ -17,30 +21,10 @@ const router = createBrowserRouter([
   {
     element: <AppShell />,
     children: [
-      {
-        path: '/',
-        element: (
-          <Planned
-            title="Overview"
-            description="Where you are, and the one thing worth doing next."
-            icon={LayoutDashboard}
-            phase={3}
-            contents={['Your next action', 'Learning path and streak', 'Skill levels and weekly activity']}
-          />
-        ),
-      },
-      {
-        path: '/learning',
-        element: (
-          <Planned
-            title="My Learning"
-            description="Your Kubernetes path, lesson by lesson."
-            icon={GraduationCap}
-            phase={3}
-            contents={['Modules, objectives and lesson status', 'A practice offer at the end of each lesson']}
-          />
-        ),
-      },
+      { path: '/', element: <Dashboard /> },
+      { path: '/learning', element: <Learning /> },
+      { path: '/learning/:moduleId/:lessonId', element: <LessonPage /> },
+      { path: '/challenges/:challengeId', element: <ChallengeBriefing /> },
       {
         path: '/labs',
         element: (

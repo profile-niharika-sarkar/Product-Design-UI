@@ -1,8 +1,8 @@
-import { defaultPreferences, personaIds, personas } from '@/data/personas';
+import { defaultPreferences, personaIds, personas, startingState } from '@/data/personas';
 import type { LearnerState, PersistedState } from '@/types';
 
 export const STORAGE_KEY = 'practice-intelligence';
-const VERSION = 1;
+const VERSION = 2;
 
 export const emptyState = (): PersistedState => ({ version: VERSION, signedInAs: null, learners: {} });
 
@@ -41,14 +41,15 @@ export function save(state: PersistedState, storage: () => Storage = () => local
 }
 
 function parse(data: unknown): PersistedState {
-  if (!isRecord(data) || data.version !== VERSION || !isRecord(data.learners)) throw new Error('Unexpected shape');
+  if (!isRecord(data) || (data.version !== VERSION && data.version !== 1) || !isRecord(data.learners)) throw new Error('Unexpected shape');
   const learners: PersistedState['learners'] = {};
   for (const id of personaIds) {
     const saved = data.learners[id];
     if (saved === undefined) continue;
     if (!isRecord(saved) || !Array.isArray(saved.events)) throw new Error('Unexpected learner');
     learners[id] = {
-      ...(saved as unknown as LearnerState),
+      // Version 1 was saved before learners had any history.
+      ...(data.version === 1 ? startingState(id) : (saved as unknown as LearnerState)),
       // Persona details come from code. New preferences get their default.
       learner: personas[id].learner,
       baseline: personas[id].baseline,

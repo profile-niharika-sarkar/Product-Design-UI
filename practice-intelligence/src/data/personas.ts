@@ -1,3 +1,4 @@
+import { seedEvents } from './history';
 import type { LearnerState, PersonaId, Preferences } from '@/types';
 
 export interface Persona extends Pick<LearnerState, 'learner' | 'baseline'> {
@@ -17,7 +18,7 @@ export const personas: Record<PersonaId, Persona> = {
     },
     summary: 'Understands the lessons, but freezes at an empty terminal. Gets offered help early.',
     proactiveHints: true,
-    baseline: { kubernetes: 42, docker: 48, linux: 55, networking: 31, cloud: 36, cicd: 28 },
+    baseline: { kubernetes: 38, docker: 45, linux: 50, networking: 31, cloud: 36, cicd: 33 },
   },
   intermediate: {
     learner: {
@@ -30,7 +31,7 @@ export const personas: Record<PersonaId, Persona> = {
     },
     summary: 'Comfortable on the command line. Wants realistic faults and no interruptions.',
     proactiveHints: false,
-    baseline: { kubernetes: 68, docker: 74, linux: 78, networking: 52, cloud: 70, cicd: 61 },
+    baseline: { kubernetes: 66, docker: 74, linux: 78, networking: 52, cloud: 70, cicd: 61 },
   },
 };
 
@@ -43,10 +44,11 @@ export const defaultPreferences = (id: PersonaId): Preferences => ({
   sidebarCollapsed: false,
 });
 
-export const startingState = (id: PersonaId): LearnerState => ({
+/** History is dated from the moment a learner is first opened, then ages like anyone's would. */
+export const startingState = (id: PersonaId, now = new Date()): LearnerState => ({
   learner: personas[id].learner,
   baseline: personas[id].baseline,
-  events: [],
+  events: seedEvents(id, now),
   activeSession: null,
   preferences: defaultPreferences(id),
 });

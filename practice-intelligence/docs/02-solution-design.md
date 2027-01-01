@@ -89,7 +89,7 @@ evidence = ceiling(difficulty) × score / 100     ceiling: beginner 60, intermed
 new      = current + 0.3 × max(0, evidence − current)
 ```
 
-Starting Kubernetes levels are 42 for Maya and 68 for Daniel. Example: Maya at 42 completes an intermediate challenge with 90. Evidence is 72, so the new level is 51. Easy challenges can't carry anyone to expert, repeats earn less each time, and a level never falls. Lessons do not raise it, since the product's claim is that competence is demonstrated.
+With their demo history, Kubernetes levels are 42 for Maya and 68 for Daniel. Example: Maya at 42 completes an intermediate challenge with 90. Evidence is 72, so the new level is 51. A challenge that also practises a second skill raises that one at half the rate (0.15). Easy challenges can't carry anyone to expert, repeats earn less each time, and a level never falls. Lessons do not raise it, since the product's claim is that competence is demonstrated.
 
 **Recommendations.** Challenges with unmet prerequisites are excluded. The rest are ranked:
 

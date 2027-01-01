@@ -2,13 +2,15 @@ import { useEffect, type ReactNode } from 'react';
 
 interface PageHeaderProps {
   title: string;
+  /** The browser tab's title, when it should differ from the heading. */
+  documentTitle?: string;
   description?: ReactNode;
   /** At most one primary action. */
   actions?: ReactNode;
 }
 
-export function PageHeader({ title, description, actions }: PageHeaderProps) {
-  usePageTitle(title);
+export function PageHeader({ title, documentTitle = title, description, actions }: PageHeaderProps) {
+  usePageTitle(documentTitle);
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="grid gap-2">
