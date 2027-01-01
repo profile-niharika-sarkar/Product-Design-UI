@@ -1,4 +1,4 @@
-import { ChartColumn, FlaskConical, MessageSquareCode, Target, Trophy } from 'lucide-react';
+import { ChartColumn, FlaskConical, MessageSquareCode, Trophy } from 'lucide-react';
 import { lazy } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
@@ -6,12 +6,14 @@ import { AppShell } from '@/components/layout/AppShell';
 import { ToastProvider } from '@/components/ui';
 import { StoreProvider } from '@/hooks/useStore';
 import { ChallengeBriefing } from '@/pages/ChallengeBriefing';
+import { Challenges } from '@/pages/Challenges';
 import { Dashboard } from '@/pages/Dashboard';
 import { Learning } from '@/pages/Learning';
 import { LessonPage } from '@/pages/Lesson';
 import { Login } from '@/pages/Login';
 import { NotFound } from '@/pages/NotFound';
 import { Planned } from '@/pages/Planned';
+import { Playground } from '@/pages/Playground';
 import { Settings } from '@/pages/Settings';
 
 const DesignSystem = lazy(() => import('@/pages/DesignSystem'));
@@ -24,6 +26,8 @@ const router = createBrowserRouter([
       { path: '/', element: <Dashboard /> },
       { path: '/learning', element: <Learning /> },
       { path: '/learning/:moduleId/:lessonId', element: <LessonPage /> },
+      { path: '/challenges', element: <Challenges /> },
+      { path: '/challenges/:challengeId/play', element: <Playground /> },
       { path: '/challenges/:challengeId', element: <ChallengeBriefing /> },
       {
         path: '/labs',
@@ -34,18 +38,6 @@ const router = createBrowserRouter([
             icon={FlaskConical}
             phase={5}
             contents={['A sandbox with the same simulated terminal as the challenges']}
-          />
-        ),
-      },
-      {
-        path: '/challenges',
-        element: (
-          <Planned
-            title="Challenges"
-            description="Realistic problems, checked and scored."
-            icon={Target}
-            phase={4}
-            contents={['Recommended and full lists', 'Briefings with success criteria', 'The playground, from phase 5']}
           />
         ),
       },

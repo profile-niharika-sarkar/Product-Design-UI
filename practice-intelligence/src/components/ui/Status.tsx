@@ -4,6 +4,7 @@ import {
   CircleCheck,
   CircleDashed,
   CircleDot,
+  CirclePause,
   Info,
   Lock,
   TriangleAlert,
@@ -33,13 +34,14 @@ export function Badge({ tone = 'neutral', icon: Icon, children }: { tone?: Tone;
   );
 }
 
-export type ProgressState = 'not-started' | 'in-progress' | 'completed' | 'failed' | 'locked' | 'preview';
+export type ProgressState = 'not-started' | 'in-progress' | 'completed' | 'unfinished' | 'failed' | 'locked' | 'preview';
 
 /** One vocabulary for lessons, challenges and tasks. Each state has its own shape as well as colour. */
 const states: Record<ProgressState, { label: string; tone: Tone; icon: LucideIcon }> = {
   'not-started': { label: 'Not started', tone: 'neutral', icon: Circle },
   'in-progress': { label: 'In progress', tone: 'info', icon: CircleDot },
   completed: { label: 'Completed', tone: 'success', icon: CircleCheck },
+  unfinished: { label: 'Unfinished', tone: 'warning', icon: CirclePause },
   failed: { label: 'Not passed', tone: 'danger', icon: CircleAlert },
   locked: { label: 'Locked', tone: 'neutral', icon: Lock },
   preview: { label: 'Preview', tone: 'neutral', icon: CircleDashed },

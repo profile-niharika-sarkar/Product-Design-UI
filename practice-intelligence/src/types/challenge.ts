@@ -18,28 +18,37 @@ export interface ChallengeSummary {
   playable: boolean;
 }
 
-export interface Challenge extends ChallengeSummary {
+/** The written half of a challenge: what the learner reads before and during it. Every challenge has one. */
+export interface Briefing {
+  /** What to do, without saying how. `Backticks` mark things in the environment. */
+  task: string[];
   objectives: string[];
+  /** The checklist and the success criteria are one list, so they can never disagree. */
+  criteria: Criterion[];
   expectedOutcome: string;
+  /** What the terminal shows once it works. */
   expectedOutput: string;
-  tasks: Task[];
+}
+
+export interface Criterion {
+  id: string;
+  label: string;
+  /** A command with which the learner can confirm it themselves. */
+  verifyWith: string;
+}
+
+/** The behaviour half, for playable challenges only. */
+export interface Scenario {
+  challengeId: string;
+  createEnvironment: () => Environment;
+  /** Keyed by criterion id. Checks look at the state of the environment, never at what was typed. */
+  checks: Record<string, (environment: Environment, session: SessionFacts) => boolean>;
   errors: ErrorGuide[];
   /** Evidence that counts as diagnosing before fixing. */
   diagnosticEvidence: string[];
-  createEnvironment: () => Environment;
 }
 
-/** A checklist item and a success criterion are the same thing, so they can never disagree. */
-export interface Task {
-  id: string;
-  label: string;
-  /** How the learner can confirm it themselves. */
-  verifyWith: string;
-  /** Checks the state of the environment, never the text of the commands that were typed. */
-  isComplete: (environment: Environment, session: SessionFacts) => boolean;
-}
-
-/** The parts of a live session a task may consult besides the environment. */
+/** The parts of a live session a check may consult besides the environment. */
 export interface SessionFacts {
   evidence: string[];
 }
@@ -74,7 +83,8 @@ export interface ChallengeSession {
   startedAt: string;
   /** Active seconds. Stops counting while the tab is hidden. */
   elapsedSeconds: number;
-  environment: Environment;
+  /** Null until the playground has prepared it. The clock starts then, not when Start is pressed. */
+  environment: Environment | null;
   history: HistoryEntry[];
   evidence: string[];
   errorsSeen: string[];

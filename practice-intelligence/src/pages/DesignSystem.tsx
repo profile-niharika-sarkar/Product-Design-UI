@@ -455,7 +455,7 @@ function Containers() {
   );
 }
 
-const progressStates: ProgressState[] = ['not-started', 'in-progress', 'completed', 'failed', 'locked', 'preview'];
+const progressStates: ProgressState[] = ['not-started', 'in-progress', 'completed', 'unfinished', 'failed', 'locked', 'preview'];
 
 function Statuses() {
   return (

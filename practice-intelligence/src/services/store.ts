@@ -1,5 +1,6 @@
 import { findLesson } from '@/data/kubernetesPath';
 import { startingState } from '@/data/personas';
+import { abandonSession, startSession } from './sessions';
 import type { LearnerState, PersistedState, PersonaId, Preferences } from '@/types';
 
 export type StoreAction =
@@ -8,6 +9,8 @@ export type StoreAction =
   | { type: 'set-preferences'; changes: Partial<Preferences> }
   | { type: 'complete-lesson'; lessonId: string; at: string }
   | { type: 'undo-lesson'; lessonId: string }
+  | { type: 'start-challenge'; challengeId: string; at: string }
+  | { type: 'abandon-challenge'; at: string }
   | { type: 'reset-progress' };
 
 export function reduce(state: PersistedState, action: StoreAction): PersistedState {
@@ -48,6 +51,10 @@ function reduceLearner(
         ...learner,
         events: learner.events.filter((event) => event.kind !== 'lesson-completed' || event.lessonId !== action.lessonId),
       };
+    case 'start-challenge':
+      return startSession(learner, action.challengeId, action.at);
+    case 'abandon-challenge':
+      return abandonSession(learner, action.at);
     case 'reset-progress':
       return { ...startingState(learner.learner.personaId), preferences: learner.preferences };
   }

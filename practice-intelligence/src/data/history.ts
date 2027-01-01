@@ -1,5 +1,6 @@
 import type { ActivityEvent, HintLevel, PersonaId } from '@/types';
 import { daysBefore } from '@/utils/dates';
+import { hintCost, scoring } from '@/services/scoring';
 import { findLesson } from './kubernetesPath';
 
 interface SeedAttempt {
@@ -106,9 +107,9 @@ function toAttempt({ day, challengeId, score, minutes, hint = 0 as HintLevel }: 
   const completed = score !== undefined;
   const total = score ?? 0;
   // Split the total the way a real result would be: full marks for correctness, then help, method and pace.
-  const independence = completed ? 25 - [0, 2, 5, 12][hint]! : 0;
-  const rest = completed ? total - 50 - independence : 0;
-  const diagnosis = Math.min(15, Math.max(0, rest));
+  const independence = completed ? scoring.independence - hintCost(hint) : 0;
+  const rest = completed ? total - scoring.correctness - independence : 0;
+  const diagnosis = Math.min(scoring.diagnosis, Math.max(0, rest));
   const levels = ([1, 2, 3] as const).filter((level) => level <= hint);
   return {
     id: `seed-${challengeId}-${day}`,
@@ -121,6 +122,6 @@ function toAttempt({ day, challengeId, score, minutes, hint = 0 as HintLevel }: 
     errorsSeen: ['main-fault'],
     hintsUsed: levels.map((level) => ({ errorId: 'main-fault', level, atCommandCount: 2 + level * 2 })),
     completedTaskIds: [],
-    score: { correctness: completed ? 50 : 0, independence, diagnosis, pace: Math.max(0, rest - diagnosis), total },
+    score: { correctness: completed ? scoring.correctness : 0, independence, diagnosis, pace: Math.max(0, rest - diagnosis), total },
   };
 }

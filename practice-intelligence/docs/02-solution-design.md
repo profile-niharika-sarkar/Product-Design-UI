@@ -64,7 +64,7 @@ flowchart LR
 - `execute(environment, line)` is pure: same input, same output, no React. It can be fully unit tested.
 - Files are real state. `kubectl apply -f` parses the learner's edited YAML, so a new mistake produces a new, believable error.
 - Files are edited with `nano` or `vi`, which open an editor over the terminal, or with a simple `sed -i`.
-- Supported: `kubectl get | describe | apply | rollout status | logs | set image | scale | delete`, and `ls`, `cat`, `pwd`, `curl`, `sed -i`, `nano`, `vi`, `history`, `clear`, `help`. Anything else says it isn't available in the simulation.
+- Supported: `kubectl get | describe | apply | diff | rollout status | logs | set image | scale | delete`, and `ls`, `cat`, `pwd`, `curl`, `sed -i`, `nano`, `vi`, `history`, `clear`, `help`. Anything else says it isn't available in the simulation.
 - The terminal header always reads **Simulated environment**.
 
 ## 4. Hints, scoring and skill level
@@ -81,6 +81,8 @@ flowchart LR
 | Pace | 10 | Full marks within the target time, falling to 0 at three times the target |
 
 Free of charge: errors, failed validations, resets, concept explanations and questions to the assistant. Penalising mistakes would teach people to avoid the thing we want them to do. Errors are shown in the result as experience gained.
+
+**Leaving early.** Giving up after running at least one command records the attempt as unfinished, with no score. Leaving before that records nothing.
 
 **Skill level, 0 to 100.** A completed challenge moves the level part of the way towards what it proves:
 
