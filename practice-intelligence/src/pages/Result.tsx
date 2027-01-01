@@ -68,7 +68,7 @@ function ResultView({ attempt, challenge, scenario }: { attempt: Attempt; challe
           )}
           <Faults attempt={attempt} scenario={scenario} />
           <Card title="In numbers">
-            <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <dl className="grid grid-cols-2 gap-4 md:grid-cols-4 cramped:grid-cols-1">
               {[
                 ['Time', duration(attempt.elapsedSeconds / 60)],
                 ['Commands', attempt.commandsRun],
@@ -90,7 +90,7 @@ function ResultView({ attempt, challenge, scenario }: { attempt: Attempt; challe
           {solved && <SkillChange attempt={attempt} challenge={challenge} />}
           {earned.length > 0 && (
             <Card title={earned.length === 1 ? 'New achievement' : 'New achievements'}>
-              <ul className="grid gap-3">
+              <ul className="grid grid-cols-1 gap-3">
                 {earned.map(({ id, title, description }) => (
                   <li key={id} className="flex items-start gap-3">
                     <Award aria-hidden size={20} className="shrink-0 text-warning" />
@@ -105,7 +105,7 @@ function ResultView({ attempt, challenge, scenario }: { attempt: Attempt; challe
           )}
           {solved && scenario && (
             <Card title="What was checked">
-              <ul className="grid gap-3">
+              <ul className="grid grid-cols-1 gap-3">
                 {briefings[challenge.id]!.criteria.map(({ id, label }) => (
                   <li key={id} className="flex items-start gap-3">
                     <CircleCheck aria-hidden size={20} className="shrink-0 text-success" />
@@ -129,12 +129,12 @@ function Faults({ attempt, scenario }: { attempt: Attempt; scenario: Scenario | 
   if (met.length === 0) return null;
   return (
     <Card title="Problems you worked through" description="Running into these is the point. They don’t cost anything.">
-      <ul className="grid">
+      <ul className="grid grid-cols-1">
         {met.map(({ id, title, message }) => {
           const deepest = deepestHint(attempt.hintsUsed, id);
           return (
             <li key={id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line py-3 first:pt-0 last:border-b-0 last:pb-0">
-              <div className="min-w-48 flex-1">
+              <div className="min-w-[min(12rem,100%)] flex-1">
                 <p className="font-medium">{title}</p>
                 <p className="font-mono text-caption text-muted">{message}</p>
               </div>

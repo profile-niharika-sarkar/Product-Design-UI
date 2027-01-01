@@ -18,7 +18,7 @@ interface DialogProps {
 const placements = {
   centre: 'm-auto max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] rounded-lg border animate-overlay',
   top: 'mx-auto mt-[12vh] mb-auto max-h-[76dvh] w-[calc(100vw-32px)] rounded-lg border animate-overlay',
-  drawer: 'my-0 mr-auto ml-0 h-dvh max-h-dvh w-80 max-w-[calc(100vw-48px)] border-r animate-drawer',
+  drawer: 'my-0 mr-auto ml-0 h-dvh max-h-dvh w-80 max-w-[calc(100vw-48px)] border-r pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] animate-drawer',
 };
 
 /**

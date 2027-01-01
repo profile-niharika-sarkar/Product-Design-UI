@@ -71,7 +71,7 @@ export default function Assistant() {
                 <ul className="grid gap-2">
                   {starterQuestions.map((text) => (
                     <li key={text}>
-                      <Button className="h-auto! min-h-10 py-2 text-left whitespace-normal!" onClick={() => ask(text.replaceAll('`', ''), { kind: 'question', text }, context)}>
+                      <Button className="h-auto! min-h-10 py-2 text-left pointer-coarse:min-h-11 whitespace-normal!" onClick={() => ask(text.replaceAll('`', ''), { kind: 'question', text }, context)}>
                         <span>
                           <RichText>{text}</RichText>
                         </span>
@@ -97,7 +97,7 @@ export default function Assistant() {
               </div>
             )}
           </div>
-          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] rounded-b-lg border-t border-line bg-card p-4 md:bottom-0 md:px-6">
+          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] rounded-b-lg border-t border-line bg-card p-4 md:bottom-0 md:px-6 short:static">
             <Composer context={context} />
           </div>
         </section>

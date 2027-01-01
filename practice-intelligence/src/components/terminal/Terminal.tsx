@@ -21,9 +21,9 @@ const Prompt = ({ cwd }: { cwd: string }) => (
 export function TerminalFrame({ actions, children }: { actions?: ReactNode; children: ReactNode }) {
   return (
     <section aria-label="Terminal" className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-line bg-canvas">
-      <header className="flex h-12 shrink-0 items-center justify-between gap-4 border-b border-line bg-sidebar pr-2 pl-4">
-        <div className="flex items-baseline gap-3">
-          <h2 className="font-semibold">Terminal</h2>
+      <header className="flex h-12 shrink-0 items-center justify-between gap-4 border-b border-line bg-sidebar pr-2 pl-4 cramped:h-auto cramped:min-h-12 cramped:gap-1 cramped:py-1 cramped:pl-3">
+        <div className="flex min-w-0 items-baseline gap-3 cramped:gap-2">
+          <h2 className="font-semibold cramped:sr-only">Terminal</h2>
           <span className="text-caption text-muted">Simulated environment</span>
         </div>
         <div className="flex items-center gap-1">{actions}</div>
@@ -118,6 +118,17 @@ export function Terminal({ entries, onCommand, cwd = '~', intro, busy = false, a
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight });
   }, [entries]);
 
+  // An on-screen keyboard shrinks the terminal. Keep the line being typed in view.
+  useEffect(() => {
+    const element = scroller.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => {
+      if (document.activeElement === input.current) element.scrollTo({ top: element.scrollHeight });
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   const submit = () => {
     if (busy || !value.trim()) return;
     onCommand(value);
@@ -175,7 +186,7 @@ export function Terminal({ entries, onCommand, cwd = '~', intro, busy = false, a
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="go"
-            className="min-w-0 flex-1 bg-transparent caret-accent-text outline-none"
+            className="min-w-0 flex-1 bg-transparent caret-accent-text outline-none pointer-coarse:text-[16px]"
           />
           <button type="submit" className="sr-only" tabIndex={-1}>
             Run command

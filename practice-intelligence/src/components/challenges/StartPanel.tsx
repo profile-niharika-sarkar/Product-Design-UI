@@ -31,7 +31,7 @@ export function StartPanel({ challenge }: { challenge: ChallengeSummary }) {
 
   return (
     <Card title="At a glance" action={status === 'not-started' ? undefined : <StatusBadge state={status} />}>
-      <dl className="grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-2">
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-6 cramped:grid-cols-1 gap-y-2">
         {facts.map(([label, value]) => (
           <div key={label} className="contents">
             <dt className="text-muted">{label}</dt>
@@ -45,13 +45,13 @@ export function StartPanel({ challenge }: { challenge: ChallengeSummary }) {
         {prerequisites.length === 0 ? (
           <p className="text-muted">None</p>
         ) : (
-          <ul className="grid gap-1">
+          <ul className="grid grid-cols-1 gap-1">
             {prerequisites.map(({ module, lesson }) => {
               const complete = done.has(lesson.id);
               const Icon = complete ? CircleCheck : CircleDashed;
               return (
                 <li key={lesson.id}>
-                  <Link to={lessonPath(module.id, lesson.id)} className="tap-target flex items-center gap-2 rounded-sm py-1 hover:text-accent-text">
+                  <Link to={lessonPath(module.id, lesson.id)} className="tap-target flex items-center gap-2 rounded-sm py-1 cramped:flex-wrap hover:text-accent-text">
                     <Icon aria-hidden size={16} className={complete ? 'text-success' : 'text-warning'} />
                     <span className="flex-1">{lesson.title}</span>
                     <span className="text-caption text-muted">{complete ? 'Completed' : 'To do'}</span>

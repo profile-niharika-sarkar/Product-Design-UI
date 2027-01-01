@@ -26,12 +26,12 @@ export function Login() {
           no password because there are no accounts.
         </p>
       </div>
-      <ul className="grid gap-4 md:grid-cols-2 md:gap-6">
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
         {personaIds.map((id) => {
           const { learner, summary } = personas[id];
           const firstName = learner.name.split(' ')[0];
           return (
-            <li key={id} className="flex flex-col gap-4 rounded-lg border border-line bg-card p-6">
+            <li key={id} className="flex flex-col gap-4 rounded-lg border border-line bg-card p-4 md:p-6">
               <div className="flex items-center gap-3">
                 <Avatar name={learner.name} />
                 <div>
@@ -40,7 +40,7 @@ export function Login() {
                 </div>
               </div>
               <p>{summary}</p>
-              <div className="mt-auto flex items-center justify-between gap-4 pt-2">
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-2">
                 <DifficultyBadge level={learner.level} />
                 <Button variant="primary" iconEnd={ArrowRight} onClick={() => dispatch({ type: 'sign-in', personaId: id })}>
                   Continue as {firstName}

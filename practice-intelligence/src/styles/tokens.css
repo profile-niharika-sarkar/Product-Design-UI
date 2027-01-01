@@ -69,6 +69,9 @@
   --text-body--line-height: 1.25rem;
   --text-caption: 0.75rem;
   --text-caption--line-height: 1rem;
+  /* Tab bar labels stay within a fifth of the screen, however large the text setting. */
+  --text-tabbar: min(0.75rem, 3.5vw);
+  --text-tabbar--line-height: 1rem;
   --text-terminal: var(--terminal-size, 0.875rem);
   --text-terminal--line-height: 1.6;
 

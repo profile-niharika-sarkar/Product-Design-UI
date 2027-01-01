@@ -29,7 +29,7 @@ const sizes: Record<ButtonSize, string> = {
 };
 
 const base =
-  'tap-target inline-flex shrink-0 items-center justify-center rounded-md font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50';
+  'tap-target inline-flex shrink-0 items-center justify-center rounded-md font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 cramped:h-auto cramped:min-h-11 cramped:max-w-full cramped:py-2 cramped:whitespace-normal';
 
 const classes = (variant: ButtonVariant, size: ButtonSize, className?: string) =>
   cx(base, variants[variant], sizes[size], className);

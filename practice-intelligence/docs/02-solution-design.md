@@ -138,10 +138,12 @@ Desktop, 1280px and up:
 | --- | --- |
 | 1440 and up | 300 / flexible / 360 |
 | 1280 | 264 / flexible / 320, app sidebar reduced to icons |
-| 768 | Terminal on top. Task and Assistant share a tabbed panel below |
-| 375 | One panel at a time: Task, Terminal, Assistant. The input stays above the keyboard with a row of tappable command parts. When a fault appears, an "Explain this error" bar shows over the terminal |
+| 768, and at least 480 tall | Terminal on top. Task and Assistant share a tabbed panel below |
+| 375, or a phone on its side | One panel at a time: Task, Terminal, Assistant. The input stays above the keyboard with a row of tappable command parts. When a fault appears, an "Explain this error" bar shows over the terminal |
 
-The terminal always gets the most space. Panels never cover it without being asked, and switching tabs never clears it.
+The terminal always gets the most space. Panels never cover it without being asked, and switching tabs or turning the device never clears it.
+
+**With a keyboard open**, the workspace shrinks to the space that is left, so the command line and the command parts stay in view. If that is under 272px, as on a phone on its side, the title and tabs step aside until the keyboard closes. On a tablet that becomes too short for two panels, the one being typed in stays.
 
 ## 6. Design direction
 

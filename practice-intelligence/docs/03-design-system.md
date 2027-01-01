@@ -25,6 +25,23 @@ The live reference is the `/design-system` page: real components, with token val
 
 9. **Charts come in a `ChartFigure`**, which adds a written takeaway, a legend and a table of the same data. Series use the `chart-*` tokens, in order, and a series keeps its colour everywhere.
 
+## Screen sizes
+
+Layouts are built for 375, 768, 1280 and 1440, and hold from 320 up.
+
+| Variant | Applies when | Use it for |
+| --- | --- | --- |
+| `md` `lg` `xl` `2xl` | 768, 1024, 1280, 1440 and wider | Columns and spacing |
+| `short` | Less than 480 tall | Letting go of sticky bars, which would cover the content |
+| `cramped` | 20rem wide or less: the narrowest phones, and others with large text | Wrapping what normally sits side by side |
+| `stacked` | The playground's tablet layout | The playground only |
+| `squeezed` | A keyboard leaves less than 272px | The playground only |
+
+- Breakpoints are in rem, so large text moves to a simpler layout instead of overflowing.
+- A grid of text needs `grid-cols-1`. Without it, one long line can push the column wider than the screen.
+- Fields are 16px on touch screens. Below that, Safari on iPhone zooms the page when one is tapped.
+- Anything fixed to an edge adds `env(safe-area-inset-*)`, to clear notches and the home bar.
+
 ## Choosing a component
 
 | Need | Use |

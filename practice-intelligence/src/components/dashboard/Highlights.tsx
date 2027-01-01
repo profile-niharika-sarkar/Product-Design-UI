@@ -23,9 +23,9 @@ export function Highlights({ state, now }: { state: LearnerState; now: Date }) {
           <p className="text-muted">{message}</p>
         </div>
       </div>
-      <dl className="mt-auto grid gap-2 border-t border-line pt-4">
+      <dl className="mt-auto grid gap-2 border-t border-line pt-4 md:max-lg:grid-cols-3">
         {rows.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-4">
+          <div key={label} className="flex justify-between gap-4 md:max-lg:flex-col md:max-lg:gap-1">
             <dt className="text-muted">{label}</dt>
             <dd className="font-semibold tabular-nums">{value}</dd>
           </div>

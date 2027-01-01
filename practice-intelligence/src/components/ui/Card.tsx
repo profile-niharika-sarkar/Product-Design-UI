@@ -27,7 +27,7 @@ export function Card({ title, description, action, footer, to, headingLevel = 2,
       )}
     >
       {(title || action) && (
-        <header className="flex items-start justify-between gap-4">
+        <header className="flex items-start justify-between gap-4 cramped:flex-wrap">
           <div className="grid gap-1">
             {title && (
               <Heading className="text-heading">

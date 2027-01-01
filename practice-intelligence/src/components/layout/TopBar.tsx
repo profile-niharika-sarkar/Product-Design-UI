@@ -8,7 +8,7 @@ import { Avatar, BrandMark } from './Brand';
 
 const shortcut = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘ K' : 'Ctrl K';
 
-/** `compact` leaves it out on phones, where a workspace needs the height and has its own way back. */
+/** `compact` leaves it out on phones, either way up, where a workspace needs the height and has its own way back. */
 export function TopBar({ onFind, compact = false }: { onFind: () => void; compact?: boolean }) {
   const { learner } = useLearner();
   const { dispatch } = useStore();
@@ -19,8 +19,8 @@ export function TopBar({ onFind, compact = false }: { onFind: () => void; compac
   return (
     <header
       className={cx(
-        'sticky top-0 z-30 h-16 shrink-0 items-center gap-4 border-b border-line bg-canvas px-4 md:flex md:px-6 xl:px-8',
-        compact ? 'hidden' : 'flex',
+        'sticky top-0 z-30 h-16 shrink-0 items-center gap-2 border-b border-line bg-canvas px-4 md:gap-4 md:px-6 xl:px-8 short:static',
+        compact ? 'hidden stacked:flex xl:flex' : 'flex',
       )}
     >
       <Link to="/" aria-label="Practice Intelligence, overview" className="tap-target flex items-center rounded-md md:hidden">

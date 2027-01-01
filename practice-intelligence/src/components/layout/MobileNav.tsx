@@ -6,7 +6,7 @@ import { findNavItem, mobileItems } from '@/data/navigation';
 import { cx } from '@/utils/cx';
 import { NavLinks } from './NavLinks';
 
-const item = 'flex h-16 w-full flex-col items-center justify-center gap-1 text-caption font-medium -outline-offset-2';
+const item = 'flex h-16 w-full flex-col items-center justify-center gap-1 text-tabbar font-medium -outline-offset-2 short:min-[37.5rem]:h-12 short:min-[37.5rem]:flex-row short:min-[37.5rem]:gap-2';
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
@@ -17,7 +17,7 @@ export function MobileNav() {
     <>
       <nav
         aria-label="Quick"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-sidebar pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-sidebar pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] md:hidden"
       >
         <ul className="grid grid-cols-5">
           {mobileItems.map(({ path, label, shortLabel, icon: Icon }) => (

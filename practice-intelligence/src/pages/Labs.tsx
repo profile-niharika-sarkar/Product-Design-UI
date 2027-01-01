@@ -15,7 +15,7 @@ export function Labs() {
   return (
     <>
       <PageHeader title="Practice Labs" description="A safe place to try commands. No score, no timer, and nothing you can break for good." />
-      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[3fr_2fr]">
         <section className="flex flex-col gap-6 rounded-lg border border-line bg-card p-4 md:p-6">
           <div className="grid gap-2">
             <h2 className="text-title">Kubernetes sandbox</h2>
@@ -40,9 +40,9 @@ export function Labs() {
             </ButtonLink>
           }
         >
-          <ul className="grid gap-4">
+          <ul className="grid grid-cols-1 gap-4">
             {experiments.map(({ title, commands }) => (
-              <li key={title} className="grid justify-items-start gap-1">
+              <li key={title} className="grid grid-cols-1 justify-items-start gap-1">
                 <p className="font-medium">{title}</p>
                 <Code>{commands[1]}</Code>
               </li>

@@ -250,9 +250,9 @@ function Attempts({ attempts, now }: { attempts: Attempt[]; now: Date }) {
   const [all, setAll] = useState(false);
   return (
     <Card title="Your attempts" description="Open one to see how its score came about.">
-      <ul className="grid">
+      <ul className="grid grid-cols-1">
         {(all ? attempts : attempts.slice(0, shown)).map((attempt) => (
-          <li key={attempt.id} className="flex items-center justify-between gap-4 border-b border-line py-3 first:pt-0 last:border-b-0 last:pb-0">
+          <li key={attempt.id} className="flex items-center justify-between gap-4 border-b border-line py-3 cramped:flex-wrap first:pt-0 last:border-b-0 last:pb-0">
             <div className="min-w-0">
               <Link to={resultPath(attempt)} className="tap-target inline-flex items-center font-medium underline underline-offset-4 hover:text-accent-text">
                 {findChallenge(attempt.challengeId)?.title}

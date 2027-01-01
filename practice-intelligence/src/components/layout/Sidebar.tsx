@@ -27,7 +27,7 @@ export function Sidebar({ rail: forced = false }: { rail?: boolean }) {
         {rail ? <span className="sr-only">Practice Intelligence</span> : <BrandName />}
         <span className="sr-only">, go to Overview</span>
       </Link>
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
+      <div className="relative min-h-0 flex-1 overflow-y-auto px-3 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <NavLinks mode={sidebarCollapsed ? 'rail' : 'auto'} railVisible={rail} />
       </div>
       <div className={cx('hidden border-t border-line py-4', !forced && 'xl:block', rail ? 'px-4' : 'px-3.5')}>

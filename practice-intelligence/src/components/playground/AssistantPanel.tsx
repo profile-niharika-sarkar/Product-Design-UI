@@ -39,7 +39,7 @@ export function AssistantPanel({ play, context, conceptIds, offered, onUse }: As
 
   return (
     <>
-      <div className="relative min-h-0 flex-1 overflow-y-auto p-4 md:p-6 xl:p-5">
+      <div className="relative min-h-0 flex-1 overflow-y-auto p-4 short:max-xl:flex-none short:max-xl:overflow-visible md:p-6 xl:p-5">
         <h2 className="sr-only text-heading xl:not-sr-only xl:mb-4">Assistant</h2>
         <div className="grid grid-cols-1 gap-6">
           {fault ? (

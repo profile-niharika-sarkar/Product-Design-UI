@@ -35,7 +35,7 @@ export function Assessment() {
       <div className="grid grid-cols-1 gap-6">
         {gaps.length > 0 && (
           <Card title="Where practice helps most" description="Ideas you’ve met but not yet shown you can use come first.">
-            <ul className="grid">
+            <ul className="grid grid-cols-1">
               {gaps.map((gap) => (
                 <ConceptRow key={gap.concept.id} progress={gap} />
               ))}
@@ -71,11 +71,11 @@ function ConceptRow({ progress: { concept, status, evidence, next } }: { progres
   const { label, tone, icon } = statuses[status];
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line py-3 first:pt-0 last:border-b-0 last:pb-0">
-      <div className="min-w-48 flex-1">
+      <div className="min-w-[min(12rem,100%)] flex-1">
         <p className="font-medium">{concept.name}</p>
         <p className="text-muted">{evidence}</p>
       </div>
-      <div className="flex w-full items-center justify-between gap-4 md:w-auto">
+      <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 md:w-auto">
         <Badge tone={tone} icon={icon}>
           {label}
         </Badge>
@@ -122,7 +122,7 @@ function SkillDetail({ row, chosen, now }: { row: SkillProgress; chosen: boolean
 
       <section className="grid gap-4">
         <h3 className="text-heading">Concepts</h3>
-        <ul className="grid">
+        <ul className="grid grid-cols-1">
           {concepts.map((progress) => (
             <ConceptRow key={progress.concept.id} progress={progress} />
           ))}
@@ -134,12 +134,12 @@ function SkillDetail({ row, chosen, now }: { row: SkillProgress; chosen: boolean
         {history.length === 0 ? (
           <p className="text-muted">You started at {Math.round(state.baseline[row.id])} and haven’t solved a challenge in this skill yet.</p>
         ) : (
-          <ol className="grid">
+          <ol className="grid grid-cols-1">
             {history.map(({ attempt, before, after }) => {
               const [from, to] = [Math.round(before[row.id]), Math.round(after[row.id])];
               return (
                 <li key={attempt.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-3 first:pt-0">
-                  <div className="min-w-48 flex-1">
+                  <div className="min-w-[min(12rem,100%)] flex-1">
                     <Link to={resultPath(attempt)} className="tap-target inline-flex items-center font-medium underline underline-offset-4 hover:text-accent-text">
                       {findChallenge(attempt.challengeId)!.title}
                     </Link>
@@ -164,11 +164,11 @@ function SkillDetail({ row, chosen, now }: { row: SkillProgress; chosen: boolean
         {raise.length === 0 ? (
           <p className="text-muted">You’ve solved every challenge for this skill. A better score on an earlier one can still raise it.</p>
         ) : (
-          <ul className="grid">
+          <ul className="grid grid-cols-1">
             {raise.map(({ id, title, difficulty, playable }) => (
               <li key={id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line py-3 first:pt-0 last:border-b-0 last:pb-0">
-                <span className="min-w-48 flex-1 font-medium">{title}</span>
-                <div className="flex w-full items-center gap-2 md:w-auto md:gap-4">
+                <span className="min-w-[min(12rem,100%)] flex-1 font-medium">{title}</span>
+                <div className="flex w-full flex-wrap items-center gap-2 md:w-auto md:gap-4">
                   <DifficultyBadge level={difficulty} />
                   {!playable && <Badge>Preview</Badge>}
                   <ButtonLink to={`/challenges/${id}`} size="sm" className="ml-auto">

@@ -59,7 +59,7 @@ export function FileEditor({ name, text, isNew, onSave, onClose }: FileEditorPro
           </Button>
         </div>
       </header>
-      <div className="flex min-h-0 flex-1 font-mono text-terminal">
+      <div className="flex min-h-0 flex-1 font-mono text-terminal pointer-coarse:text-[16px]">
         <div ref={gutter} aria-hidden className="shrink-0 overflow-hidden border-r border-line py-4 pr-3 pl-4 text-right text-muted select-none">
           {draft.split('\n').map((_, index) => (
             <div key={index}>{index + 1}</div>
@@ -81,7 +81,7 @@ export function FileEditor({ name, text, isNew, onSave, onClose }: FileEditorPro
           className="min-w-0 flex-1 resize-none bg-transparent p-4 whitespace-pre text-ink caret-accent-text -outline-offset-2"
         />
       </div>
-      <p className="hidden shrink-0 border-t border-line bg-sidebar px-4 py-2 text-caption text-muted md:block">
+      <p className="hidden shrink-0 border-t border-line bg-sidebar px-4 py-2 text-caption text-muted stacked:block xl:block">
         Ctrl+S saves, Esc closes. Apply the file afterwards to change the cluster.
       </p>
       <ConfirmDialog

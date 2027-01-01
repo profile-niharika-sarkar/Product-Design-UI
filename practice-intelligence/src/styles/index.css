@@ -6,6 +6,15 @@
 /* Hover that ignores disabled buttons but still works on links. */
 @custom-variant enabled-hover (&:hover:not(:disabled, [aria-disabled='true']));
 
+/* Height matters as much as width: a phone on its side is wide enough for a tablet layout, but not tall enough. */
+@custom-variant short (@media (max-height: 29.99rem));
+/* The workspace's tablet layout, with the terminal above the other panels. */
+@custom-variant stacked (@media (min-width: 48rem) and (max-width: 79.99rem) and (min-height: 30rem));
+/* The narrowest phones, and others with large text. Widths in rem shrink as the text grows, so this needs no script. */
+@custom-variant cramped (@media (max-width: 20rem));
+/* A keyboard on a phone on its side leaves room for little more than the command line. Set by AppShell. */
+@custom-variant squeezed (&:is([data-squeezed] *));
+
 @layer base {
   :root {
     color-scheme: dark;
@@ -19,6 +28,8 @@
 
   body {
     @apply bg-canvas text-body text-ink antialiased;
+    /* Clear of a notch when a phone is on its side. */
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
   button:not(:disabled),
   [role='menuitem'],

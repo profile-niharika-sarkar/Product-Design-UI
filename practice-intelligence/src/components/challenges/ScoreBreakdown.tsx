@@ -2,10 +2,10 @@ import type { ScorePart } from '@/types';
 
 /** The four parts of a score, each with the reason for it. */
 export const ScoreBreakdown = ({ parts }: { parts: ScorePart[] }) => (
-  <ul className="grid">
+  <ul className="grid grid-cols-1">
     {parts.map(({ id, name, points, of, why }) => (
-      <li key={id} className="grid gap-2 border-b border-line py-4 first:pt-0 last:border-b-0 last:pb-0">
-        <div className="flex items-baseline justify-between gap-4">
+      <li key={id} className="grid grid-cols-1 gap-2 border-b border-line py-4 first:pt-0 last:border-b-0 last:pb-0">
+        <div className="flex items-baseline justify-between gap-4 cramped:flex-wrap cramped:gap-y-1">
           <h3 className="font-semibold">{name}</h3>
           <p className="whitespace-nowrap tabular-nums">
             <span className="text-heading">{points}</span> <span className="text-muted">of {of}</span>
