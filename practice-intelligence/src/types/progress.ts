@@ -1,0 +1,66 @@
+import type { ChallengeSession, HintUse } from './challenge';
+import type { Learner, PersonaId, SkillId } from './learning';
+
+export interface ScoreBreakdown {
+  correctness: number;
+  independence: number;
+  diagnosis: number;
+  pace: number;
+  total: number;
+}
+
+/** The record of one finished or abandoned challenge. Immutable once written. */
+export interface Attempt {
+  id: string;
+  challengeId: string;
+  outcome: 'completed' | 'abandoned';
+  finishedAt: string;
+  elapsedSeconds: number;
+  commandsRun: number;
+  validationAttempts: number;
+  errorsSeen: string[];
+  hintsUsed: HintUse[];
+  completedTaskIds: string[];
+  score: ScoreBreakdown;
+  skillChange?: { skillId: SkillId; from: number; to: number };
+}
+
+/**
+ * Everything the product knows about a learner's activity is an event in this list.
+ * Dashboard, assessment and analytics are all calculated from it, which is why they agree.
+ */
+export type ActivityEvent =
+  | { kind: 'lesson-completed'; at: string; lessonId: string; minutes: number }
+  | { kind: 'challenge-finished'; at: string; attempt: Attempt }
+  | { kind: 'lab-used'; at: string; labId: string; minutes: number };
+
+/** The localStorage document. Bump `version` with a migration whenever the shape changes. */
+export interface PersistedState {
+  version: 1;
+  signedInAs: PersonaId | null;
+  learners: Partial<Record<PersonaId, LearnerState>>;
+}
+
+export interface LearnerState {
+  learner: Learner;
+  /** Skill level before any event, on a 0-100 scale. */
+  baseline: Record<SkillId, number>;
+  events: ActivityEvent[];
+  activeSession: ChallengeSession | null;
+  preferences: Preferences;
+}
+
+export interface Preferences {
+  terminalFontSize: 'small' | 'medium' | 'large';
+  proactiveHints: boolean;
+  reduceMotion: boolean;
+}
+
+export type RecommendationFactor = 'knowledge-gap' | 'retry' | 'path' | 'level-fit';
+
+export interface Recommendation {
+  challengeId: string;
+  score: number;
+  /** The factors that actually drove the ranking, strongest first, in plain language. */
+  reasons: { factor: RecommendationFactor; text: string }[];
+}
