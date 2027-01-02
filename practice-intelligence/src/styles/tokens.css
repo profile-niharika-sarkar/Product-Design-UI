@@ -41,6 +41,15 @@
   --color-danger-text: #ff8a8a;
   --color-danger-ink: #12060a;
 
+  /* The same, sunk into the dark: behind an icon on the maps, or behind a whole map. */
+  --color-accent-deep: #0d2a36;
+  --color-success-deep: #123528;
+  --color-warning-deep: #33260f;
+  --color-danger-deep: #351619;
+  --color-sky-dawn: #0d1a26;
+  --color-sky-night: #0b0f16;
+  --color-sky-dusk: #150f24;
+
   /* The assistant, and nothing else, is violet. */
   --color-ai: #af67f6;
   --color-ai-text: #cfa5ff;

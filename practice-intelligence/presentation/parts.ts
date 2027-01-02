@@ -23,7 +23,7 @@ const group = (question: string, name: string, pages: [string, string?][]) =>
 
 const sitemap = `<div class="sitemap">${
   group('What do I do?', 'Learn and practise', [
-    ['Overview', 'One next step, and the gap map'],
+    ['Overview', 'The journey, and the gap map'],
     ['My Learning', 'Paths → modules → lesson'],
     ['Practice Labs', 'Sandbox. No goal, no score'],
     ['Challenges', 'For you · All → briefing → playground → result'],

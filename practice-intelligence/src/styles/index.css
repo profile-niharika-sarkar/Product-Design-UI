@@ -3,6 +3,7 @@
 @import '@fontsource-variable/jetbrains-mono';
 @import '@fontsource/poppins/latin-600.css';
 @import './tokens.css';
+@import './motion.css';
 
 /* Hover that ignores disabled buttons but still works on links. */
 @custom-variant enabled-hover (&:hover:not(:disabled, [aria-disabled='true']));

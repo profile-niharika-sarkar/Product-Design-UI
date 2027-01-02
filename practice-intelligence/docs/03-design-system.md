@@ -68,4 +68,6 @@ Layouts are built for 375, 768, 1280 and 1440, and hold from 320 up.
 - Changing page moves focus to the new content. A skip link comes first on every page.
 - On touch screens, controls grow to at least 44px.
 - Tab always leaves the terminal. New output is announced, and wide output can be scrolled from the keyboard.
+- Movement on the maps carries meaning: light on a line is traffic or a download, a pulse is alive or “you are here”, a shake is a failure. Colour and an icon always say the same.
+- The live map shows a cause only once the terminal has. Until then a broken pod is “not ready”.
 - Motion stops when the system or the learner asks for less.

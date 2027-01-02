@@ -1,5 +1,6 @@
 import { Check, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router';
+import { Hexagon } from '@/components/maps/Hexagon';
 import { ButtonLink, Card } from '@/components/ui';
 import type { ConceptStatus } from '@/services/assessment';
 import { competency } from '@/services/loop';
@@ -10,18 +11,18 @@ import { daysBefore } from '@/utils/dates';
 
 const words: Record<ConceptStatus, string> = { shown: 'proven', practise: 'learned, not proven', studied: 'learned, not proven', new: 'not started' };
 
-/** Each state has its own shape as well as its own colour. */
-const Cell = ({ status, className }: { status: ConceptStatus; className?: string }) => (
-  <span
-    aria-hidden
-    className={cx(
-      'grid place-items-center rounded-sm',
-      status === 'shown' ? 'bg-success text-accent-ink' : status === 'new' ? 'bg-raised' : 'border-2 border-warning bg-warning/12',
-      className,
-    )}
-  >
-    {status === 'shown' && <Check size={12} strokeWidth={3} />}
-  </span>
+const looks: Record<ConceptStatus, string> = {
+  shown: 'text-accent-ink [--edge:var(--color-success-text)] [--fill:var(--color-success)]',
+  practise: 'text-warning-text [--edge:var(--color-warning)] [--fill:var(--color-warning-deep)]',
+  studied: 'text-warning-text [--edge:var(--color-warning)] [--fill:var(--color-warning-deep)]',
+  new: '[--edge:var(--color-control)] [--fill:transparent]',
+};
+
+/** Each state has its own mark as well as its own colour. */
+const Cell = ({ status, size, className }: { status: ConceptStatus; size: number; className?: string }) => (
+  <Hexagon size={size} dashed={status === 'new'} className={cx(looks[status], className)}>
+    {status === 'shown' ? <Check aria-hidden size={size * 0.42} strokeWidth={3} /> : status !== 'new' && <span aria-hidden className="block size-1.5 rounded-full bg-current" />}
+  </Hexagon>
 );
 
 /** What was read against what was shown in a challenge, concept by concept. The gap between them is what practice is for. */
@@ -45,49 +46,48 @@ export function CompetencyMap({ state, now }: { state: LearnerState; now: Date }
           ] as const
         ).map(([status, text]) => (
           <li key={status} className="flex items-center gap-2">
-            <Cell status={status} className="size-4" />
+            <Cell status={status} size={18} />
             {text}
           </li>
         ))}
       </ul>
       <ul className="-mx-2 mt-auto grid grid-cols-1">
-        {levels.map(({ id, name, level, gained }) => {
-          const { concepts } = rows.find((row) => row.id === id)!;
-          return (
-            <li key={id}>
-              <Link
-                to={`/assessment?skill=${id}`}
-                className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-md px-2 py-2 transition-colors hover:bg-raised md:grid-cols-[10rem_minmax(0,1fr)_auto]"
-              >
-                <span className="font-medium">{name}</span>
-                <span className="order-last col-span-full flex gap-1 md:order-none md:col-span-1">
-                  {concepts.map(({ concept, status }) => (
-                    <span key={concept.id} title={`${concept.name}: ${words[status]}`} className="max-w-12 flex-1">
-                      <Cell status={status} className="h-5" />
+        {levels.map(({ id, name, level, gained }, row) => (
+          <li key={id}>
+            <Link
+              to={`/assessment?skill=${id}`}
+              className="grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-md px-2 py-1.5 transition-colors hover:bg-raised md:grid-cols-[9.5rem_minmax(0,1fr)_auto]"
+            >
+              <span className="font-medium">{name}</span>
+              <span className="order-last col-span-full flex md:order-none md:col-span-1">
+                {rows
+                  .find((item) => item.id === id)!
+                  .concepts.map(({ concept, status }, index) => (
+                    <span key={concept.id} title={`${concept.name}: ${words[status]}`} className="arrive" style={{ '--delay': `${0.2 + (row + index) * 0.05}s` }}>
+                      <Cell status={status} size={33} />
                       <span className="sr-only">
                         {concept.name}: {words[status]}.
                       </span>
                     </span>
                   ))}
-                </span>
-                <span className="flex items-center justify-end gap-2 tabular-nums">
-                  {gained > 0 && (
-                    <span className="flex items-center gap-1 text-caption text-success-text">
-                      <TrendingUp aria-hidden size={14} />
-                      <span className="sr-only">Up </span>
-                      {gained}
-                    </span>
-                  )}
-                  <span className="text-muted">
-                    <span className="sr-only">Level </span>
-                    <span className="font-semibold text-ink">{level}</span>
-                    <span className="text-caption"> of 100</span>
+              </span>
+              <span className="flex items-center justify-end gap-2 tabular-nums">
+                {gained > 0 && (
+                  <span className="flex items-center gap-1 text-caption text-success-text">
+                    <TrendingUp aria-hidden size={14} />
+                    <span className="sr-only">Up </span>
+                    {gained}
                   </span>
+                )}
+                <span className="text-muted">
+                  <span className="sr-only">Level </span>
+                  <span className="font-semibold text-ink">{level}</span>
+                  <span className="text-caption"> of 100</span>
                 </span>
-              </Link>
-            </li>
-          );
-        })}
+              </span>
+            </Link>
+          </li>
+        ))}
       </ul>
     </Card>
   );

@@ -5,6 +5,7 @@ import { Button, Modal, RichText } from '@/components/ui';
 import type { validate } from '@/services/playground';
 import type { Criterion } from '@/types';
 import { plural } from '@/utils/dates';
+import { isStill } from '@/utils/motion';
 
 export type ValidationResult = ReturnType<typeof validate>;
 
@@ -20,7 +21,6 @@ interface ValidationDialogProps {
 
 /** Long enough to see each check happen, short enough not to wait for it. */
 const stepMs = 260;
-const isStill = () => document.documentElement.hasAttribute('data-reduce-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Runs through the checks one by one. A failed one says what it means and how to look into it, never how to fix it. */
 export function ValidationDialog({ criteria, result, ...rest }: ValidationDialogProps) {

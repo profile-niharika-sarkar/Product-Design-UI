@@ -6,7 +6,8 @@ test('from a lesson, through two faults, to a score that shows up everywhere', a
   // Whatever the overview says about the gap has to change once the challenge is solved.
   const map = page.getByRole('main').getByRole('link', { name: /^Networking/ });
   await expect(map).toContainText('Services and endpoints: not started');
-  await expect(page.getByRole('main').getByRole('listitem').filter({ hasText: /^Learn/ })).toHaveAttribute('aria-current', 'step');
+  const road = page.getByRole('region', { name: 'Your journey' });
+  await expect(road.locator('[aria-current=step]')).toContainText(/Services.*You are here/);
 
   await test.step('finish the lesson and accept the practice it offers', async () => {
     await page.goto('/learning/connecting-applications/services');
@@ -18,9 +19,15 @@ test('from a lesson, through two faults, to a score that shows up everywhere', a
 
   const help = page.getByRole('region', { name: 'Assistant', exact: true });
   const dialog = page.getByRole('dialog');
+  const live = page.getByRole('region', { name: 'Live map' });
 
   await test.step('meet the first fault, get a hint and fix it in the editor', async () => {
-    await run(page, 'kubectl apply -f deployment.yaml', 'kubectl rollout status deployment/web-frontend --timeout=10s', 'kubectl describe pods');
+    await run(page, 'kubectl apply -f deployment.yaml');
+    await expect(live).toContainText('Something isn’t ready. Why?');
+    await live.getByRole('button', { name: /^Inspect pod/ }).first().click();
+    await expect(commandLine(page)).toHaveValue(/^kubectl describe pod web-frontend-/);
+    await commandLine(page).press('Enter');
+    await expect(live).toContainText('The pods can’t get their image.');
     await expect(help.getByRole('heading', { name: 'The image can’t be downloaded' })).toBeVisible();
     const where = page.getByRole('list', { name: 'Where you are' }).locator('[aria-current=step]');
     await expect(where).toHaveText('Fix it');
@@ -42,10 +49,12 @@ test('from a lesson, through two faults, to a score that shows up everywhere', a
     await expect(dialog.getByRole('heading', { name: 'Not there yet' })).toBeVisible();
     await dialog.getByRole('button', { name: 'Back to the terminal' }).click();
     await run(page, 'kubectl get endpoints');
+    await expect(live).toContainText('Visitors can’t reach the pods.');
     await page.reload();
     await expect(output(page)).toContainText('kubectl get endpoints');
     await run(page, "sed -i 's/app: web$/app: web-frontend/' service.yaml", 'kubectl apply -f service.yaml', 'curl web-frontend');
     await expect(output(page)).toContainText('Welcome to nginx!');
+    await expect(live).toContainText('Visitors are getting through.');
   });
 
   await test.step('pass, and see the score explained', async () => {
@@ -65,6 +74,7 @@ test('from a lesson, through two faults, to a score that shows up everywhere', a
     await page.goto('/');
     await expect(page.getByRole('main').getByRole('link', { name: /The release that never went live.*Solved with/ })).toBeVisible();
     await expect(map).toContainText('Services and endpoints: proven');
+    await expect(road.getByRole('link', { name: /^The release that never went live/ })).toContainText('done');
   });
 });
 
