@@ -64,11 +64,11 @@ for (const width of [375, 1440]) {
     await page.getByRole('link', { name: 'Read the case study' }).click();
     await expect(page.getByRole('heading', { level: 1, name: /^Practice Intelligence: Designing the Missing Link/ })).toBeVisible();
     await expect(page.getByText('isn’t affiliated with')).toBeVisible();
-    const files = await page.$$eval('main a, main img, video, source', (items) => [...new Set(items.flatMap((item) => ['href', 'src', 'poster'].map((name) => item.getAttribute(name)).filter((path) => path !== null)))]);
+    const files = await page.$$eval('main a, main img, video, source, track', (items) => [...new Set(items.flatMap((item) => ['href', 'src', 'poster'].map((name) => item.getAttribute(name)).filter((path) => path !== null)))]);
     for (const file of files) {
       const response = await page.request.head(file);
       // An address that doesn't exist gets the app's page instead of a 404.
-      expect(response.headers()['content-type'], file).toMatch({ webp: /image\/webp/, jpg: /image\/jpeg/, mp4: /video\/mp4/, pdf: /application\/pdf/ }[file.split('.')[1] ?? ''] ?? /text\/html/);
+      expect(response.headers()['content-type'], file).toMatch({ webp: /image\/webp/, jpg: /image\/jpeg/, mp4: /video\/mp4/, vtt: /text\/vtt/, pdf: /application\/pdf/ }[file.split('.').at(-1)!] ?? /text\/html/);
     }
     await expectNoSidewaysScroll(page);
     await expectAccessible(page);
