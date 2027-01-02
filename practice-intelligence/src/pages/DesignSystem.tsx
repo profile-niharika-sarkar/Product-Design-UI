@@ -90,6 +90,7 @@ const colours: { group: string; names: [string, string][] }[] = [
       ['success', 'Passed'],
       ['warning', 'Needs attention'],
       ['danger', 'Failed, destructive'],
+      ['ai', 'The assistant, nothing else'],
     ],
   },
   {
@@ -102,6 +103,7 @@ const colours: { group: string; names: [string, string][] }[] = [
       ['success-text', 'Success words'],
       ['warning-text', 'Warning words'],
       ['danger-text', 'Error words'],
+      ['ai-text', 'Assistant words'],
     ],
   },
 ];
@@ -109,6 +111,7 @@ const colours: { group: string; names: [string, string][] }[] = [
 const surfaces = ['canvas', 'sidebar', 'card', 'raised'];
 
 const typeScale: [string, string, string][] = [
+  ['text-hero', 'Hero', 'The one main action on the overview'],
   ['text-display', 'Display', 'Page titles on desktop'],
   ['text-title', 'Title', 'Page titles on mobile, key figures'],
   ['text-heading', 'Heading', 'Cards and sections'],

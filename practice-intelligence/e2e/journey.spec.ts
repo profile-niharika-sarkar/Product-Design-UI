@@ -3,6 +3,11 @@ import { commandLine, expect, expectAccessible, expectNoSidewaysScroll, output, 
 test('from a lesson, through two faults, to a score that shows up everywhere', async ({ page }) => {
   await signIn(page);
 
+  // Whatever the overview says about the gap has to change once the challenge is solved.
+  const map = page.getByRole('main').getByRole('link', { name: /^Networking/ });
+  await expect(map).toContainText('Services and endpoints: not started');
+  await expect(page.getByRole('main').getByRole('listitem').filter({ hasText: /^Learn/ })).toHaveAttribute('aria-current', 'step');
+
   await test.step('finish the lesson and accept the practice it offers', async () => {
     await page.goto('/learning/connecting-applications/services');
     await page.getByRole('button', { name: 'Mark as complete' }).click();
@@ -17,6 +22,10 @@ test('from a lesson, through two faults, to a score that shows up everywhere', a
   await test.step('meet the first fault, get a hint and fix it in the editor', async () => {
     await run(page, 'kubectl apply -f deployment.yaml', 'kubectl rollout status deployment/web-frontend --timeout=10s', 'kubectl describe pods');
     await expect(help.getByRole('heading', { name: 'The image can’t be downloaded' })).toBeVisible();
+    const where = page.getByRole('list', { name: 'Where you are' }).locator('[aria-current=step]');
+    await expect(where).toHaveText('Fix it');
+    await output(page).getByRole('button', { name: 'See why' }).click();
+    await expect(help.getByRole('region', { name: 'Current problem' })).toBeFocused();
     await expectAccessible(page);
     await help.getByRole('button', { name: /^Show where to look/ }).click();
 
@@ -55,6 +64,7 @@ test('from a lesson, through two faults, to a score that shows up everywhere', a
     await expect(page.getByRole('main').getByRole('link', { name: 'The release that never went live' }).first()).toBeVisible();
     await page.goto('/');
     await expect(page.getByRole('main').getByRole('link', { name: /The release that never went live.*Solved with/ })).toBeVisible();
+    await expect(map).toContainText('Services and endpoints: proven');
   });
 });
 

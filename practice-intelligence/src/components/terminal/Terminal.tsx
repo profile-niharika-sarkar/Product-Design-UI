@@ -23,7 +23,7 @@ export function TerminalFrame({ actions, children }: { actions?: ReactNode; chil
     <section aria-label="Terminal" className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-line bg-canvas">
       <header className="flex h-12 shrink-0 items-center justify-between gap-4 border-b border-line bg-sidebar pr-2 pl-4 cramped:h-auto cramped:min-h-12 cramped:gap-1 cramped:py-1 cramped:pl-3">
         <div className="flex min-w-0 items-baseline gap-3 cramped:gap-2">
-          <h2 className="font-semibold cramped:sr-only">Terminal</h2>
+          <h2 className="font-sans font-semibold cramped:sr-only">Terminal</h2>
           <span className="text-caption text-muted">Simulated environment</span>
         </div>
         <div className="flex items-center gap-1">{actions}</div>
@@ -34,20 +34,29 @@ export function TerminalFrame({ actions, children }: { actions?: ReactNode; chil
 }
 
 /** One command and what it printed. */
-function TerminalEntry({ entry, cwd }: { entry: HistoryEntry; cwd: string }) {
+function TerminalEntry({ entry, cwd, children }: { entry: HistoryEntry; cwd: string; children?: ReactNode }) {
   return (
-    <div className="pb-3">
-      <div className="flex flex-wrap gap-x-2">
-        <Prompt cwd={cwd} />
-        <span className="min-w-0 break-all whitespace-pre-wrap">{entry.command}</span>
-      </div>
+    <div className={cx('mb-3 border-l-2 pl-3', children ? 'border-warning' : entry.exitCode !== 0 ? 'border-danger' : 'border-transparent')}>
+      <p className="sticky left-0 [overflow-wrap:anywhere] whitespace-pre-wrap">
+        <Prompt cwd={cwd} /> {entry.command}
+      </p>
       {entry.output.map((line, index) => (
         <div key={index} className={cx('min-h-[1lh] w-max min-w-full whitespace-pre', tones[line.tone])}>
           {line.text}
         </div>
       ))}
+      {children}
     </div>
   );
+}
+
+/** Attached to the entry that revealed a problem, so that the explanation starts where the error is. */
+export interface TerminalNote {
+  /** Position in `entries`. */
+  index: number;
+  text: string;
+  action: string;
+  onAction: () => void;
 }
 
 /**
@@ -58,15 +67,26 @@ export const TerminalLog = memo(function TerminalLog({
   entries,
   cwd = '~',
   label = 'Terminal output',
+  note,
 }: {
   entries: HistoryEntry[];
   cwd?: string;
   label?: string;
+  note?: TerminalNote;
 }) {
   return (
     <div role="log" aria-label={label} tabIndex={entries.length > 0 ? 0 : undefined} className="overflow-x-auto rounded-sm">
       {entries.map((entry, index) => (
-        <TerminalEntry key={index} entry={entry} cwd={cwd} />
+        <TerminalEntry key={index} entry={entry} cwd={cwd}>
+          {note?.index === index && (
+            <p className="sticky left-0 mt-2 flex w-fit items-center gap-3 rounded-sm bg-warning/12 py-1 pr-1 pl-3 font-sans text-body text-warning-text">
+              {note.text}
+              <button type="button" onClick={note.onAction} className="h-7 rounded-sm px-2 font-semibold underline underline-offset-4 hover:bg-warning/12">
+                {note.action}
+              </button>
+            </p>
+          )}
+        </TerminalEntry>
       ))}
     </div>
   );
@@ -90,6 +110,7 @@ interface TerminalProps {
   recallable?: string[];
   /** Words to tap instead of typing. Shown on touch screens only. */
   snippets?: string[];
+  note?: TerminalNote;
   ref?: Ref<TerminalHandle>;
 }
 
@@ -97,7 +118,7 @@ interface TerminalProps {
  * Presentation only: it displays entries and reports what was typed. What a command does is decided
  * by whoever passes `onCommand`.
  */
-export function Terminal({ entries, onCommand, cwd = '~', intro, busy = false, actions, recallable = entries.map((entry) => entry.command), snippets, ref }: TerminalProps) {
+export function Terminal({ entries, onCommand, cwd = '~', intro, busy = false, actions, recallable = entries.map((entry) => entry.command), snippets, note, ref }: TerminalProps) {
   const [value, setValue] = useState('');
   /** How many commands back from the newest; 0 is the line being written. */
   const [recall, setRecall] = useState(0);
@@ -164,10 +185,10 @@ export function Terminal({ entries, onCommand, cwd = '~', intro, busy = false, a
           input.current?.focus();
         }}
       >
-        {intro && <div className="pb-3 text-muted">{intro}</div>}
-        <TerminalLog entries={entries} cwd={cwd} />
+        {intro && <div className="ml-3.5 pb-3 text-muted">{intro}</div>}
+        <TerminalLog entries={entries} cwd={cwd} note={note} />
         <form
-          className="flex gap-2 rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-accent-text"
+          className="ml-3.5 flex gap-2 rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-accent-text"
           onSubmit={(event) => {
             event.preventDefault();
             submit();

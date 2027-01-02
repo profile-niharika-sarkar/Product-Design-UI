@@ -4,8 +4,6 @@ import { RouterProvider } from 'react-router/dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { ToastProvider } from '@/components/ui';
 import { StoreProvider } from '@/hooks/useStore';
-import { Analytics } from '@/pages/Analytics';
-import { Assessment } from '@/pages/Assessment';
 import { ChallengeBriefing } from '@/pages/ChallengeBriefing';
 import { Challenges } from '@/pages/Challenges';
 import { Dashboard } from '@/pages/Dashboard';
@@ -15,13 +13,15 @@ import { Learning } from '@/pages/Learning';
 import { LessonPage } from '@/pages/Lesson';
 import { Login } from '@/pages/Login';
 import { NotFound } from '@/pages/NotFound';
-import { Settings } from '@/pages/Settings';
 
-// These bring the simulator with them, so they load when first opened.
+// Loaded when first opened. The first few bring the simulator with them.
 const Playground = lazy(() => import('@/pages/Playground'));
 const Lab = lazy(() => import('@/pages/Lab'));
 const Result = lazy(() => import('@/pages/Result'));
 const Assistant = lazy(() => import('@/pages/Assistant'));
+const Analytics = lazy(() => import('@/pages/Analytics').then(({ Analytics: page }) => ({ default: page })));
+const Assessment = lazy(() => import('@/pages/Assessment').then(({ Assessment: page }) => ({ default: page })));
+const Settings = lazy(() => import('@/pages/Settings').then(({ Settings: page }) => ({ default: page })));
 const DesignSystem = lazy(() => import('@/pages/DesignSystem'));
 
 const router = createBrowserRouter([

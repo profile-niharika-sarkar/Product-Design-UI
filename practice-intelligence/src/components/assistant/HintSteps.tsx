@@ -7,6 +7,7 @@ import { cx } from '@/utils/cx';
 import { CommandLine } from './CommandLine';
 
 const shows = { 1: 'where to look', 2: 'what to compare', 3: 'how to fix it' } as const;
+const levels = [1, 2, 3] as const;
 const price = ({ cost }: NextHint) => (cost > 0 ? plural(cost, 'point') : 'free');
 
 /** Opens the next hint. The cost is part of the button, so nobody finds out afterwards. */
@@ -46,11 +47,6 @@ export function HintSteps({ opened, next, spent, offered, onOpen, onDecline, onU
     <section aria-label="Hints" className="grid gap-3">
       <div className="flex items-center gap-2">
         <h4 className="font-semibold">Hints</h4>
-        <span aria-hidden className="flex gap-1">
-          {[1, 2, 3].map((level) => (
-            <span key={level} className={cx('size-2 rounded-full border', level <= opened.length ? 'border-accent-text bg-accent-text' : 'border-control')} />
-          ))}
-        </span>
         <span className="sr-only">{opened.length} of 3 opened</span>
         {spent && spent.points > 0 && (
           <span className="ml-auto text-caption text-muted tabular-nums">
@@ -58,40 +54,59 @@ export function HintSteps({ opened, next, spent, offered, onOpen, onDecline, onU
           </span>
         )}
       </div>
-      {opened.length > 0 && (
-        <ol className="grid grid-cols-1 gap-3">
-          {opened.map(({ level, title, body, command }) => (
-            <li key={level} ref={level === opened.length ? latest : undefined} tabIndex={-1} data-focus-target className="grid grid-cols-1 gap-1.5">
-              <p className="font-medium">
-                {level}. {title}
-              </p>
-              <p>
-                <RichText>{body}</RichText>
-              </p>
-              {command && <CommandLine command={command} onUse={onUse} />}
+      <ol className="grid grid-cols-1">
+        {levels.map((level) => {
+          const hint = opened.find((item) => item.level === level);
+          const isNext = next?.level === level;
+          return (
+            <li
+              key={level}
+              ref={level === opened.length ? latest : undefined}
+              tabIndex={hint ? -1 : undefined}
+              data-focus-target
+              className="relative grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3 pb-4 last:pb-0 not-last:before:absolute not-last:before:top-7 not-last:before:bottom-1 not-last:before:left-3 not-last:before:w-px not-last:before:bg-control"
+            >
+              <span
+                aria-hidden
+                className={cx('grid size-6 place-items-center rounded-full border text-caption font-semibold', hint ? 'border-ai bg-ai text-accent-ink' : isNext ? 'border-ai-text text-ai-text' : 'border-control text-muted')}
+              >
+                {level}
+              </span>
+              {hint ? (
+                <div className="grid grid-cols-1 gap-1.5">
+                  <p className="font-medium">
+                    <span className="sr-only">{level}. </span>
+                    {hint.title}
+                  </p>
+                  <p>
+                    <RichText>{hint.body}</RichText>
+                  </p>
+                  {hint.command && <CommandLine command={hint.command} onUse={onUse} />}
+                </div>
+              ) : isNext ? (
+                <div className="grid justify-items-start gap-2">
+                  {next.locked ? (
+                    <p className="text-muted">Try a command with this first. Then you can see {shows[level]}.</p>
+                  ) : (
+                    offered && <p className="font-medium text-warning-text">This one takes some digging. Would a hint help?</p>
+                  )}
+                  <div className="flex flex-wrap gap-2">
+                    <HintButton next={next} onOpen={onOpen} />
+                    {offered && (
+                      <Button size="sm" variant="ghost" onClick={onDecline}>
+                        Not now
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <p className="pt-0.5 text-muted first-letter:uppercase">{shows[level]}</p>
+              )}
             </li>
-          ))}
-        </ol>
-      )}
-      {next ? (
-        <div className="grid justify-items-start gap-2">
-          {next.locked ? (
-            <p className="text-muted">Try a command with this first. Then you can see {shows[next.level]}.</p>
-          ) : (
-            offered && <p className="font-medium text-warning-text">This one takes some digging. Would a hint help?</p>
-          )}
-          <div className="flex flex-wrap gap-2">
-            <HintButton next={next} onOpen={onOpen} />
-            {offered && (
-              <Button size="sm" variant="ghost" onClick={onDecline}>
-                Not now
-              </Button>
-            )}
-          </div>
-        </div>
-      ) : (
-        <p className="text-muted">That was the last hint. Make the change yourself, then check the result.</p>
-      )}
+          );
+        })}
+      </ol>
+      {!next && <p className="text-muted">That was the last hint. Make the change yourself, then check the result.</p>}
     </section>
   );
 }

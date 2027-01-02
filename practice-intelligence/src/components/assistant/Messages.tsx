@@ -67,16 +67,16 @@ export function Messages({ context, onUse, hintAction, startAtLatest = false }: 
             <RichText>{text}</RichText>
           </div>
         ) : (
-          <div key={id} className="max-w-[68ch]">
+          <div key={id} className="max-w-[68ch] border-l-2 border-ai/60 pl-4">
             <span className="sr-only">Assistant: </span>
             <MessageText text={text} onUse={onUse} />
             {status === 'stopped' && <p className="mt-2 text-caption text-muted">You stopped this reply.</p>}
           </div>
         ),
       )}
-      {reply === '' && <p className="animate-pulse text-muted">Writing a reply…</p>}
+      {reply === '' && <p className="animate-pulse border-l-2 border-ai/60 pl-4 text-muted">Writing a reply…</p>}
       {reply && (
-        <div className="max-w-[68ch]">
+        <div className="max-w-[68ch] border-l-2 border-ai/60 pl-4">
           <MessageText text={reply} streaming onUse={onUse} />
         </div>
       )}

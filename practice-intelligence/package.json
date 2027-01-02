@@ -17,6 +17,7 @@
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.3",
     "@fontsource-variable/jetbrains-mono": "^6.0.3",
+    "@fontsource/poppins": "6.0.0",
     "lucide-react": "^1.98.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

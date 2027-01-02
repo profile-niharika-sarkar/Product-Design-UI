@@ -17,7 +17,17 @@ export function TaskPanel({ briefing, play }: { briefing: Briefing; play: Play }
         </Alert>
       )}
       <section className="grid gap-3">
-        <h3 className="font-semibold">You succeed when</h3>
+        <div className="flex items-baseline justify-between gap-4">
+          <h3 className="font-semibold">You succeed when</h3>
+          <span aria-hidden className="text-caption text-muted tabular-nums">
+            {count} of {criteria.length}
+          </span>
+        </div>
+        <span aria-hidden className="flex gap-1">
+          {criteria.map(({ id }) => (
+            <span key={id} className={cx('h-1 flex-1 rounded-full transition-colors', play.met.has(id) ? 'bg-success' : 'bg-line')} />
+          ))}
+        </span>
         <ul className="grid gap-3">
           {criteria.map(({ id, label }) => {
             const done = play.met.has(id);
