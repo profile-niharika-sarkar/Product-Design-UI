@@ -9,6 +9,8 @@ An independent concept prototype inspired by KodeKloud's learning ecosystem. It 
 - [Discovery and UX architecture](docs/01-discovery-and-ux-architecture.md)
 - [Solution design](docs/02-solution-design.md)
 - [Design system](docs/03-design-system.md), live at `/design-system`
+- Case study, live at `/case-study/`, also as [a PDF](public/case-study/practice-intelligence-case-study.pdf) and [a 90 second video](public/case-study/walkthrough.mp4)
+- [Boards and screens for Figma](presentation/README.md)
 
 ## Run it
 
@@ -70,6 +72,7 @@ Search engines are asked not to list the site, so nobody mistakes it for a KodeK
 | `src/services` | Logic without any React: simulator, assistant, scoring, recommendations, analytics |
 | `src/data` | Lessons, challenges, hints and the demo learners |
 | `e2e` | Browser tests |
+| `case-study`, `presentation` | The case study page, and the scripts behind its pictures, PDF, video and Figma files |
 
 Progress is a list of events in the browser's storage. Every number on screen is calculated from that list.
 

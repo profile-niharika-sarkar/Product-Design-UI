@@ -149,15 +149,11 @@ The terminal always gets the most space. Panels never cover it without being ask
 
 Identity comes from the product's own material: terminal text, pod states and checks. Monospace is used for anything that exists in the environment (commands, resources, states), and Inter for everything the product says. That gives the interface a distinct voice without decoration.
 
-The suggested palette was measured against WCAG AA (4.5:1 for text, 3:1 for control edges). Most of it passes comfortably. Three pairings don't, so Phase 2 will use these instead:
+The look starts from KodeKloud's own products: their logo, near-black surfaces, a sky-to-cyan gradient and Poppins titles. The earlier slate and teal palette was replaced so that the concept reads as part of that family. Each bright colour then has one job: cyan is the learner's action, violet the assistant, mint what is proven, amber a gap or a fault.
 
-| Suggested | Problem | Plan |
-| --- | --- | --- |
-| White text on teal `#14B8A6` | 2.38:1 | Dark `#0B1120` text on teal, 7.56:1 |
-| Blue `#3B82F6` as text on cards | 4.42:1 | Keep for fills and charts. Text uses `#60A5FA`, 6.40:1 |
-| Red `#EF4444` as text on cards | 4.32:1 | Keep for fills and icons. Text uses `#F87171`, 5.88:1 |
+Text meets WCAG AA (4.5:1) and control edges 3:1. `npm test` checks every pair against the stylesheet.
 
-Also: states always pair colour with an icon or word, control borders use `#64748B` (3.42:1 on cards), terminal output is announced to screen readers, and the terminal does not trap the Tab key.
+Also: states always pair colour with an icon or word, terminal output is announced to screen readers, and the terminal does not trap the Tab key.
 
 ## 7. Technical architecture
 

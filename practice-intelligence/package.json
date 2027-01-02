@@ -12,7 +12,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "presentation": "node presentation/capture.mjs && node presentation/build.mjs && node presentation/video.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.3",

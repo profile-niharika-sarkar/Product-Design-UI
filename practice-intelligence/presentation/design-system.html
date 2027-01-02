@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Design system</title>
+    <link rel="stylesheet" href="./board.css" />
+  </head>
+  <body>
+    <main class="board" id="board">
+      <header class="row" data-layer="Title"><!-- part: logo --><h1>Design system</h1><p class="lead">KodeKloud’s identity, with one job for each bright colour.</p></header>
+      <section data-layer="Colour meanings">
+        <h2>Colour meanings</h2>
+        
+        <!-- part: colours -->
+      </section>
+      <section data-layer="Colour tokens">
+        <h2>Colour tokens</h2>
+        <p class=lead>Plain names are for fills and icons. Names ending in “text” are for words, and “ink” is for words on a fill.</p>
+        <ul class="swatches"><li data-layer="canvas" style="--c:var(--color-canvas)"><i></i><b>canvas</b><span>#0a0d12</span></li><li data-layer="sidebar" style="--c:var(--color-sidebar)"><i></i><b>sidebar</b><span>#0e1218</span></li><li data-layer="card" style="--c:var(--color-card)"><i></i><b>card</b><span>#12171e</span></li><li data-layer="raised" style="--c:var(--color-raised)"><i></i><b>raised</b><span>#1b222c</span></li><li data-layer="line" style="--c:var(--color-line)"><i></i><b>line</b><span>#252e3a</span></li><li data-layer="control" style="--c:var(--color-control)"><i></i><b>control</b><span>#6b788a</span></li><li data-layer="ink" style="--c:var(--color-ink)"><i></i><b>ink</b><span>#f7fbff</span></li><li data-layer="muted" style="--c:var(--color-muted)"><i></i><b>muted</b><span>#9ba8b9</span></li><li data-layer="accent" style="--c:var(--color-accent)"><i></i><b>accent</b><span>#29ddff</span></li><li data-layer="accent-text" style="--c:var(--color-accent-text)"><i></i><b>accent-text</b><span>#4fe3ff</span></li><li data-layer="accent-ink" style="--c:var(--color-accent-ink)"><i></i><b>accent-ink</b><span>#06131a</span></li><li data-layer="info" style="--c:var(--color-info)"><i></i><b>info</b><span>#4573f5</span></li><li data-layer="info-text" style="--c:var(--color-info-text)"><i></i><b>info-text</b><span>#8fb0ff</span></li><li data-layer="success" style="--c:var(--color-success)"><i></i><b>success</b><span>#4fd8a0</span></li><li data-layer="success-text" style="--c:var(--color-success-text)"><i></i><b>success-text</b><span>#95e4b7</span></li><li data-layer="warning" style="--c:var(--color-warning)"><i></i><b>warning</b><span>#f5b13d</span></li><li data-layer="warning-text" style="--c:var(--color-warning-text)"><i></i><b>warning-text</b><span>#ffcc70</span></li><li data-layer="danger" style="--c:var(--color-danger)"><i></i><b>danger</b><span>#f0595a</span></li><li data-layer="danger-text" style="--c:var(--color-danger-text)"><i></i><b>danger-text</b><span>#ff8a8a</span></li><li data-layer="ai" style="--c:var(--color-ai)"><i></i><b>ai</b><span>#af67f6</span></li><li data-layer="ai-text" style="--c:var(--color-ai-text)"><i></i><b>ai-text</b><span>#cfa5ff</span></li></ul>
+      </section>
+      <section data-layer="Type">
+        <h2>Type</h2>
+        <p class=lead>Poppins for titles, Inter for the product speaking, JetBrains Mono for anything that exists in the environment.</p>
+        <ul class="type"><li><p style="font-size:40px;line-height:48px;font-family:var(--font-display);font-weight:600">Hero: the release that never went live</p><span>Poppins 600, 40/48</span></li><li><p style="font-size:32px;line-height:40px;font-family:var(--font-display);font-weight:600">Display: the release that never went live</p><span>Poppins 600, 32/40</span></li><li><p style="font-size:24px;line-height:32px;font-family:var(--font-display);font-weight:600">Title: the release that never went live</p><span>Poppins 600, 24/32</span></li><li><p style="font-size:18px;line-height:24px;font-family:var(--font-display);font-weight:600">Heading: the release that never went live</p><span>Poppins 600, 18/24</span></li><li><p style="font-size:16px;line-height:28px;">Reading: the release that never went live</p><span>Inter 400, 16/28</span></li><li><p style="font-size:14px;line-height:20px;">Body: the release that never went live</p><span>Inter 400, 14/20</span></li><li><p style="font-size:12px;line-height:16px;">Caption: the release that never went live</p><span>Inter 400, 12/16</span></li><li><p style="font:400 14px/22px var(--font-mono)">kubectl get pods</p><span>JetBrains Mono 400, 14/22</span></li></ul>
+      </section>
+      <section data-layer="Components">
+        <h2>Components</h2>
+        
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;align-items:start">
+<div class="row" data-layer="Buttons"><h3>Buttons</h3><p><span data-layer="Button, primary" style="display:inline-flex;align-items:center;height:48px;padding:0 24px;border-radius:8px;font-weight:600;font-size:16px;color:var(--color-accent-ink);background-image:linear-gradient(to right, var(--color-brand-from), var(--color-brand-to))">Continue learning</span></p><p><span data-layer="Button, secondary" style="display:inline-flex;align-items:center;height:48px;padding:0 24px;border-radius:8px;font-weight:600;font-size:16px;background:var(--color-raised);border:1px solid var(--color-control)">Read the briefing</span></p><p class="dim">One primary button per view.</p></div>
+<div class="row" data-layer="Terminal entry"><h3>Terminal entry</h3><div style="border-left:2px solid var(--color-warning);padding-left:14px;font:400 15px/1.6 var(--font-mono)"><p><span style="color:var(--color-accent-text)">learner@sandbox</span><span class="dim">:~$</span> kubectl get pods</p><p>web-frontend 0/1 ImagePullBackOff</p></div><p class="dim">Amber rail: a fault is visible here. Red rail: the command failed.</p></div>
+<div class="row" data-layer="Hint step"><h3>Hint step</h3><div style="display:flex;gap:14px"><span style="flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:14px;background:var(--color-ai);color:var(--color-canvas);font-weight:600;font-size:14px">1</span><div><b style="font-weight:600">Where to look</b><p class="dim">The pod exists, so scheduling worked. What must a node do before a container can start?</p></div></div></div>
+</div><p class="dim">Complete screens, as editable layers, are in the files named “screen”. Every component is live at /design-system.</p>
+      </section>
+      <section data-layer="Rules">
+        <h2>Rules</h2>
+        
+        <ul class="rules points"><li><b>Values come from tokens.</b> If something is missing, add a token, not a one-off value.</li><li><b>Lines decorate, control edges are usable.</b> Anything to click has a control edge or a fill.</li><li><b>Colour never works alone.</b> Each state also has an icon or a word.</li><li><b>Spacing goes in steps of 8.</b> 4 and 12 are for the inside of controls.</li><li><b>No cards inside cards.</b> Use a divider, a heading or a disclosure.</li><li><b>Monospace means it’s real here.</b> Commands, files and states only.</li></ul>
+      </section>
+    </main>
+  </body>
+</html>

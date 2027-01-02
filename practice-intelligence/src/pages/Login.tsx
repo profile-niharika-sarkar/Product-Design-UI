@@ -16,9 +16,10 @@ const Glimpse = () => (
         <span className="text-accent-text">learner@sandbox</span>
         <span className="text-muted">:~$</span> kubectl get pods
       </p>
-      <pre className="font-mono text-muted">{'NAME           READY  STATUS\n'}</pre>
+      <pre className="font-mono text-muted">NAME{'           '}READY{'  '}STATUS</pre>
       <pre className="font-mono">
-        web-frontend 0/1 <span className="text-warning-text">ImagePullBackOff</span>
+        web-frontend{'   '}0/1{'    '}
+        <span className="text-warning-text">ImagePullBackOff</span>
       </pre>
     </div>
     <div className="flex gap-3 border-t border-line bg-ai/8 p-4">
@@ -73,7 +74,10 @@ export function Login() {
         })}
       </ul>
       <p className="text-caption text-muted">
-        An independent concept inspired by KodeKloud’s learning ecosystem. Not an official KodeKloud product. Terminals and AI replies are simulated.
+        An independent concept inspired by KodeKloud’s learning ecosystem. Not an official KodeKloud product. Terminals and AI replies are simulated.{' '}
+        <a href="/case-study/" className="text-ink underline underline-offset-4">
+          Read the case study
+        </a>
       </p>
     </main>
   );

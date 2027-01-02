@@ -56,3 +56,21 @@ test('a link opened while signed out is where signing in leads', async ({ page }
   await page.getByRole('button', { name: 'Continue as Daniel' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Learning Analytics' })).toBeVisible();
 });
+
+for (const width of [375, 1440]) {
+  test(`the case study opens from the login page, and everything it links to exists, ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/login');
+    await page.getByRole('link', { name: 'Read the case study' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: /^Practice Intelligence: Designing the Missing Link/ })).toBeVisible();
+    await expect(page.getByText('isn’t affiliated with')).toBeVisible();
+    const files = await page.$$eval('main a, main img, video, source', (items) => [...new Set(items.flatMap((item) => ['href', 'src', 'poster'].map((name) => item.getAttribute(name)).filter((path) => path !== null)))]);
+    for (const file of files) {
+      const response = await page.request.head(file);
+      // An address that doesn't exist gets the app's page instead of a 404.
+      expect(response.headers()['content-type'], file).toMatch({ webp: /image\/webp/, jpg: /image\/jpeg/, mp4: /video\/mp4/, pdf: /application\/pdf/ }[file.split('.')[1] ?? ''] ?? /text\/html/);
+    }
+    await expectNoSidewaysScroll(page);
+    await expectAccessible(page);
+  });
+}
