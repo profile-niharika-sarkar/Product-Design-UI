@@ -1,0 +1,17 @@
+[
+  { "at": 0.6, "until": 4, "text": "You finished the lesson. Now something is broken." },
+  { "at": 4.5, "until": 13, "text": "This is Practice Intelligence. Maya’s day starts with one next step, on the road from her first lesson to her first DevOps role." },
+  { "at": 13.5, "until": 18, "text": "Amber marks the ideas she has learned, but never proven." },
+  { "at": 18.5, "until": 28, "text": "So a short lesson leads straight to a broken system that needs it. She finishes the lesson, and takes on the challenge." },
+  { "at": 28.5, "until": 34, "text": "A colleague left this release half finished. Maya applies it, and waits." },
+  { "at": 34.8, "until": 40, "text": "The map shows what broke. The terminal marks the exact command." },
+  { "at": 40.5, "until": 46, "text": "The assistant explains the error, but it doesn’t give away the fix." },
+  { "at": 46.3, "until": 50, "text": "Hints go one step at a time, and show their price." },
+  { "at": 50.5, "until": 58.3, "text": "She looks where the hint pointed, finds a typing mistake in the image name, and fixes it." },
+  { "at": 58.8, "until": 63, "text": "The release reports success. So she checks." },
+  { "at": 63.4, "until": 67.6, "text": "A second problem was hiding. It costs nothing to find out." },
+  { "at": 68.2, "until": 75.6, "text": "The Service was looking for the wrong label. She corrects it, and now visitors can get through." },
+  { "at": 76.4, "until": 80, "text": "Solved, with every point explained." },
+  { "at": 81, "until": 85.3, "text": "What she learned is now proven." },
+  { "at": 86, "until": 89.8, "text": "Learn it. Break it. Prove it." }
+]

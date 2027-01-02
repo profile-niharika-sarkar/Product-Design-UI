@@ -24,3 +24,5 @@ npm run build && npm run presentation
 ```
 
 Needs `ffmpeg`. It takes the screenshots, prints the PDF, writes the Figma files and records the video, in about three minutes. Build once more afterwards, so that the app includes the new files.
+
+The video's voice is a finished track, `voiceover.m4a`. To change the words, edit `narration.json` and run `voiceover.py`, which also writes the subtitles and explains what it needs. The voice is AI-generated (Kokoro 82M, Apache 2.0), in Indian English.

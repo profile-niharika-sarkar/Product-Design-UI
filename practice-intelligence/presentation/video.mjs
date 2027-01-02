@@ -1,9 +1,9 @@
-/** Records the 90 second walkthrough: the real app, driven live inside stage.html. Needs ffmpeg. */
+/** Records the 90 second walkthrough: the real app, driven live inside stage.html, with the voice from voiceover.py. Needs ffmpeg. */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { media, serve } from './lib.mjs';
+import { media, root, serve } from './lib.mjs';
 
 const length = 90;
 
@@ -168,7 +168,7 @@ await serve('dev', 5204, async (url, browser) => {
   const list = inTime.map(({ file, at }, i) => `file '${file}'\nduration ${((inTime[i + 1]?.at ?? start + length) - at).toFixed(4)}`).join('\n');
   writeFileSync(join(folder, 'list.txt'), `${list}\nfile '${inTime.at(-1).file}'\n`);
   const ffmpeg = (...args) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' });
-  ffmpeg('-f', 'concat', '-i', join(folder, 'list.txt'), '-vf', 'fps=30,scale=1920:1080,format=yuv420p', '-t', String(length), '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-movflags', '+faststart', `${media}walkthrough.mp4`);
+  ffmpeg('-f', 'concat', '-i', join(folder, 'list.txt'), '-i', `${root}presentation/voiceover.m4a`, '-map', '0:v', '-map', '1:a', '-c:a', 'copy', '-vf', 'fps=30,scale=1920:1080,format=yuv420p', '-t', String(length), '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-movflags', '+faststart', `${media}walkthrough.mp4`);
   ffmpeg('-ss', '39', '-i', `${media}walkthrough.mp4`, '-frames:v', '1', '-q:v', '3', `${media}poster.jpg`);
   rmSync(folder, { recursive: true });
   console.log(`${inTime.length} frames, about ${Math.round(inTime.length / length)} a second while recording`);
