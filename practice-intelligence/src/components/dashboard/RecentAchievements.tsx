@@ -1,8 +1,8 @@
-import { Award } from 'lucide-react';
 import { Card } from '@/components/ui';
 import { achievements } from '@/services/achievements';
 import type { LearnerState } from '@/types';
 import { relativeDay } from '@/utils/dates';
+import { Medal } from './Medal';
 
 export function RecentAchievements({ state, now }: { state: LearnerState; now: Date }) {
   const recent = achievements(state.events).slice(0, 3);
@@ -13,8 +13,8 @@ export function RecentAchievements({ state, now }: { state: LearnerState; now: D
       ) : (
         <ul className="grid gap-4">
           {recent.map(({ id, title, description, earnedAt }) => (
-            <li key={id} className="flex items-start gap-3">
-              <Award aria-hidden size={20} className="shrink-0 text-warning" />
+            <li key={id} className="flex items-center gap-4">
+              <Medal id={id} />
               <div className="grid flex-1 gap-0.5">
                 <p className="font-medium">{title}</p>
                 <p className="text-muted">{description}</p>

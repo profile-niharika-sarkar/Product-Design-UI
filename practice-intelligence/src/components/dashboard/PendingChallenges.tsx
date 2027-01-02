@@ -1,5 +1,6 @@
 import { ChevronRight, CircleCheck } from 'lucide-react';
 import { Link } from 'react-router';
+import { SceneThumb, isScene } from '@/art/Scene';
 import { ChallengeMeta } from '@/components/challenges/ChallengeMeta';
 import { Card } from '@/components/ui';
 import { pendingChallenges } from '@/services/progress';
@@ -20,6 +21,7 @@ export function PendingChallenges({ state, recommendedId }: { state: LearnerStat
           {pending.map(({ challenge }) => (
             <li key={challenge.id}>
               <Link to={`/challenges/${challenge.id}`} className="flex items-center gap-3 rounded-md px-2 py-3 transition-colors hover:bg-raised">
+                {isScene(challenge.id) && <SceneThumb name={challenge.id} className="h-16 w-20" />}
                 <span className="grid flex-1 gap-1">
                   <span className="font-medium">{challenge.title}</span>
                   <ChallengeMeta challenge={challenge} />

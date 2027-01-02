@@ -39,11 +39,28 @@ export const Brand = ({ large = false }: { large?: boolean }) => (
   </span>
 );
 
-export const Avatar = ({ name }: { name: string }) => (
-  <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-info/20 text-caption font-semibold text-info-text">
-    {name
-      .split(' ')
-      .map((part) => part[0])
-      .join('')}
-  </span>
-);
+/** A learner as the same playing piece that stands for them in every picture. The one on call wears a headset. */
+export const Avatar = ({ name, size = 36 }: { name: string; size?: number }) => {
+  const onCall = name.charCodeAt(0) % 2 === 0;
+  const body = onCall ? 'var(--color-info)' : 'var(--color-accent)';
+  return (
+    <svg aria-hidden viewBox="0 0 48 48" width={size} height={size} className="avatar shrink-0 overflow-hidden rounded-full border border-control bg-sky-dusk" style={{ '--c': body }}>
+      <circle cx="24" cy="30" r="22" fill="var(--c)" opacity="0.18" />
+      <g className="face-head">
+        <path d="M10 50c0-9 6-10 8.500-20h11C32 40 38 41 38 50z" fill="color-mix(in srgb, var(--c) 72%, black)" />
+        <path d="M24 30h5.500C32 40 38 41 38 50H24z" fill="color-mix(in srgb, var(--c) 48%, black)" />
+        <ellipse cx="24" cy="30" rx="8.500" ry="3.500" fill="var(--c)" />
+        <circle cx="24" cy="19" r="11" fill="color-mix(in srgb, var(--c) 78%, black)" />
+        <circle cx="22.500" cy="17.500" r="9" fill="var(--c)" />
+        <ellipse cx="19" cy="18.500" rx="1.500" ry="2.300" className="face-eye fill-canvas" />
+        <ellipse cx="26" cy="18.500" rx="1.500" ry="2.300" className="face-eye fill-canvas" />
+        <path d="M19.500 23.500q3 2.400 6 0" className="fill-none stroke-canvas" strokeWidth="1.500" strokeLinecap="round" />
+        {onCall ? (
+          <path d="M12.500 19a11.500 11.500 0 0 1 23 0M12.500 17v6M35.500 17v6M35.500 23q0 4.500-7 4.500" className="fill-none stroke-ink" strokeWidth="2.400" strokeLinecap="round" />
+        ) : (
+          <path d="M24 5l11 4.500L24 14 13 9.500zM35 9.500v6" className="fill-ink stroke-ink" strokeWidth="1.400" strokeLinejoin="round" />
+        )}
+      </g>
+    </svg>
+  );
+};

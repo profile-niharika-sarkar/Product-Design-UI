@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { MapCaption } from '@/components/maps/MapCaption';
 import { SystemMap } from '@/components/maps/SystemMap';
 import type { SystemView } from '@/services/systemView';
+import { Ring } from '@/components/ui';
 import { isStill } from '@/utils/motion';
 
 const colours = ['bg-accent', 'bg-success', 'bg-warning', 'bg-ink'];
@@ -31,12 +32,8 @@ export function Triumph({ total, compared, system, fresh }: { total: number; com
         <h2 id="score" className="font-medium text-muted">
           Your score
         </h2>
-        <div className="relative grid size-40 place-items-center">
-          <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 -rotate-90 fill-none" strokeWidth={7} strokeLinecap="round">
-            <circle cx={50} cy={50} r={45} className="stroke-ink/10" />
-            <circle cx={50} cy={50} r={45} pathLength={1} className="ring-fill stroke-success" strokeDasharray={`${total / 100} 1`} style={{ '--part': total / 100 }} />
-          </svg>
-          <p className="text-center tabular-nums">
+        <Ring part={total / 100} className="size-40" stroke="stroke-success">
+          <span className="block text-center tabular-nums">
             <span className="sr-only">{total} out of 100</span>
             <span aria-hidden className="block text-hero">
               {shown}
@@ -44,7 +41,7 @@ export function Triumph({ total, compared, system, fresh }: { total: number; com
             <span aria-hidden className="text-caption text-muted">
               out of 100
             </span>
-          </p>
+          </span>
           {fresh &&
             Array.from({ length: 28 }, (_, index) => {
               const angle = index * 2.4;
@@ -58,7 +55,7 @@ export function Triumph({ total, compared, system, fresh }: { total: number; com
                 />
               );
             })}
-        </div>
+        </Ring>
         {compared && <p className="text-center text-muted">{compared}</p>}
       </div>
       {system && (

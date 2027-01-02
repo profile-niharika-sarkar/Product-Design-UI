@@ -29,6 +29,21 @@ The live reference is the `/design-system` page: real components, with token val
 11. **The logo never appears without the word "Concept".** Use `Brand`, which includes it. The logo and the sky-to-cyan gradient are KodeKloud's; this isn't.
 12. **Poppins is for titles only.** It comes from KodeKloud's site, and one weight is loaded.
 
+13. **Every page has its picture.** Pass `art` to `PageHeader` or `Card`, or use `SceneThumb` in a list. Pictures come from `src/art/scenes.ts` and are always decoration: the words beside them say the same.
+14. **Draw new pictures with the kit in `src/art/iso.ts`.** The learner is a playing piece, the assistant a robot, a pod a hexagon. A challenge's picture shows its trouble, never its cause.
+
+## Movement
+
+| Movement | Meaning | Where |
+| --- | --- | --- |
+| Hovers | Not running yet, or not in place | `hover`, `bob` |
+| Shakes | Failing | `jolt`, `shake` |
+| Light along a line | Traffic, or a download | `beam`, `packet` |
+| Hops | You | `pawn` |
+| Arrives | New on the screen. Cards come in order as they scroll into view | `reveal`, `rise` |
+
+Small pictures in lists move only when their row is pointed at, and large ones in cards keep their sky still, because many can share a screen. Use `backwards`, not `both`, so that a picture's resting state is the finished one. That is what reduced motion, the PDF and Figma show.
+
 ## Screen sizes
 
 Layouts are built for 375, 768, 1280 and 1440, and hold from 320 up.

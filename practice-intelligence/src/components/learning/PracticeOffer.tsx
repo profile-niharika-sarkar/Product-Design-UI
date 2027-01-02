@@ -1,5 +1,6 @@
 import { ArrowRight, Undo2 } from 'lucide-react';
 import type { Ref } from 'react';
+import { Scene, isScene } from '@/art/Scene';
 import { ChallengeMeta } from '@/components/challenges/ChallengeMeta';
 import { Button, ButtonLink } from '@/components/ui';
 import { lessonPath } from '@/data/paths';
@@ -24,7 +25,8 @@ export function PracticeOffer({ challenge, solved, next, onUndo, headingRef }: P
   );
 
   return (
-    <section className="grid gap-4 rounded-lg border border-accent bg-accent/12 p-4 md:p-6">
+    <section className="say sky grid gap-4 rounded-lg border border-accent p-4 md:p-6">
+      <Scene name={offer && isScene(challenge.id) ? challenge.id : 'summit'} className="mx-auto h-48" />
       <div className="grid gap-1">
         <div className="flex items-center justify-between gap-4">
           <p className="font-medium text-accent-text">Lesson complete</p>

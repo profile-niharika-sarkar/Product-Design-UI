@@ -4,6 +4,7 @@ import { Button, RichText } from '@/components/ui';
 import { useConversation } from '@/hooks/useConversation';
 import { asksForHint } from '@/services/assistant/answers';
 import type { AssistantContext } from '@/types';
+import { AssistantMark } from './AssistantMark';
 import { MessageText } from './MessageText';
 
 interface MessagesProps {
@@ -62,7 +63,7 @@ export function Messages({ context, onUse, hintAction, startAtLatest = false }: 
     <div role="log" aria-label="Conversation" aria-busy={reply !== null} className="grid grid-cols-1 gap-4">
       {messages.map(({ id, role, text, status }) =>
         role === 'learner' ? (
-          <div key={id} ref={id === lastQuestion?.id ? question : undefined} className="ml-8 scroll-mt-4 justify-self-end rounded-md bg-raised px-3 py-2 [overflow-wrap:anywhere]">
+          <div key={id} ref={id === lastQuestion?.id ? question : undefined} className="say ml-8 scroll-mt-4 justify-self-end rounded-md bg-raised px-3 py-2 [overflow-wrap:anywhere]">
             <span className="sr-only">You asked: </span>
             <RichText>{text}</RichText>
           </div>
@@ -74,7 +75,17 @@ export function Messages({ context, onUse, hintAction, startAtLatest = false }: 
           </div>
         ),
       )}
-      {reply === '' && <p className="animate-pulse border-l-2 border-ai/60 pl-4 text-muted">Writing a reply…</p>}
+      {reply === '' && (
+        <p className="flex items-center gap-3 text-muted">
+          <AssistantMark size={32} thinking />
+          <span>Writing a reply</span>
+          <span aria-hidden className="-ml-1.5 flex gap-1">
+            {[0, 0.15, 0.3].map((delay) => (
+              <span key={delay} className="dot size-1.5 rounded-full bg-ai-text" style={{ '--delay': `${delay}s` }} />
+            ))}
+          </span>
+        </p>
+      )}
       {reply && (
         <div className="max-w-[68ch] border-l-2 border-ai/60 pl-4">
           <MessageText text={reply} streaming onUse={onUse} />

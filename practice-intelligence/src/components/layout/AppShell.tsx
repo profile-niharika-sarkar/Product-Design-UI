@@ -3,9 +3,11 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import { Skeleton } from '@/components/ui';
 import { isWorkspace } from '@/data/navigation';
 import { ConversationProvider } from '@/hooks/useConversation';
+import { useLiveliness } from '@/hooks/useLiveliness';
 import { useStore } from '@/hooks/useStore';
 import { useVisibleHeight } from '@/hooks/useVisibleHeight';
 import { cx } from '@/utils/cx';
+import { Backdrop } from './Backdrop';
 import { MobileNav } from './MobileNav';
 import { PageFinder } from './PageFinder';
 import { Sidebar } from './Sidebar';
@@ -20,6 +22,7 @@ export function AppShell() {
   const workspace = isWorkspace(pathname);
   const visibleHeight = useVisibleHeight();
   const keyboard = workspace && visibleHeight > 0 && visibleHeight < window.innerHeight - 1;
+  useLiveliness(main);
   const signedIn = state.signedInAs !== null;
 
   // After navigating, start at the top and move screen readers and keyboard users to the new page.
@@ -56,6 +59,7 @@ export function AppShell() {
       >
         Skip to content
       </a>
+      {!workspace && <Backdrop />}
       <Sidebar rail={workspace} />
       <div
         className={cx('flex min-w-0 flex-1 flex-col', workspace && 'h-dvh overflow-hidden', workspace && !keyboard && 'pb-[env(safe-area-inset-bottom)]')}

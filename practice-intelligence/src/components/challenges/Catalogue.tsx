@@ -110,7 +110,7 @@ export function Catalogue() {
           ))}
         </ul>
       ) : (
-        <EmptyState icon={SearchX} title="No challenges match" action={<Button onClick={clear}>Show all challenges</Button>}>
+        <EmptyState art="trace" icon={SearchX} title="No challenges match" action={<Button onClick={clear}>Show all challenges</Button>}>
           Nothing fits {active}. Try removing a filter.
         </EmptyState>
       )}

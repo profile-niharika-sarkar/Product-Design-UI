@@ -21,11 +21,11 @@ export function Settings() {
 
   return (
     <>
-      <PageHeader title="Profile & Settings" description="Changes apply straight away and are saved in this browser." />
+      <PageHeader title="Profile & Settings" art="console" description="Changes apply straight away and are saved in this browser." />
       <div className="layout-grid">
         <Card title="Profile" className="col-span-full lg:col-span-5">
           <div className="flex items-center gap-3">
-            <Avatar name={learner.name} />
+            <Avatar name={learner.name} size={64} />
             <div>
               <p className="font-semibold">{learner.name}</p>
               <p className="text-muted">{learner.role}</p>

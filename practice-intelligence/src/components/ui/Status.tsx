@@ -11,6 +11,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Scene } from '@/art/Scene';
+import type { SceneName } from '@/art/scenes';
 import type { Level } from '@/types';
 import { cx } from '@/utils/cx';
 
@@ -106,7 +108,7 @@ export function ProgressBar({ label, value, max = 100, valueText, tone = 'accent
         aria-valuetext={text}
         className="h-2 overflow-hidden rounded-full bg-canvas ring-1 ring-control ring-inset"
       >
-        <div style={{ width: `${percent}%` }} className={cx('h-full rounded-full transition-[width] duration-500', fills[tone])} />
+        <div style={{ width: `${percent}%` }} className={cx('grow-x gleam-by h-full rounded-full transition-[width] duration-500', fills[tone])} />
       </div>
     </div>
   );
@@ -133,15 +135,18 @@ export function Skeleton({ className }: { className?: string }) {
   return <span aria-hidden className={cx('block animate-pulse rounded-md bg-raised', className)} />;
 }
 
-export function EmptyState({ icon: Icon, title, children, action }: { icon: LucideIcon; title: string; children: ReactNode; action?: ReactNode }) {
+export function EmptyState({ icon: Icon, title, children, action, art = 'lost' }: { icon: LucideIcon; art?: SceneName; title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-4 rounded-lg border border-dashed border-control p-6 md:p-8">
-      <Icon aria-hidden size={24} className="text-muted" />
-      <div className="grid max-w-[60ch] gap-2">
-        <h2 className="text-heading">{title}</h2>
-        <div className="text-muted">{children}</div>
+    <div className="sky grid items-center gap-x-8 rounded-lg border border-dashed border-control md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+      <Scene name={art} className="h-44 w-full md:order-2 md:h-auto" />
+      <div className="relative z-1 flex flex-col items-start gap-4 p-6 md:p-8">
+        <Icon aria-hidden size={24} className="text-accent-text" />
+        <div className="grid max-w-[60ch] gap-2">
+          <h2 className="text-heading">{title}</h2>
+          <div className="text-muted">{children}</div>
+        </div>
+        {action}
       </div>
-      {action}
     </div>
   );
 }

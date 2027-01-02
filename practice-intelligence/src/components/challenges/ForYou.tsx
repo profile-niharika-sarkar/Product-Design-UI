@@ -1,4 +1,5 @@
 import { ArrowRight, LockOpen } from 'lucide-react';
+import { Scene, SceneThumb, isScene } from '@/art/Scene';
 import { ButtonLink, Card, Disclosure, EmptyState } from '@/components/ui';
 import { findChallenge } from '@/data/challenges';
 import { lessonPath } from '@/data/paths';
@@ -58,12 +59,13 @@ export function ForYou() {
             <h2 className="text-heading">Opens up next</h2>
             <p className="text-muted">You can start these anyway, but they build on lessons you haven’t done.</p>
           </div>
-          <ul className="grid grid-cols-1 rounded-lg border border-line bg-card px-4 md:px-6">
+          <ul className="grid grid-cols-1 reveal relative rounded-lg border border-line bg-card px-4 md:px-6">
             {locked.map(({ challenge, missing }) => {
               const { module, lesson } = missing[0]!;
               return (
                 <li key={challenge.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line py-4 last:border-b-0">
-                  <div className="grid min-w-[min(15rem,100%)] flex-1 gap-1">
+                  {isScene(challenge.id) && <SceneThumb name={challenge.id} className="h-16 w-20" />}
+                  <div className="grid min-w-[min(12rem,100%)] flex-1 gap-1">
                     <h3 className="font-semibold">{challenge.title}</h3>
                     <p className="text-muted">
                       {missing.length === 1 ? 'One lesson away' : `${plural(missing.length, 'lesson')} away`}: {missing.map((item) => item.lesson.title).join(', ')}
@@ -88,7 +90,7 @@ export function ForYou() {
 function TopPick({ item }: { item: Recommendation }) {
   const challenge = findChallenge(item.challengeId)!;
   return (
-    <section aria-labelledby="top-pick" className="grid grid-cols-1 gap-6 rounded-lg border border-line bg-card p-4 md:p-6 lg:grid-cols-[minmax(0,1fr)_352px] lg:gap-12">
+    <section aria-labelledby="top-pick" className="reveal relative grid grid-cols-1 gap-6 rounded-lg border border-line bg-card p-4 md:p-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10">
       <div className="grid grid-cols-1 content-start justify-items-start gap-4">
         <div className="grid grid-cols-1 gap-2">
           <p className="font-medium text-accent-text">Your next challenge</p>
@@ -102,7 +104,12 @@ function TopPick({ item }: { item: Recommendation }) {
           Read the briefing
         </ButtonLink>
       </div>
-      <div className="grid grid-cols-1 content-start gap-3 border-t border-line pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+      <div className="grid grid-cols-1 content-start gap-4">
+        {isScene(challenge.id) && (
+          <div aria-hidden className="sky order-first h-56 rounded-md border border-line">
+            <Scene name={challenge.id} className="absolute inset-x-0 -inset-y-[5%] h-[110%] w-full" />
+          </div>
+        )}
         <h3 className="font-semibold">Why this one</h3>
         <Reasons reasons={item.reasons} />
       </div>
@@ -113,7 +120,7 @@ function TopPick({ item }: { item: Recommendation }) {
 function Runner({ item }: { item: Recommendation }) {
   const challenge = findChallenge(item.challengeId)!;
   return (
-    <Card title={challenge.title} headingLevel={3} to={`/challenges/${challenge.id}`} className="h-full">
+    <Card art={isScene(challenge.id) ? challenge.id : undefined} title={challenge.title} headingLevel={3} to={`/challenges/${challenge.id}`} className="h-full">
       <p className="text-muted">{challenge.scenario}</p>
       <Reasons reasons={item.reasons} />
       <div className="mt-auto">

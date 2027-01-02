@@ -65,8 +65,10 @@ export function RecentActivity({ state, now }: { state: LearnerState; now: Date 
         <ol className="-mx-2 grid grid-cols-1 gap-1">
           {rows.map(({ icon: Icon, tone, title, detail, to, at }) => (
             <li key={`${at}${title}`}>
-              <Link to={to} className="flex items-start gap-3 rounded-md px-2 py-2 cramped:flex-wrap transition-colors hover:bg-raised">
-                <Icon aria-hidden size={20} className={`shrink-0 ${tone}`} />
+              <Link to={to} className="nav-item flex items-center gap-3 rounded-md px-2 py-2 cramped:flex-wrap transition-colors hover:bg-raised">
+                <span aria-hidden className={`grid size-10 shrink-0 place-items-center rounded-md bg-raised ${tone}`}>
+                  <Icon size={20} />
+                </span>
                 <span className="grid min-w-0 flex-1 gap-0.5">
                   <span className="font-medium">{title}</span>
                   <span className="text-caption text-muted">{detail}</span>

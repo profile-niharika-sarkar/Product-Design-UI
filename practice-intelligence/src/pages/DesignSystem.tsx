@@ -1,4 +1,6 @@
 import { Eraser, Inbox, Play, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { SceneStrip } from '@/art/Scene';
+import { scenes, type SceneName } from '@/art/scenes';
 import { useEffect, useState, type ReactNode } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { CodeBlock, Terminal } from '@/components/terminal/Terminal';
@@ -266,6 +268,17 @@ function Actions() {
 
   return (
     <Stack>
+      <Section title="Pictures" note="One small world, drawn in code. Cyan is the learner, violet the assistant, mint is proven and amber is a fault.">
+        <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+          {(Object.keys(scenes) as SceneName[]).map((name) => (
+            <li key={name} className="grid gap-2">
+              <SceneStrip name={name} className="h-32 rounded-md border border-line" />
+              <span className="text-caption text-muted">{name.replaceAll('-', ' ')}</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
       <Section title="Buttons" note="One primary button per view. Ghost is for actions that support the main one.">
         <Card>
           <Row>

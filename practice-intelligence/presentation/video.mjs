@@ -160,6 +160,7 @@ await serve('dev', 5204, async (url, browser) => {
   await until(85.5);
   await card('Learn it. Break it. Prove it.', 'practice-intelligence.vercel.app. An independent concept, not a KodeKloud product. The cluster and the assistant are simulated.');
   await until(length);
+  camera.removeAllListeners('Page.screencastFrame'); // A late one would arrive after the folder is gone.
   await camera.send('Page.stopScreencast');
 
   const start = frames[0].at;

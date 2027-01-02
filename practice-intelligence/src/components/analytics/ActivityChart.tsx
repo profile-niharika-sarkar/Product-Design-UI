@@ -1,6 +1,7 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts';
 import type { ActivityBucket } from '@/services/analytics';
 import { duration } from '@/utils/dates';
+import { isStill } from '@/utils/motion';
 
 const series = {
   practice: { name: 'Practice', color: 'var(--color-chart-practice)' },
@@ -67,8 +68,8 @@ export default function ActivityChart({ buckets, per }: { buckets: ActivityBucke
             unit="m"
           />
           <Tooltip content={DayTooltip} cursor={{ fill: 'var(--color-raised)', stroke: 'none' }} isAnimationActive={false} />
-          <Bar dataKey="practice" stackId="day" maxBarSize={24} fill={series.practice.color} isAnimationActive={false} shape={<Segment stack="bottom" />} />
-          <Bar dataKey="lessons" stackId="day" maxBarSize={24} fill={series.lessons.color} isAnimationActive={false} shape={<Segment stack="top" />} />
+          <Bar dataKey="practice" stackId="day" maxBarSize={24} fill={series.practice.color} isAnimationActive={!isStill()} shape={<Segment stack="bottom" />} />
+          <Bar dataKey="lessons" stackId="day" maxBarSize={24} fill={series.lessons.color} isAnimationActive={!isStill()} shape={<Segment stack="top" />} />
         </BarChart>
       </ResponsiveContainer>
     </div>

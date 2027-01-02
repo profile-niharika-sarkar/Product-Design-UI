@@ -16,7 +16,7 @@ interface StyleProps {
 }
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-accent bg-linear-to-r from-brand-from to-brand-to text-accent-ink enabled-hover:from-brand-to enabled-hover:to-accent-hover',
+  primary: 'glowing bg-accent bg-linear-to-r from-brand-from to-brand-to text-accent-ink enabled-hover:from-brand-to enabled-hover:to-accent-hover',
   secondary: 'border border-control bg-raised text-ink enabled-hover:border-muted enabled-hover:bg-line',
   ghost: 'text-muted enabled-hover:bg-raised enabled-hover:text-ink',
   danger: 'bg-danger text-danger-ink enabled-hover:bg-danger-hover',
@@ -29,7 +29,7 @@ const sizes: Record<ButtonSize, string> = {
 };
 
 const base =
-  'tap-target inline-flex shrink-0 items-center justify-center rounded-md font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 cramped:h-auto cramped:min-h-11 cramped:max-w-full cramped:py-2 cramped:whitespace-normal';
+  'pressable tap-target inline-flex shrink-0 items-center justify-center rounded-md font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 cramped:h-auto cramped:min-h-11 cramped:max-w-full cramped:py-2 cramped:whitespace-normal';
 
 const classes = (variant: ButtonVariant, size: ButtonSize, className?: string) =>
   cx(base, variants[variant], sizes[size], className);
@@ -64,7 +64,7 @@ export function Button({
     >
       {Leading && <Leading aria-hidden size={16} className={loading ? 'animate-spin' : undefined} />}
       {children}
-      {IconEnd && <IconEnd aria-hidden size={16} />}
+      {IconEnd && <IconEnd aria-hidden size={16} className="go" />}
     </button>
   );
 }
@@ -83,7 +83,7 @@ export function ButtonLink({
     <Link className={classes(variant, size, className as string)} {...rest}>
       {Icon && <Icon aria-hidden size={16} />}
       {children}
-      {IconEnd && <IconEnd aria-hidden size={16} />}
+      {IconEnd && <IconEnd aria-hidden size={16} className="go" />}
     </Link>
   );
 }
