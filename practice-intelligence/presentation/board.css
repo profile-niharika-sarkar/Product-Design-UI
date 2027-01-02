@@ -1,0 +1,40 @@
+@import './parts.css';
+
+html { font-size: 20px; }
+body { font-size: 1rem; line-height: 1.5; }
+h1 { font-size: 2.9rem; line-height: 1.12; letter-spacing: -0.03em; }
+h2 { font-size: 2rem; line-height: 1.2; letter-spacing: -0.025em; max-width: 40ch; }
+h3 { font: 600 1.125rem/1.4 var(--font-display); }
+.lead { color: var(--color-muted); font-size: 1.125rem; max-width: 58ch; }
+.row { display: grid; gap: 2rem; }
+.shot { display: block; width: 100%; border: 1px solid var(--color-line); border-radius: 0.5rem; }
+
+/* One page of the PDF */
+.page { position: relative; width: 1600px; height: 900px; padding: 64px 80px 72px; display: flex; flex-direction: column; gap: 1.6rem; break-after: page; overflow: hidden; background: var(--color-canvas); }
+.page > .fill { flex: 1; display: grid; align-items: center; min-height: 0; }
+.page > .fill > :not(.sitemap, .row, .flow) { zoom: 1.2; }
+.page .foot { position: absolute; inset: auto 80px 26px; display: flex; justify-content: space-between; color: var(--color-muted); font-size: 0.65rem; }
+.side { flex: 1; display: grid; grid-template-columns: 20rem 1fr; gap: 2.5rem; align-items: center; min-height: 0; }
+.side .text { display: grid; gap: 1rem; }
+.side h2 { text-wrap: balance; }
+.points { display: grid; gap: 0.9rem; }
+.points li { border-left: 3px solid var(--color-control); padding-left: 0.8rem; }
+.points b, td b { font-weight: 600; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: 0.8rem 1.5rem 0.8rem 0; border-bottom: 1px solid var(--color-line); vertical-align: top; }
+thead th { color: var(--color-muted); font-weight: 500; font-size: 0.8125rem; }
+tbody th { font-weight: 600; }
+
+/* One Figma board */
+.board { width: 1920px; padding: 80px; display: grid; gap: 4rem; }
+.board > section { display: grid; gap: 1.5rem; }
+.board > section > h2 { border-top: 1px solid var(--color-line); padding-top: 2rem; max-width: none; }
+.swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1rem; }
+.swatches li { display: grid; gap: 0.2rem; font-size: 0.8rem; }
+.swatches i { height: 4rem; border: 1px solid var(--color-line); border-radius: 0.4rem; background: var(--c); }
+.swatches span { color: var(--color-muted); font-family: var(--font-mono); }
+.type li { display: grid; grid-template-columns: 1fr 20rem; align-items: baseline; gap: 2rem; padding-block: 0.8rem; border-bottom: 1px solid var(--color-line); }
+.type span { color: var(--color-muted); }
+.rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+@page { size: 1600px 900px; margin: 0; }
+@media print { body::before { display: none; } * { print-color-adjust: exact; } }

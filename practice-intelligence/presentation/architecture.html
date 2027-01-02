@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>UX architecture</title>
+    <link rel="stylesheet" href="./board.css" />
+  </head>
+  <body>
+    <main class="board" id="board">
+      <header class="row" data-layer="Title"><!-- part: logo --><h1>UX architecture</h1><p class="lead">How the product is organised, and how a learner moves from a lesson to proof.</p></header>
+      <section data-layer="The loop">
+        <h2>The loop</h2>
+        <p class=lead>Every screen belongs to one of these three steps.</p>
+        <!-- part: loop -->
+      </section>
+      <section data-layer="Site map">
+        <h2>Site map</h2>
+        <p class=lead>Grouped by the question the learner is asking.</p>
+        <!-- part: sitemap -->
+      </section>
+      <section data-layer="Core flow: from a failed command to proof">
+        <h2>Core flow: from a failed command to proof</h2>
+        
+        <!-- part: flow -->
+      </section>
+      <section data-layer="Journey: Maya, one evening">
+        <h2>Journey: Maya, one evening</h2>
+        <p class=lead>Feelings are assumptions to test.</p>
+        <!-- part: journey -->
+      </section>
+      <section data-layer="One state behind every panel">
+        <h2>One state behind every panel</h2>
+        
+        <!-- part: engine -->
+      </section>
+      <section data-layer="Score">
+        <h2>Score</h2>
+        
+        <!-- part: score -->
+      </section>
+      <section data-layer="Structural decisions">
+        <h2>Structural decisions</h2>
+        
+        <table><tbody><tr><th>Error recovery is a state of the playground, not a page</th><td>The lowest point of the journey is the worst time to navigate</td></tr><tr><th>Labs are unscored, challenges are scored</th><td>Without that line they would look like the same page twice</td></tr><tr><th>The assistant page and the playground share one conversation</th><td>Two histories would make it seem to forget</td></tr><tr><th>Hints are paced, but the answer is never blocked</th><td>A dead end makes people quit</td></tr><tr><th>Assessment shows competence, analytics shows habits</th><td>They answer different questions, so no chart is on both</td></tr></tbody></table>
+      </section>
+    </main>
+  </body>
+</html>

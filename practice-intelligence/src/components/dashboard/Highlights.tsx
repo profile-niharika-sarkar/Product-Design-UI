@@ -1,36 +1,27 @@
-import { Flame } from 'lucide-react';
-import { Card } from '@/components/ui';
-import { completedChallengeIds, completedLessonIds, pendingChallenges, streak } from '@/services/progress';
+import { completedChallengeIds, pathProgress, streak } from '@/services/progress';
 import type { LearnerState } from '@/types';
 import { plural } from '@/utils/dates';
 
+/** The three numbers worth a glance, beside the greeting. */
 export function Highlights({ state, now }: { state: LearnerState; now: Date }) {
   const { days, activeToday } = streak(state.events, now);
-  const rows = [
-    ['Lessons completed', completedLessonIds(state.events).size],
-    ['Challenges completed', completedChallengeIds(state.events).size],
-    ['Challenges pending', pendingChallenges(state.events).length],
+  const { completed, total } = pathProgress(state);
+  const facts = [
+    ['Streak', plural(days, 'day'), days > 0 && !activeToday ? 'Keep it today' : undefined],
+    ['Lessons', `${completed} of ${total}`, 'On this path'],
+    ['Challenges', completedChallengeIds(state.events).size, 'Solved'],
   ] as const;
-  const message =
-    days === 0 ? 'Finish a lesson or challenge to start one.' : activeToday ? 'Today counts. See you tomorrow.' : 'Do something today to keep it going.';
-
   return (
-    <Card title="Learning streak" className="col-span-full lg:col-span-4">
-      <div className="flex items-center gap-3">
-        <Flame aria-hidden size={32} className={days > 0 ? 'text-warning' : 'text-control'} />
-        <div>
-          <p className="text-title">{plural(days, 'day')}</p>
-          <p className="text-muted">{message}</p>
+    <dl className="flex flex-wrap gap-x-8 gap-y-4">
+      {facts.map(([label, value, note]) => (
+        <div key={label} className="flex flex-col border-l-2 border-line pl-4">
+          <dt className="text-caption text-muted">{label}</dt>
+          <dd className="grid">
+            <span className="text-heading tabular-nums">{value}</span>
+            {note && <span className="text-caption text-muted">{note}</span>}
+          </dd>
         </div>
-      </div>
-      <dl className="mt-auto grid gap-2 border-t border-line pt-4 md:max-lg:grid-cols-3">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-4 md:max-lg:flex-col md:max-lg:gap-1">
-            <dt className="text-muted">{label}</dt>
-            <dd className="font-semibold tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </Card>
+      ))}
+    </dl>
   );
 }

@@ -1,11 +1,10 @@
+import { CompetencyMap } from '@/components/dashboard/CompetencyMap';
 import { Highlights } from '@/components/dashboard/Highlights';
-import { NextActionCard } from '@/components/dashboard/NextActionCard';
 import { PendingChallenges } from '@/components/dashboard/PendingChallenges';
-import { QuickActions } from '@/components/dashboard/QuickActions';
+import { PracticeLoop } from '@/components/dashboard/PracticeLoop';
 import { RecentAchievements } from '@/components/dashboard/RecentAchievements';
 import { RecommendedChallenge } from '@/components/dashboard/RecommendedChallenge';
 import { RecentActivity } from '@/components/dashboard/RecentActivity';
-import { SkillCards } from '@/components/dashboard/SkillCards';
 import { WeeklyActivity } from '@/components/dashboard/WeeklyActivity';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { useNow } from '@/hooks/useNow';
@@ -25,17 +24,16 @@ export function Dashboard() {
         title={`${greeting(now)}, ${learner.name.split(' ')[0]}`}
         documentTitle="Overview"
         description={`Your goal: ${learner.goal.charAt(0).toLowerCase()}${learner.goal.slice(1)}.`}
+        actions={<Highlights state={state} now={now} />}
       />
       <div className="layout-grid">
-        <NextActionCard state={state} recommended={recommended} />
-        <Highlights state={state} now={now} />
+        <PracticeLoop state={state} recommended={recommended} />
+        <CompetencyMap state={state} now={now} />
         <RecommendedChallenge recommendation={recommended} />
-        <PendingChallenges state={state} recommendedId={recommended?.challengeId} />
         <WeeklyActivity state={state} now={now} />
         <RecentActivity state={state} now={now} />
-        <SkillCards state={state} now={now} />
         <RecentAchievements state={state} now={now} />
-        <QuickActions />
+        <PendingChallenges state={state} recommendedId={recommended?.challengeId} />
       </div>
     </>
   );

@@ -16,7 +16,7 @@ interface StyleProps {
 }
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-accent-ink enabled-hover:bg-accent-hover',
+  primary: 'bg-accent bg-linear-to-r from-brand-from to-brand-to text-accent-ink enabled-hover:from-brand-to enabled-hover:to-accent-hover',
   secondary: 'border border-control bg-raised text-ink enabled-hover:border-muted enabled-hover:bg-line',
   ghost: 'text-muted enabled-hover:bg-raised enabled-hover:text-ink',
   danger: 'bg-danger text-danger-ink enabled-hover:bg-danger-hover',

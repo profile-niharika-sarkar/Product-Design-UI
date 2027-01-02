@@ -10,6 +10,7 @@ The live reference is the `/design-system` page: real components, with token val
 | Base styles, page grid, touch targets | `src/styles/index.css` |
 | General components | `src/components/ui` |
 | Terminal and code block | `src/components/terminal` |
+| KodeKloud's logo | `src/components/layout/kodekloudLogo.ts` |
 | Sidebar, top bar, mobile navigation, page header | `src/components/layout` |
 
 ## Rules
@@ -22,8 +23,11 @@ The live reference is the `/design-system` page: real components, with token val
 6. **Colour never works alone.** Every state also has an icon or a word. Use `StatusBadge` rather than colouring text by hand.
 7. **Spacing goes in steps of 8px** between elements. 4px and 12px are for the inside of controls.
 8. **Cards don't go inside cards.** Use a `Disclosure`, a divider or a heading.
-
 9. **Charts come in a `ChartFigure`**, which adds a written takeaway, a legend and a table of the same data. Series use the `chart-*` tokens, in order, and a series keeps its colour everywhere.
+
+10. **Each bright colour has one job.** Cyan is the learner's action, violet (`ai`) is the assistant, mint is proven, and amber is a gap or a fault.
+11. **The logo never appears without the word "Concept".** Use `Brand`, which includes it. The logo and the sky-to-cyan gradient are KodeKloud's; this isn't.
+12. **Poppins is for titles only.** It comes from KodeKloud's site, and one weight is loaded.
 
 ## Screen sizes
 

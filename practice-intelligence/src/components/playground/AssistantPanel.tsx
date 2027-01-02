@@ -1,4 +1,5 @@
 import { CircleCheck } from 'lucide-react';
+import { AssistantMark } from '@/components/assistant/AssistantMark';
 import { Composer } from '@/components/assistant/Composer';
 import { FaultCard } from '@/components/assistant/FaultCard';
 import { HintButton, HintSteps } from '@/components/assistant/HintSteps';
@@ -11,6 +12,7 @@ import type { Play } from '@/hooks/usePlayground';
 import { pointsSpent } from '@/services/hints';
 import { scoring } from '@/services/scoring';
 import type { AssistantContext } from '@/types';
+import { plural } from '@/utils/dates';
 
 const commands = [
   { command: 'kubectl get pods', does: 'See which pods are running' },
@@ -22,6 +24,8 @@ const commands = [
 ];
 
 interface AssistantPanelProps {
+  /** Where "See why" in the terminal leads. */
+  faultId: string;
   play: Play;
   context: AssistantContext;
   conceptIds: string[];
@@ -31,7 +35,7 @@ interface AssistantPanelProps {
 }
 
 /** Help beside the terminal: the current problem and its hints, reference material, and the conversation. */
-export function AssistantPanel({ play, context, conceptIds, offered, onUse }: AssistantPanelProps) {
+export function AssistantPanel({ faultId, play, context, conceptIds, offered, onUse }: AssistantPanelProps) {
   const { fault, past, session } = play;
   const { ask, messages, reply } = useConversation();
   const { nextHint, openedHints } = context;
@@ -40,10 +44,18 @@ export function AssistantPanel({ play, context, conceptIds, offered, onUse }: As
   return (
     <>
       <div className="relative min-h-0 flex-1 overflow-y-auto p-4 short:max-xl:flex-none short:max-xl:overflow-visible md:p-6 xl:p-5">
-        <h2 className="sr-only text-heading xl:not-sr-only xl:mb-4">Assistant</h2>
+        <header className="mb-5 flex items-center gap-3">
+          <AssistantMark size={36} />
+          <div>
+            <h2 className="text-heading">Assistant</h2>
+            <p className="text-caption text-muted">
+              Can see your terminal{play.files.length > 0 && ` and ${plural(play.files.length, 'file')}`}
+            </p>
+          </div>
+        </header>
         <div className="grid grid-cols-1 gap-6">
           {fault ? (
-            <FaultCard key={fault.id} guide={fault}>
+            <FaultCard key={fault.id} id={faultId} guide={fault}>
               <HintSteps
                 opened={openedHints}
                 next={nextHint}

@@ -41,7 +41,7 @@ export function Composer({ context }: { context?: AssistantContext }) {
           event.preventDefault();
           send();
         }}
-        className="flex items-end gap-1 rounded-md border border-control bg-canvas p-1 focus-within:border-accent-text"
+        className="flex items-end gap-1 rounded-md border border-control bg-canvas p-1 focus-within:border-ai-text"
       >
         <label htmlFor={id} className="sr-only">
           Ask a question
@@ -64,7 +64,7 @@ export function Composer({ context }: { context?: AssistantContext }) {
         {busy ? (
           <IconButton key="stop" icon={Square} label="Stop" onClick={stop} />
         ) : (
-          <IconButton key="send" type="submit" icon={ArrowUp} label="Send" aria-disabled={!draft.trim()} className={draft.trim() ? 'text-accent-text' : undefined} />
+          <IconButton key="send" type="submit" icon={ArrowUp} label="Send" aria-disabled={!draft.trim()} className={draft.trim() ? 'bg-ai text-accent-ink enabled-hover:bg-ai-text enabled-hover:text-accent-ink' : undefined} />
         )}
       </form>
       <p className="text-caption text-muted">Prepared answers, not a live AI model.</p>

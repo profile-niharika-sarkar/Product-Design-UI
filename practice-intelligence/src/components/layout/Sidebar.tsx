@@ -4,7 +4,7 @@ import { IconButton } from '@/components/ui';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useLearner, useStore } from '@/hooks/useStore';
 import { cx } from '@/utils/cx';
-import { BrandMark, BrandName } from './Brand';
+import { Brand, BrandMark } from './Brand';
 import { NavLinks } from './NavLinks';
 
 /** `rail` forces icons only, for pages that need the width. */
@@ -22,10 +22,9 @@ export function Sidebar({ rail: forced = false }: { rail?: boolean }) {
         sidebarCollapsed ? 'w-18' : 'w-18 xl:w-64',
       )}
     >
-      <Link to="/" className="m-4 flex h-8 items-center gap-3 rounded-md">
-        <BrandMark size={32} />
-        {rail ? <span className="sr-only">Practice Intelligence</span> : <BrandName />}
-        <span className="sr-only">, go to Overview</span>
+      <Link to="/" className={cx('flex h-16 shrink-0 items-center rounded-md -outline-offset-4', rail ? 'justify-center' : 'px-5')}>
+        {rail ? <BrandMark /> : <Brand />}
+        <span className="sr-only">{rail ? 'KodeKloud Practice Intelligence, go to Overview' : ', go to Overview'}</span>
       </Link>
       <div className="relative min-h-0 flex-1 overflow-y-auto px-3 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <NavLinks mode={sidebarCollapsed ? 'rail' : 'auto'} railVisible={rail} />

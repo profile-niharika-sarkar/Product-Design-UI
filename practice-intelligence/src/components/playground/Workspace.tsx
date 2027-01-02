@@ -2,17 +2,19 @@ import { ArrowLeft, Eraser, RotateCcw, TriangleAlert } from 'lucide-react';
 import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Link, useLocation } from 'react-router';
 import { usePageTitle } from '@/components/layout/PageHeader';
-import { Terminal, type TerminalHandle } from '@/components/terminal/Terminal';
+import { Terminal, type TerminalHandle, type TerminalNote } from '@/components/terminal/Terminal';
 import { ConfirmDialog, IconButton, TabList, useToast } from '@/components/ui';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { Play } from '@/hooks/usePlayground';
 import { useLearner } from '@/hooks/useStore';
 import { buildContext } from '@/services/assistant/context';
 import { seemsStuck } from '@/services/hints';
+import { phases } from '@/services/phases';
 import type { Criterion, Scenario } from '@/types';
 import { cx } from '@/utils/cx';
 import { FileEditor } from './FileEditor';
 import { AssistantPanel } from './AssistantPanel';
+import { PhaseTrack } from './PhaseTrack';
 
 interface WorkspaceProps {
   title: string;
@@ -70,6 +72,13 @@ export function Workspace({ title, back, status, play, brief, conceptIds, scenar
   );
   const offered = proactiveHints && fault !== undefined && seemsStuck(session, fault);
 
+  // Marks the latest output that shows the current problem, with a way to its explanation.
+  const note = useMemo((): TerminalNote | undefined => {
+    const index = fault ? play.entries.findLastIndex(({ output }) => fault.signs.test(output.map((line) => line.text).join('\n'))) : -1;
+    if (!wide || !fault || index < 0) return undefined;
+    return { index, text: fault.title, action: 'See why', onAction: () => document.getElementById(`${base}-fault`)?.focus() };
+  }, [wide, fault, play.entries, base]);
+
   // A file opened from the task has to bring its editor into view. Done while rendering, so that the
   // editor is already visible when it takes focus.
   const [opened, setOpened] = useState(editing?.name);
@@ -123,6 +132,7 @@ export function Workspace({ title, back, status, play, brief, conceptIds, scenar
           <ArrowLeft aria-hidden size={20} />
         </Link>
         <h1 className="line-clamp-2 min-w-0 flex-1 font-semibold stacked:text-heading xl:text-heading">{title}</h1>
+        {challenge && <PhaseTrack phases={phases(session, scenario, { faulty: fault !== undefined, solved: play.met.size === challenge.criteria.length })} />}
         {status}
       </header>
 
@@ -162,6 +172,7 @@ export function Workspace({ title, back, status, play, brief, conceptIds, scenar
                 recallable={play.commands}
                 onCommand={play.run}
                 intro={play.entries.length === 0 ? intro : undefined}
+                note={note}
                 snippets={['kubectl', 'get', 'pods', 'describe', 'apply -f', 'logs', 'endpoints', ...play.files]}
                 actions={
                   <>
@@ -191,7 +202,7 @@ export function Workspace({ title, back, status, play, brief, conceptIds, scenar
         </div>
 
         <section {...panel('assistant', 'Assistant')} tabIndex={wide ? undefined : 0} className={cx(side, 'flex-col overflow-hidden short:max-xl:overflow-y-auto stacked:flex-3 xl:col-start-3 xl:border-l xl:border-line', shown('assistant') ? 'flex' : 'hidden')}>
-          <AssistantPanel play={play} context={context} conceptIds={conceptIds} offered={offered} onUse={(command) => toTerminal((handle) => handle.insert(command))} />
+          <AssistantPanel faultId={`${base}-fault`} play={play} context={context} conceptIds={conceptIds} offered={offered} onUse={(command) => toTerminal((handle) => handle.insert(command))} />
         </section>
       </div>
 

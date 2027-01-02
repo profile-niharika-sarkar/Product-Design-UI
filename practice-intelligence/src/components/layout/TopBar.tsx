@@ -4,7 +4,7 @@ import { Kbd, Menu } from '@/components/ui';
 import { designSystemItem, findNavItem, groupLabel } from '@/data/navigation';
 import { useLearner, useStore } from '@/hooks/useStore';
 import { cx } from '@/utils/cx';
-import { Avatar, BrandMark } from './Brand';
+import { Avatar, BrandMark, ConceptTag } from './Brand';
 
 const shortcut = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘ K' : 'Ctrl K';
 
@@ -19,13 +19,14 @@ export function TopBar({ onFind, compact = false }: { onFind: () => void; compac
   return (
     <header
       className={cx(
-        'sticky top-0 z-30 h-16 shrink-0 items-center gap-2 border-b border-line bg-canvas px-4 md:gap-4 md:px-6 xl:px-8 short:static',
+        'sticky top-0 z-30 h-16 shrink-0 items-center gap-2 border-b border-line bg-canvas/85 px-4 backdrop-blur-md md:gap-4 md:px-6 xl:px-8 short:static',
         compact ? 'hidden stacked:flex xl:flex' : 'flex',
       )}
     >
       <Link to="/" aria-label="Practice Intelligence, overview" className="tap-target flex items-center rounded-md md:hidden">
         <BrandMark />
       </Link>
+      <ConceptTag className="md:hidden" />
       {/* Inside a section this leads back to it. At the top of one it names the group, since the page title says the rest. */}
       <div className="flex min-w-0 flex-1 items-center font-medium text-muted">
         {section && pathname !== section.path ? (

@@ -9,7 +9,7 @@ export function RecommendedChallenge({ recommendation }: { recommendation?: Reco
   const challenge = findChallenge(recommendation?.challengeId);
   if (!recommendation || !challenge) {
     return (
-      <div className="col-span-full lg:col-span-7">
+      <div className="col-span-full lg:col-span-5">
         <EmptyState icon={Target} title="No recommendation yet" action={<ButtonLink to="/learning">Go to My Learning</ButtonLink>}>
           Complete a few lessons and a challenge that fits them appears here.
         </EmptyState>
@@ -19,7 +19,7 @@ export function RecommendedChallenge({ recommendation }: { recommendation?: Reco
   return (
     <Card
       title="Recommended challenge"
-      className="col-span-full lg:col-span-7"
+      className="col-span-full lg:col-span-5"
       footer={
         <>
           <ButtonLink to={`/challenges/${challenge.id}`}>Read the briefing</ButtonLink>

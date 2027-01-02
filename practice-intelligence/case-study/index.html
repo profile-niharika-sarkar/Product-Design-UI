@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0A0D12" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="A product case study. An independent concept, not an official KodeKloud product." />
+    <meta property="og:title" content="Practice Intelligence: a product case study (independent concept)" />
+    <meta property="og:description" content="Designing the missing link between technical learning and practical competency. Not an official KodeKloud product." />
+    <title>Practice Intelligence case study (independent concept)</title>
+    <link rel="stylesheet" href="./page.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <a href="/"><!-- part: logo --></a>
+      <a class="button" href="/">Open the prototype</a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>Practice Intelligence: Designing the Missing Link Between Technical Learning and Practical Competency</h1>
+        <p class="lead">
+          People finish DevOps courses and still freeze at an empty terminal. This concept connects each lesson to a broken system that needs it, helps the
+          learner diagnose what went wrong, and records what they proved they can do.
+        </p>
+        <p class="actions">
+          <a class="button" href="/">Open the prototype</a>
+          <a class="button quiet" href="/case-study/practice-intelligence-case-study.pdf">Read it as a PDF</a>
+        </p>
+        <figure>
+          <video controls preload="none" playsinline poster="/case-study/poster.jpg" width="1920" height="1080" aria-label="Product walkthrough, 90 seconds, captioned, no sound">
+            <source src="/case-study/walkthrough.mp4" type="video/mp4" />
+          </video>
+          <figcaption>The whole loop in 90 seconds, recorded in the working prototype. Captioned, with no sound.</figcaption>
+        </figure>
+        <dl class="facts">
+          <div><dt>Scope</dt><dd>Discovery, UX architecture, interface design, design system, front-end build, testing</dd></div>
+          <div><dt>Type</dt><dd>Independent concept. Not commissioned by or connected with KodeKloud</dd></div>
+          <div><dt>Built with</dt><dd>React, TypeScript, Tailwind CSS, Vite. Hosted on Vercel</dd></div>
+          <div><dt>Simulated</dt><dd>The cluster and the assistant’s answers. Nothing touches real infrastructure</dd></div>
+        </dl>
+      </section>
+
+      <section>
+        <h2>The lesson ends just before the hard part</h2>
+        <div class="columns">
+          <p>
+            Learners who finish a lesson can follow a solution but can’t yet find one. Three things go missing in between: a fitting problem to practise on, help
+            that doesn’t simply hand over the answer, and proof of what they can do alone.
+          </p>
+          <p>
+            KodeKloud already offers courses, labs, playgrounds and an AI tutor as separate destinations. So practice isn’t the gap. What’s missing is the layer that
+            connects them.
+          </p>
+        </div>
+        <div class="table">
+          <table>
+            <thead><tr><th>Gap</th><th>What happens today</th><th>What the product does</th></tr></thead>
+            <tbody>
+              <tr><th>Transfer</th><td>The lesson ends and the learner has to work out what to practise</td><td>Offers one fitting challenge on the same page</td></tr>
+              <tr><th>Recovery</th><td>An error appears; they guess, copy an answer or quit</td><td>Helps them diagnose it in small steps, beside the terminal</td></tr>
+              <tr><th>Proof</th><td>“Course completed” shows what was watched</td><td>Shows what was done, and how much help it took</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <aside>
+          <h3>What this rests on</h3>
+          <p>
+            Public reviews and forum posts about guided labs, KodeKloud’s own site, and published research on how learners use hints. No learners were interviewed. The
+            two personas and the feelings below are assumptions, and the last section says how they would be tested.
+          </p>
+        </aside>
+      </section>
+
+      <section>
+        <h2>One loop, and everything serves it</h2>
+        <p class="lead">The product has a single idea of progress: something you’ve read about isn’t yours until you’ve used it on a system that was broken.</p>
+        <!-- part: loop -->
+      </section>
+
+      <section>
+        <h2>Designing for the lowest point</h2>
+        <p class="lead">
+          Maya works in IT support and wants a first DevOps role. Her evening has two moments that decide everything: accepting the challenge, and seeing an error she doesn’t
+          understand.
+        </p>
+        <!-- part: journey -->
+        <p class="lead">
+          So error recovery became a state of the playground, not a page. Sending someone elsewhere at their most anxious moment is how you lose them.
+        </p>
+      </section>
+
+      <section>
+        <h2>Ten screens in three questions</h2>
+        <!-- part: sitemap -->
+        <div class="columns">
+          <p><b>Labs and challenges stay apart.</b> Labs have no goal and no score. Without that line they’d look like the same page twice.</p>
+          <p><b>Assessment shows competence, analytics shows habits.</b> They answer different questions, so no chart appears on both.</p>
+        </div>
+      </section>
+
+      <section class="feature">
+        <div class="words">
+          <h2>The overview names the gap</h2>
+          <p>
+            A dashboard usually reports what you’ve done. This one leads with the next step, and shows where that step leads: the lesson, the challenge that uses it, and the
+            ideas it would prove.
+          </p>
+          <p>
+            Below it, every idea on the path is one cell. Amber means learned but not proven. Solve a challenge and the cells it covered turn green, because they’re calculated from
+            the same attempt.
+          </p>
+        </div>
+        <a href="/case-study/overview.webp"><img src="/case-study/overview.webp" width="2880" height="1800" loading="lazy" alt="The overview. “Your next step: Services” leads to a challenge and the four ideas it would prove. Below, a map titled “7 ideas you’ve learned but not proven”." /></a>
+        <figure class="before">
+          <img src="/case-study/first-overview.webp" width="1440" height="900" loading="lazy" alt="The first version of the overview, with separate cards for the next lesson, statistics and skills." />
+          <figcaption>
+            <b>The first version was a grid of equal cards.</b> Everything was correct and nothing was important. Six skill scores said how a learner was doing but not what to do about it, so the
+            scores became the map and the next step became the page.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="feature">
+        <div class="words">
+          <h2>The playground keeps the problem in view</h2>
+          <p>
+            Goal on the left, terminal in the middle with the most room, help on the right. When output shows a fault, an amber rail marks the exact command, and “See why” moves to its
+            explanation without moving the terminal.
+          </p>
+          <p>
+            A line across the top says where you are: look around, find the fault, fix it, prove it. It follows the state of the cluster. Fix one fault while another
+            remains and it goes back to “Find the fault”.
+          </p>
+        </div>
+        <a href="/case-study/playground.webp"><img src="/case-study/playground.webp" width="2880" height="1800" loading="lazy" alt="The playground. The task checklist is on the left, a terminal showing ImagePullBackOff in the middle, and the assistant’s explanation on the right." /></a>
+        <ul class="phones">
+          <li><img src="/case-study/phone-overview.webp" width="1170" height="2532" loading="lazy" alt="The overview on a phone." /><p>One column, one action</p></li>
+          <li><img src="/case-study/phone-terminal.webp" width="1170" height="2532" loading="lazy" alt="The terminal on a phone, with a row of command parts above the keyboard." /><p>Commands are tapped together from parts</p></li>
+          <li><img src="/case-study/phone-assistant.webp" width="1170" height="2532" loading="lazy" alt="The assistant on a phone, explaining the same fault." /><p>“Explain” opens the help for that fault</p></li>
+        </ul>
+      </section>
+
+      <section class="feature">
+        <div class="words">
+          <h2>The assistant holds back on purpose</h2>
+          <p>
+            A general chatbot answers at once. This one can see the terminal, so it explains what the error means and stops there. Each hint then goes one step further, and the next
+            unlocks after the learner has tried something.
+          </p>
+          <p>
+            Nobody is ever trapped: “Show me anyway” opens any hint early. The price is on the button, and asking questions is free. Violet belongs to the assistant alone, so help
+            always looks like help.
+          </p>
+        </div>
+        <a href="/case-study/hints.webp"><img src="/case-study/hints.webp" width="2880" height="1800" loading="lazy" alt="Two hints are open beside the terminal: where to look and what to compare. Each ends with a command that can be put on the command line." /></a>
+        <!-- part: flow -->
+      </section>
+
+      <section class="feature">
+        <div class="words">
+          <h2>Proof that explains itself</h2>
+          <p>
+            The main challenge hides a second fault. Fixing the first makes the release report success, yet the application still can’t be reached. That’s the lesson: a green rollout doesn’t mean a working system.
+          </p>
+          <p>Validation checks the result and accepts any route to it. When a check fails, it names the check and a command for looking into it, never the fix.</p>
+        </div>
+        <div class="pair">
+          <a href="/case-study/not-yet.webp"><img src="/case-study/not-yet.webp" width="2880" height="1800" loading="lazy" alt="“Not there yet”: 3 of 4 checks passed, with an explanation of the one that didn’t." /></a>
+          <a href="/case-study/result.webp"><img src="/case-study/result.webp" width="2880" height="1800" loading="lazy" alt="“Challenge solved”: 95 out of 100, with the reason for each part of the score." /></a>
+        </div>
+        <!-- part: score -->
+      </section>
+
+      <section>
+        <h2>One state behind every panel</h2>
+        <p class="lead">
+          The terminal isn’t a list of canned replies, which would break the first time someone did things in a different order. Commands change a small model of a cluster, and every panel reads from it. That’s why
+          they agree.
+        </p>
+        <!-- part: engine -->
+      </section>
+
+      <section>
+        <h2>A visual language with four meanings</h2>
+        <p class="lead">The look starts from KodeKloud’s own: the logo, near-black surfaces, a sky-to-cyan gradient and Poppins titles. Each bright colour then has one job.</p>
+        <!-- part: colours -->
+        <div class="columns">
+          <p><b>Monospace means it exists in the environment.</b> Commands, files and pod states use it. Numbers and headings never do.</p>
+          <p><b>Colour never works alone.</b> Every state also has an icon or a word, and automated tests fail if a text colour drops below WCAG AA contrast.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Checked, and not yet checked</h2>
+        <div class="columns">
+          <div>
+            <h3>What has been tested</h3>
+            <ul class="plain">
+              <li>The full journey, by mouse and by touch, in a real browser</li>
+              <li>Every screen at four widths, from 375 to 1440 pixels, with automated accessibility checks</li>
+              <li>Lost storage, broken saved data and pages that fail to load</li>
+              <li>The simulator, scoring and recommendations, with over 200 unit tests</li>
+            </ul>
+          </div>
+          <div>
+            <h3>What hasn’t</h3>
+            <ul class="plain">
+              <li>Real learners. The riskiest question is whether beginners will work through hints or go straight to the answer. Five to eight sessions would show it</li>
+              <li>Whether the second fault feels realistic, or like a trick</li>
+              <li>Screen readers and physical phones, beyond automated checks</li>
+              <li>A live AI model. The assistant’s answers are written in advance</li>
+            </ul>
+          </div>
+        </div>
+        <p class="lead">
+          If it went further, one number would say whether it works: the share of challenges learners complete without opening the full solution. It should rise over their first ten.
+        </p>
+      </section>
+
+      <section class="end">
+        <h2>Break something and fix it</h2>
+        <p class="lead">Continue as Maya, finish the Services lesson and take the challenge it offers. It takes about ten minutes.</p>
+        <p class="actions"><a class="button" href="/">Open the prototype</a></p>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        An independent concept inspired by KodeKloud’s learning ecosystem. It isn’t affiliated with, commissioned by or endorsed by KodeKloud. The KodeKloud name and logo belong to their owner and are
+        used here only to show the concept in context.
+      </p>
+    </footer>
+  </body>
+</html>
