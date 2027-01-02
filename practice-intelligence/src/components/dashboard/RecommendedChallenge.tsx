@@ -1,4 +1,5 @@
 import { Target } from 'lucide-react';
+import { isScene } from '@/art/Scene';
 import { ChallengeMeta } from '@/components/challenges/ChallengeMeta';
 import { Reasons } from '@/components/challenges/Reasons';
 import { ButtonLink, Card, EmptyState } from '@/components/ui';
@@ -18,6 +19,7 @@ export function RecommendedChallenge({ recommendation }: { recommendation?: Reco
   }
   return (
     <Card
+      art={isScene(challenge.id) ? challenge.id : undefined}
       title="Recommended challenge"
       className="col-span-full lg:col-span-5"
       footer={

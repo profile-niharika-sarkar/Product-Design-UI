@@ -1,21 +1,26 @@
 import { ArrowRight } from 'lucide-react';
+import { useRef } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { Avatar, Brand } from '@/components/layout/Brand';
+import { SceneStrip } from '@/art/Scene';
 import { usePageTitle } from '@/components/layout/PageHeader';
 import { SystemStory } from '@/components/maps/SystemStory';
 import { Button, DifficultyBadge } from '@/components/ui';
 import { personaIds, personas } from '@/data/personas';
+import { useLiveliness } from '@/hooks/useLiveliness';
 import { useStore } from '@/hooks/useStore';
 
 export function Login() {
   const { state, dispatch } = useStore();
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/';
+  const main = useRef<HTMLElement>(null);
   usePageTitle('Choose a learner');
+  useLiveliness(main);
 
   if (state.signedInAs) return <Navigate to={from} replace />;
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-6xl flex-col justify-center gap-10 px-4 py-12 md:px-8">
+    <main ref={main} className="mx-auto flex min-h-dvh max-w-6xl flex-col justify-center gap-10 px-4 py-12 md:px-8">
       <Brand large />
       <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="grid gap-3">
@@ -32,9 +37,10 @@ export function Login() {
           const { learner, summary } = personas[id];
           const firstName = learner.name.split(' ')[0];
           return (
-            <li key={id} className="flex flex-col gap-4 rounded-lg border border-line bg-card p-4 transition-colors hover:border-accent/50 md:p-6">
+            <li key={id} className="reveal lift relative flex flex-col gap-4 rounded-lg border border-line bg-card p-4 hover:border-accent/50 md:p-6">
+              <SceneStrip name={id === 'beginner' ? 'climb' : 'trace'} className="-mx-4 -mt-4 h-44 rounded-t-lg border-b border-line md:-mx-6 md:-mt-6" />
               <div className="flex items-center gap-3">
-                <Avatar name={learner.name} />
+                <Avatar name={learner.name} size={64} />
                 <div>
                   <h2 className="text-heading">{learner.name}</h2>
                   <p className="text-muted">{learner.role}</p>

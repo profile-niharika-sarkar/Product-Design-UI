@@ -32,6 +32,7 @@ export default function Assistant() {
     <>
       <PageHeader
         title="AI Assistant"
+        art="assistant"
         description="Ask about a concept, a command or the challenge you have open. Questions never cost points."
         actions={
           !empty && (
@@ -64,12 +65,12 @@ export default function Assistant() {
             </Card>
           )}
         </aside>
-        <section aria-label="Chat" className="rounded-lg border border-line bg-card">
+        <section aria-label="Chat" className="reveal relative rounded-lg border border-line bg-card">
           <div className="min-h-64 p-4 md:p-6">
             {empty && reply === null ? (
               <div className="grid grid-cols-1 gap-6">
                 <div className="flex items-center gap-4">
-                  <AssistantMark size={44} />
+                  <AssistantMark size={56} />
                   <div>
                     <h2 className="text-heading">What would you like to understand?</h2>
                     <p className="text-muted">
@@ -83,12 +84,12 @@ export default function Assistant() {
                       <button
                         type="button"
                         onClick={() => ask(text.replaceAll('`', ''), { kind: 'question', text }, context)}
-                        className="flex min-h-16 items-center justify-between gap-4 rounded-md border border-line bg-canvas/60 px-4 py-3 text-left font-medium transition-colors hover:border-ai hover:bg-ai/8"
+                        className="flex min-h-16 items-center justify-between gap-4 rounded-md border border-line bg-canvas/60 px-4 py-3 text-left font-medium transition-colors hover:border-ai hover:bg-ai/8 pressable"
                       >
                         <span>
                           <RichText>{text}</RichText>
                         </span>
-                        <ArrowRight aria-hidden size={16} className="shrink-0 text-ai-text" />
+                        <ArrowRight aria-hidden size={16} className="go shrink-0 text-ai-text" />
                       </button>
                     </li>
                   ))}

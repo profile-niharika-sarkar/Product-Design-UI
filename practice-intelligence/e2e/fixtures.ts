@@ -44,9 +44,9 @@ export const run = async (page: Page, ...commands: string[]) => {
   }
 };
 
-/** WCAG 2.2 AA, after entrance animations, which would otherwise be measured half transparent. */
+/** WCAG 2.2 AA, after entrance animations, which would otherwise be measured half transparent. Those that follow the scroll position never end by themselves. */
 export const expectAccessible = async (page: Page) => {
-  await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a.timeline === document.timeline && a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
   await page.evaluate(axe.source);
   const { violations } = await page.evaluate(() =>
     window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }),

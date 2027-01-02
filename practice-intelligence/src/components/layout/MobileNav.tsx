@@ -6,7 +6,7 @@ import { findNavItem, mobileItems } from '@/data/navigation';
 import { cx } from '@/utils/cx';
 import { NavLinks } from './NavLinks';
 
-const item = 'flex h-16 w-full flex-col items-center justify-center gap-1 text-tabbar font-medium -outline-offset-2 short:min-[37.5rem]:h-12 short:min-[37.5rem]:flex-row short:min-[37.5rem]:gap-2';
+const item = 'nav-item flex h-16 w-full flex-col items-center justify-center gap-1 text-tabbar font-medium -outline-offset-2 short:min-[37.5rem]:h-12 short:min-[37.5rem]:flex-row short:min-[37.5rem]:gap-2';
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);

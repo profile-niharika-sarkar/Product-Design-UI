@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { sceneFor } from '@/art/scenes';
 import { LessonRow } from '@/components/learning/LessonRow';
 import { PathCards } from '@/components/learning/PathCards';
 import { Button, ButtonLink, Card, Disclosure, ProgressBar, StatusBadge } from '@/components/ui';
@@ -35,6 +36,7 @@ export function Learning() {
         title={path.title}
         documentTitle="My Learning"
         description={path.description}
+        art="climb"
         actions={
           next && !current ? (
             <Button variant="primary" onClick={() => dispatch({ type: 'set-path', pathId: path.id })}>
@@ -50,24 +52,26 @@ export function Learning() {
             </ButtonLink>
           )
         }
-      />
-      <div className="mb-8 max-w-2xl">
-        <ProgressBar
-          label={next ? `${duration(minutesLeft)} of lessons left` : 'Path complete'}
-          value={completed}
-          max={total}
-          valueText={`${completed} of ${total} lessons`}
-        />
-        <a href="#paths" className="tap-target mt-3 inline-block rounded-sm text-muted underline underline-offset-4 hover:text-ink">
-          See all {paths.length} paths
-        </a>
-      </div>
+      >
+        <div className="w-full max-w-xl">
+          <ProgressBar
+            label={next ? `${duration(minutesLeft)} of lessons left` : 'Path complete'}
+            value={completed}
+            max={total}
+            valueText={`${completed} of ${total} lessons`}
+          />
+          <a href="#paths" className="tap-target mt-3 inline-block rounded-sm text-muted underline underline-offset-4 hover:text-ink">
+            See all {paths.length} paths
+          </a>
+        </div>
+      </PageHeader>
       <ol className="grid gap-6 lg:grid-cols-2">
         {path.modules.map((module) => {
           const count = module.lessons.filter((lesson) => done.has(lesson.id)).length;
           return (
             <li key={module.id} className="grid">
               <Card
+                art={sceneFor[module.id]}
                 title={module.title}
                 description={module.description}
                 action={<StatusBadge state={count === 0 ? 'not-started' : count === module.lessons.length ? 'completed' : 'in-progress'} />}

@@ -1,3 +1,4 @@
+import { isScene } from '@/art/Scene';
 import { Card, StatusBadge } from '@/components/ui';
 import { bestScore, challengeStatus } from '@/services/sessions';
 import type { ChallengeSummary, LearnerState } from '@/types';
@@ -8,6 +9,7 @@ export function ChallengeCard({ challenge, state }: { challenge: ChallengeSummar
   const best = bestScore(state.events, challenge.id);
   return (
     <Card
+      art={isScene(challenge.id) ? challenge.id : undefined}
       title={challenge.title}
       to={`/challenges/${challenge.id}`}
       className="h-full"

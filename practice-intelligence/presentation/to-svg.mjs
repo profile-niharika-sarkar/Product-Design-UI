@@ -110,7 +110,8 @@ export function toSvg(target) {
       else if (!/^(g|defs|linearGradient)$/.test(tag)) {
         const fill = style.fill.match(/url\("?#(.*?)"?\)/);
         attributes += fill ? ` fill="url(#${id(fill[1])})"` : style.fill === 'none' ? ' fill="none"' : paint('fill', style.fill) || ' fill="none"';
-        if (style.stroke !== 'none') attributes += `${/url\(/.test(style.stroke) ? ` stroke="url(#${id(style.stroke.match(/#(.*?)"?\)/)[1])})"` : paint('stroke', style.stroke)}${style.opacity === '1' ? '' : ` opacity="${style.opacity}"`} stroke-width="${parseFloat(style.strokeWidth)}" stroke-linecap="${style.strokeLinecap}" stroke-linejoin="${style.strokeLinejoin}"`;
+        if (style.stroke !== 'none') attributes += `${/url\(/.test(style.stroke) ? ` stroke="url(#${id(style.stroke.match(/#(.*?)"?\)/)[1])})"` : paint('stroke', style.stroke)} stroke-width="${parseFloat(style.strokeWidth)}" stroke-linecap="${style.strokeLinecap}" stroke-linejoin="${style.strokeLinejoin}"`;
+        if (style.opacity !== '1') attributes += ` opacity="${style.opacity}"`;
         if (style.strokeDasharray !== 'none' && !node.hasAttribute('pathLength')) attributes += ` stroke-dasharray="${style.strokeDasharray.replace(/px/g, '')}"`;
         if (tag === 'text' || tag === 'tspan') attributes += ` font-family="${family(style)}" font-size="${parseFloat(style.fontSize)}" font-weight="${style.fontWeight}"`;
       }
@@ -118,7 +119,7 @@ export function toSvg(target) {
     };
     const view = svg.viewBox.baseVal;
     const scale = view?.width ? Math.min(r.width / view.width, r.height / view.height) : 1;
-    return `<g transform="translate(${n(r.left - origin.left)} ${n(r.top - origin.top)}) scale(${n(scale * 100) / 100}) translate(${-(view?.x ?? 0)} ${-(view?.y ?? 0)})">${[...svg.childNodes].map(copy).join('')}</g>`;
+    return `<g transform="translate(${n(r.left - origin.left + (view?.width ? (r.width - view.width * scale) / 2 : 0))} ${n(r.top - origin.top + (view?.height ? (r.height - view.height * scale) / 2 : 0))}) scale(${n(scale * 100) / 100}) translate(${-(view?.x ?? 0)} ${-(view?.y ?? 0)})">${[...svg.childNodes].map(copy).join('')}</g>`;
   };
 
   const walk = (element) => {

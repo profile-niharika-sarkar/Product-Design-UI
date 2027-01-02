@@ -13,7 +13,9 @@
       #pointer, #card, #caption { pointer-events: none; }
       #pointer { position: absolute; left: 0; top: 0; width: 26px; height: 26px; transition: transform 0.55s cubic-bezier(0.3, 0, 0.2, 1); transform: translate(800px, 700px); filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.6)); }
       #caption { position: absolute; inset: 966px 132px 0; display: grid; place-items: center; text-align: center; font: 600 36px/1.3 var(--font-display); letter-spacing: -0.02em; transition: opacity 0.2s; }
-      #card { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; gap: 2rem; padding-inline: 200px; background: var(--color-canvas); transition: opacity 0.5s; }
+      #card { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; gap: 1.6rem; padding-inline: 200px; background: radial-gradient(60% 80% at 0 0, rgb(18 216 250 / 0.16), transparent), radial-gradient(60% 80% at 100% 100%, rgb(175 103 246 / 0.2), transparent), var(--color-canvas); transition: opacity 0.5s; }
+      .voyage { width: 100%; height: 480px; }
+      .voyage .scene { height: 100%; }
       #card h1 { font-size: 84px; line-height: 1.1; letter-spacing: -0.03em; max-width: 24ch; }
       #card p { font-size: 32px; line-height: 1.5; color: var(--color-muted); max-width: 46ch; }
       #card .logo { font-size: 1.3rem; }
@@ -29,6 +31,6 @@
       </div>
     </div>
     <p id="caption"></p>
-    <div id="card"><!-- part: logo --><h1></h1><p></p></div>
+    <div id="card"><div class="voyage"><!-- art: voyage --></div><!-- part: logo --><h1></h1><p></p></div>
   </body>
 </html>

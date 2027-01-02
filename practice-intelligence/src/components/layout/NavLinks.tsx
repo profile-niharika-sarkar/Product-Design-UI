@@ -34,7 +34,7 @@ export function NavLinks({ mode, railVisible, onNavigate }: { mode: NavMode; rai
                     onClick={onNavigate}
                     className={({ isActive }) =>
                       cx(
-                        'tap-target flex h-10 w-full items-center gap-3 rounded-md font-medium transition-colors',
+                        'nav-item tap-target flex h-10 w-full items-center gap-3 rounded-md font-medium transition-colors',
                         layoutClass[mode],
                         isActive ? 'bg-accent/10 text-ink shadow-[inset_2px_0_0_var(--color-accent)] [&>svg]:text-accent' : 'text-muted hover:bg-card hover:text-ink',
                       )

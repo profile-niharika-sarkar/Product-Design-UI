@@ -25,6 +25,7 @@ export function ErrorPage({ whole = false }: { whole?: boolean }) {
     <Wrapper className={cx(whole && 'mx-auto max-w-4xl px-4 py-12 md:px-8', !whole && 'h-full overflow-y-auto')}>
       <PageHeader title={missingCode ? 'This page needs a refresh' : 'Something went wrong'} />
       <EmptyState
+        art="crash-loop"
         icon={missingCode ? RefreshCw : TriangleAlert}
         title={missingCode ? 'Part of the app couldn’t be loaded' : 'This page couldn’t be shown'}
         action={

@@ -1,6 +1,7 @@
 import { Circle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
+import { isScene } from '@/art/Scene';
 import { AttemptHistory } from '@/components/challenges/AttemptHistory';
 import { ScoringTable } from '@/components/challenges/ScoringTable';
 import { StartPanel } from '@/components/challenges/StartPanel';
@@ -32,7 +33,7 @@ export function ChallengeBriefing() {
 
   return (
     <>
-      <PageHeader title={challenge.title} description={challenge.scenario} />
+      <PageHeader title={challenge.title} description={challenge.scenario} art={isScene(challenge.id) ? challenge.id : 'arena'} />
       {/* The panel comes first in reading order, so on a phone the facts and Start sit above the detail. */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_352px] lg:gap-12">
         <div className="lg:col-start-2 lg:row-start-1">

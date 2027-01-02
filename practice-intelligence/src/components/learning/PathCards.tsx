@@ -1,3 +1,4 @@
+import { sceneFor } from '@/art/scenes';
 import { Badge, Card, DifficultyBadge, ProgressBar } from '@/components/ui';
 import { lessonsIn, paths } from '@/data/paths';
 import { pathProgress } from '@/services/progress';
@@ -18,6 +19,7 @@ export function PathCards({ state, shownId }: { state: LearnerState; shownId: st
           return (
             <li key={path.id}>
               <Card
+                art={sceneFor[path.id]}
                 title={path.title}
                 headingLevel={3}
                 to={`/learning?path=${path.id}`}

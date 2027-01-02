@@ -2,6 +2,7 @@ import { Bar, CartesianGrid, ComposedChart, LabelList, Line, ResponsiveContainer
 import { findChallenge } from '@/data/challenges';
 import type { Attempt } from '@/types';
 import { plural } from '@/utils/dates';
+import { isStill } from '@/utils/motion';
 
 interface Point {
   id: string;
@@ -86,11 +87,11 @@ export default function AttemptChart({ attempts, measure, joined, onOpen }: Atte
               strokeWidth={2}
               dot={{ r: 5, fill: colour, stroke: 'var(--color-card)', strokeWidth: 2 }}
               activeDot={{ r: 7, fill: colour, stroke: 'var(--color-card)', strokeWidth: 2 }}
-              isAnimationActive={false}
+              isAnimationActive={!isStill()}
             />
           ) : (
             // A challenge solved without hints still gets a mark, or it would look like missing data.
-            <Bar dataKey="value" fill={colour} maxBarSize={24} minPointSize={2} radius={[4, 4, 0, 0]} isAnimationActive={false}>
+            <Bar dataKey="value" fill={colour} maxBarSize={24} minPointSize={2} radius={[4, 4, 0, 0]} isAnimationActive={!isStill()}>
               {points.length <= mostLabels && <LabelList dataKey="value" position="top" fill="var(--color-ink)" fontSize={12} />}
             </Bar>
           )}

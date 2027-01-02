@@ -1,4 +1,4 @@
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, Clock, Sparkles, Target, type LucideIcon } from 'lucide-react';
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ChartFigure } from '@/components/analytics/ChartFigure';
@@ -10,6 +10,7 @@ import { useNow } from '@/hooks/useNow';
 import { useLearner } from '@/hooks/useStore';
 import { analyse, periods, trendNeeds, type PartId, type Period, type Trend } from '@/services/analytics';
 import { helpUsed, streak } from '@/services/progress';
+import { SceneThumb, isScene } from '@/art/Scene';
 import { resultPath } from '@/services/sessions';
 import type { Attempt } from '@/types';
 import { duration, plural, relativeDay } from '@/utils/dates';
@@ -31,6 +32,7 @@ export function Analytics() {
     <>
       <PageHeader
         title="Learning Analytics"
+        art="pulse"
         description="Your habits, and whether you need less help over time."
         actions={
           <RadioGroup
@@ -90,15 +92,17 @@ function Totals({ data: { current, previous }, days }: { data: Analysis; days: P
     return difference === 0 ? 'Same as before' : `${format(Math.abs(difference))} ${difference > 0 ? 'more' : 'less'} than before`;
   };
   const fewer = (text: string | undefined) => text?.replace(' less ', ' fewer ');
-  const items = [
-    { label: 'Time spent', value: duration(current.minutes), note: change(current.minutes, previous?.minutes, duration) },
-    { label: 'Active days', value: `${current.activeDays} of ${days}`, note: fewer(change(current.activeDays, previous?.activeDays, String)) },
+  const items: { icon: LucideIcon; label: string; value: string; note?: string }[] = [
+    { icon: Clock, label: 'Time spent', value: duration(current.minutes), note: change(current.minutes, previous?.minutes, duration) },
+    { icon: CalendarDays, label: 'Active days', value: `${current.activeDays} of ${days}`, note: fewer(change(current.activeDays, previous?.activeDays, String)) },
     {
+      icon: Target,
       label: 'Challenges solved',
       value: current.attempts === 0 ? 'None tried' : `${current.solved} of ${current.attempts}`,
       note: fewer(change(current.solved, previous?.solved, String)),
     },
     {
+      icon: Sparkles,
       label: 'Solved without hints',
       value: current.solved === 0 ? 'None yet' : `${current.unaided} of ${current.solved}`,
       note: fewer(change(current.unaided, previous?.unaided, String)),
@@ -107,9 +111,14 @@ function Totals({ data: { current, previous }, days }: { data: Analysis; days: P
   return (
     <Card title={`Last ${days} days`} description={previous ? `“Before” means the ${days} days before these.` : 'You haven’t been learning long enough to compare this with an earlier period.'}>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
-        {items.map(({ label, value, note }) => (
+        {items.map(({ icon: Icon, label, value, note }) => (
           <div key={label} className="grid content-start gap-0.5">
-            <dt className="text-muted">{label}</dt>
+            <dt className="grid gap-3 text-muted">
+              <span aria-hidden className="arrive grid size-11 place-items-center rounded-md bg-accent/12 text-accent-text">
+                <Icon size={22} />
+              </span>
+              {label}
+            </dt>
             <dd className="text-title tabular-nums">{value}</dd>
             {note && <dd className="text-caption text-muted">{note}</dd>}
           </div>
@@ -253,7 +262,8 @@ function Attempts({ attempts, now }: { attempts: Attempt[]; now: Date }) {
       <ul className="grid grid-cols-1">
         {(all ? attempts : attempts.slice(0, shown)).map((attempt) => (
           <li key={attempt.id} className="flex items-center justify-between gap-4 border-b border-line py-3 cramped:flex-wrap first:pt-0 last:border-b-0 last:pb-0">
-            <div className="min-w-0">
+            {isScene(attempt.challengeId) && <SceneThumb name={attempt.challengeId} />}
+            <div className="min-w-0 flex-1">
               <Link to={resultPath(attempt)} className="tap-target inline-flex items-center font-medium underline underline-offset-4 hover:text-accent-text">
                 {findChallenge(attempt.challengeId)?.title}
               </Link>

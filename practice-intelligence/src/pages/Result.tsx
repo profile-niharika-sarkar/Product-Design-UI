@@ -1,7 +1,9 @@
-import { ArrowRight, Award, CircleCheck, RotateCcw, TrendingUp } from 'lucide-react';
+import { ArrowRight, CircleCheck, RotateCcw, TrendingUp } from 'lucide-react';
 import { Navigate, useParams } from 'react-router';
 import { ScoreBreakdown } from '@/components/challenges/ScoreBreakdown';
+import { isScene } from '@/art/Scene';
 import { Triumph } from '@/components/challenges/Triumph';
+import { Medal } from '@/components/dashboard/Medal';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge, ButtonLink, Card, ProgressBar, RichText } from '@/components/ui';
 import { briefings } from '@/data/briefings';
@@ -57,7 +59,7 @@ function ResultView({ attempt, challenge, scenario }: { attempt: Attempt; challe
               </Card>
             </>
           ) : (
-            <Card title="No score this time">
+            <Card art="lost" title="No score this time">
               <p className="max-w-[60ch] text-muted">Only a working result is scored. Leaving doesn’t lower any skill, and what you learned still counts next time.</p>
             </Card>
           )}
@@ -88,7 +90,7 @@ function ResultView({ attempt, challenge, scenario }: { attempt: Attempt; challe
               <ul className="grid grid-cols-1 gap-3">
                 {earned.map(({ id, title, description }) => (
                   <li key={id} className="flex items-start gap-3">
-                    <Award aria-hidden size={20} className="shrink-0 text-warning" />
+                    <Medal id={id} />
                     <div>
                       <p className="font-medium">{title}</p>
                       <p className="text-muted">{description}</p>
@@ -177,7 +179,7 @@ function NextStep({ attempt, challenge, now }: { attempt: Attempt; challenge: Ch
     );
   }
   return (
-    <Card title={next ? `Next: ${next.title}` : 'Next'}>
+    <Card art={next && isScene(next.id) ? next.id : undefined} title={next ? `Next: ${next.title}` : 'Next'}>
       <p className="text-muted">{next ? suggestion!.reasons[0]?.text : 'You’ve done every challenge you are ready for. The next lesson opens more.'}</p>
       <div className="flex flex-wrap gap-2">
         {next ? (

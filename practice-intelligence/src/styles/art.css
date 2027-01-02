@@ -1,0 +1,91 @@
+/* The isometric pictures from src/art. Each colour group sets --c; faces, lines and light are mixed from it. */
+@layer components {
+  .scene {
+    display: block;
+    overflow: visible;
+  }
+  .scene .c-slate { --c: #3b4a61; }
+  .scene .c-deep { --c: #1a2636; }
+  .scene .c-blue { --c: #3d6af0; }
+  .scene .c-cyan { --c: var(--color-accent); }
+  .scene .c-mint { --c: var(--color-success); }
+  .scene .c-amber { --c: var(--color-warning); }
+  .scene .c-violet { --c: var(--color-ai); }
+  .scene .c-ink { --c: var(--color-ink); }
+
+  .scene .f1 { fill: color-mix(in srgb, var(--c) 92%, white); stroke: color-mix(in srgb, var(--c) 60%, white); stroke-width: 0.7; stroke-linejoin: round; }
+  .scene .f2 { fill: color-mix(in srgb, var(--c) 66%, #060b14); }
+  .scene .f3 { fill: color-mix(in srgb, var(--c) 42%, #060b14); }
+  .scene :is(.edge, .dash, .stem, .text, .slot, .grid, .rim, .wire, .groove, .belt, .shackle, .handle) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .scene .edge { stroke: color-mix(in srgb, var(--c, white) 55%, white); stroke-width: 1.2; opacity: 0.6; }
+  .scene .dash { stroke: var(--c, var(--color-control)); stroke-width: 1.4; stroke-dasharray: 4 5; }
+  .scene .stem { stroke: color-mix(in srgb, var(--c, white) 80%, white); stroke-width: 2.4; }
+  .scene .text { stroke: var(--c); stroke-width: 3.4; }
+  .scene .slot { stroke: #060b14; stroke-width: 2; opacity: 0.55; }
+  .scene .groove { stroke: #0a111c; stroke-width: 5; }
+  .scene .grid { stroke: #6b88b0; stroke-width: 0.6; opacity: 0.22; }
+  .scene .rim { stroke: var(--c); stroke-width: 1.6; opacity: 0.85; }
+  .scene .wire { stroke: var(--c); stroke-width: 2; opacity: 0.55; }
+  .scene .thick { stroke-width: 3.4; opacity: 0.9; }
+  .scene .torn { stroke-dasharray: 7 7; }
+  .scene .belt { stroke: #0a111c; stroke-width: 2.4; stroke-dasharray: 6 10; }
+  .scene .shackle { stroke: color-mix(in srgb, var(--c) 70%, white); stroke-width: 6; }
+  .scene .handle { stroke: #93a4bd; stroke-width: 7; }
+  .scene .lens { fill: color-mix(in srgb, var(--c) 20%, transparent); stroke: #dbe7f7; stroke-width: 3.6; }
+  .scene .glass { fill: #08101b; }
+  .scene .glow { fill: var(--c); opacity: 0.1; }
+  .scene .shade { fill: #02060c; stroke: none; opacity: 0.42; }
+  .scene .shine { fill: white; opacity: 0.75; }
+  .scene .spark { fill: color-mix(in srgb, var(--c) 55%, white); }
+  .scene .eye { fill: #f3e8ff; }
+  .scene .mist { fill: #8fb0ff; opacity: 0.08; }
+  .scene .star { fill: #cfe4ff; }
+  .scene .dome { fill: rgb(124 235 255 / 0.07); stroke: rgb(160 240 255 / 0.55); stroke-width: 1.6; }
+  .scene .gleam { fill: none; stroke: white; stroke-width: 4; stroke-linecap: round; opacity: 0.4; }
+  .scene .bubble { fill: color-mix(in srgb, var(--c) 24%, #0a111c); stroke: var(--c); stroke-width: 1.5; }
+  .scene .mark { fill: var(--color-ink); font: 600 15px var(--font-display); }
+
+  /* Movement. Positions are in the picture's own units, so it scales with the picture. */
+  .scene :is(.bob, .hover, .hop, .sway, .search, .pop, .rise, .grow, .jolt, .beat, .slide, .exit, .ride, .drift-by, .wave, .eye, .turning) { transform-box: fill-box; transform-origin: center; }
+  .scene .bob { animation: float 4s ease-in-out var(--delay, 0s) infinite alternate; }
+  .scene .hover { animation: float 2.6s ease-in-out var(--delay, 0s) infinite alternate; }
+  .scene .hop { transform-origin: bottom; animation: hop 3.6s ease-in-out infinite; }
+  .scene .sway { animation: sway 3.4s ease-in-out var(--delay, 0s) infinite alternate; }
+  .scene .search { animation: search 7s ease-in-out infinite; }
+  .scene .pop { transform-origin: bottom; animation: pop 0.6s var(--ease-spring) var(--delay, 0s) backwards; }
+  .scene .rise { animation: build 0.7s var(--ease-spring) var(--delay, 0s) backwards; }
+  .scene .grow { transform-origin: bottom; animation: grow 5s var(--ease-out) var(--delay, 0s) infinite backwards; }
+  .scene .jolt { animation: shake 2.6s ease-in-out infinite; }
+  .scene .slide { animation: slide 4s ease-in-out var(--delay, 0s) infinite alternate; }
+  .scene .back { animation-direction: alternate-reverse; }
+  .scene .exit { animation: exit 3.4s ease-in infinite; }
+  .scene .ride { animation: ride 4s linear infinite; }
+  .scene .wave { transform-origin: left; animation: wave 1.8s ease-in-out infinite alternate; }
+  .scene .blink { animation: blink 2.2s steps(2, jump-none) var(--delay, 0s) infinite; }
+  .scene .star { animation: twinkle 3.5s ease-in-out var(--delay, 0s) infinite alternate; }
+  .scene .write { stroke-dasharray: 140; animation: write 1s var(--ease-out) var(--delay, 0s) backwards; }
+  .scene .write .text { stroke-dasharray: inherit; }
+  .scene .torn { animation: dashes-by 1.4s linear infinite; }
+  .scene .belt { animation: belt 1.2s linear infinite; }
+  .scene .drift-by { animation: drift-by 16s ease-in-out var(--delay, 0s) infinite alternate; }
+  .scene .eye { animation: eye 4.6s infinite; }
+}
+
+@keyframes float { to { transform: translateY(-9px); } }
+@keyframes hop { 0%, 62%, 100% { transform: none; } 68% { transform: scale(1.08, 0.9); } 78% { transform: translateY(-13px) scale(0.96, 1.05); } 88% { transform: scale(1.06, 0.93); } }
+@keyframes sway { to { transform: translateY(7px) rotate(5deg); } }
+@keyframes search { 30% { transform: translate(44px, 16px); } 60% { transform: translate(-22px, 22px); } }
+@keyframes pop { from { transform: scale(0); } }
+@keyframes build { from { transform: translateY(-46px); opacity: 0; } }
+@keyframes grow { 0% { transform: scaleY(0); opacity: 0; } 14%, 86% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+@keyframes slide { from { transform: translate(14px, -8px); } to { transform: translate(-13px, 7.5px); } }
+@keyframes exit { 0%, 20% { transform: none; opacity: 1; } 70% { transform: translate(52px, 30px); opacity: 1; } 85%, 100% { transform: translate(60px, 62px); opacity: 0; } }
+@keyframes ride { from { transform: none; } to { transform: translate(57px, 33px); } }
+@keyframes wave { to { transform: skewY(7deg) scaleX(0.94); } }
+@keyframes blink { to { opacity: 0.25; } }
+@keyframes twinkle { from { opacity: 0.12; } to { opacity: 0.8; } }
+@keyframes write { from { stroke-dashoffset: 140; } }
+@keyframes dashes-by { to { stroke-dashoffset: -14; } }
+@keyframes belt { to { stroke-dashoffset: -16; } }
+@keyframes drift-by { to { transform: translateX(34px); } }
+@keyframes eye { 0%, 92%, 100% { transform: none; } 96% { transform: scaleY(0.1); } }

@@ -1,8 +1,9 @@
-import { BookOpen, Circle, CircleCheck, Dumbbell, type LucideIcon } from 'lucide-react';
+import { BookOpen, Box, Circle, CircleCheck, Cloud, Container, Dumbbell, Network, Terminal, Workflow, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { SceneThumb, isScene } from '@/art/Scene';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Badge, ButtonLink, Card, DifficultyBadge, ProgressBar, type Tone } from '@/components/ui';
+import { Badge, ButtonLink, Card, DifficultyBadge, ProgressBar, Ring, type Tone } from '@/components/ui';
 import { findChallenge } from '@/data/challenges';
 import { skills } from '@/data/skills';
 import { useNow } from '@/hooks/useNow';
@@ -21,6 +22,10 @@ const statuses: Record<ConceptStatus, { label: string; tone: Tone; icon: LucideI
   new: { label: 'Not started', tone: 'neutral', icon: Circle },
 };
 
+const skillIcons: Record<string, LucideIcon> = { kubernetes: Box, docker: Container, linux: Terminal, networking: Network, cloud: Cloud, cicd: Workflow };
+
+const tiles: Partial<Record<Tone, string>> = { success: 'bg-success/15 text-success-text', warning: 'bg-warning/15 text-warning-text', info: 'bg-info/20 text-info-text' };
+
 export function Assessment() {
   const state = useLearner();
   const now = useNow();
@@ -31,7 +36,7 @@ export function Assessment() {
 
   return (
     <>
-      <PageHeader title="Skill Assessment" description="What your solved challenges show you can do. Reading a lesson doesn’t raise a level, and a level never falls." />
+      <PageHeader title="Skill Assessment" art="summit" description="What your solved challenges show you can do. Reading a lesson doesn’t raise a level, and a level never falls." />
       <div className="grid grid-cols-1 gap-6">
         {gaps.length > 0 && (
           <Card title="Where practice helps most" description="Ideas you’ve met but not yet shown you can use come first.">
@@ -43,7 +48,7 @@ export function Assessment() {
           </Card>
         )}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-          <nav aria-label="Skills" className="rounded-lg border border-line bg-card p-2">
+          <nav aria-label="Skills" className="reveal relative rounded-lg border border-line bg-card p-2">
             <ul className="grid gap-1 md:grid-cols-2 lg:grid-cols-1">
               {rows.map(({ id, name, level }) => (
                 <li key={id}>
@@ -52,9 +57,12 @@ export function Assessment() {
                     replace
                     preventScrollReset
                     aria-current={id === selected.id || undefined}
-                    className={cx('block rounded-md px-3 py-3 transition-colors', id === selected.id ? 'bg-accent/12' : 'hover:bg-raised')}
+                    className={cx('nav-item flex items-center gap-3 rounded-md px-3 py-3 transition-colors', id === selected.id ? 'bg-accent/12' : 'hover:bg-raised')}
                   >
-                    <ProgressBar label={name} value={level} valueText={`${level}, ${bandFor(level).name.toLowerCase()}`} />
+                    <SkillIcon id={id} />
+                    <div className="min-w-0 flex-1">
+                      <ProgressBar label={name} value={level} valueText={`${level}, ${bandFor(level).name.toLowerCase()}`} />
+                    </div>
                   </Link>
                 </li>
               ))}
@@ -67,11 +75,20 @@ export function Assessment() {
   );
 }
 
+function SkillIcon({ id }: { id: string }) {
+  const Icon = skillIcons[id] ?? Circle;
+  return <Icon aria-hidden size={24} strokeWidth={1.75} className="shrink-0 text-accent-text" />;
+}
+
 function ConceptRow({ progress: { concept, status, evidence, next } }: { progress: ConceptProgress }) {
   const { label, tone, icon } = statuses[status];
+  const Icon = icon;
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line py-3 first:pt-0 last:border-b-0 last:pb-0">
-      <div className="min-w-[min(12rem,100%)] flex-1">
+      <span aria-hidden className={cx('grid size-10 shrink-0 place-items-center rounded-md', tiles[tone] ?? 'bg-raised text-muted')}>
+        <Icon size={20} />
+      </span>
+      <div className="min-w-[min(10rem,100%)] flex-1">
         <p className="font-medium">{concept.name}</p>
         <p className="text-muted">{evidence}</p>
       </div>
@@ -104,20 +121,25 @@ function SkillDetail({ row, chosen, now }: { row: SkillProgress; chosen: boolean
   }, [chosen]);
 
   return (
-    <section aria-labelledby="skill" className="grid grid-cols-1 gap-8 rounded-lg border border-line bg-card p-4 md:p-6">
-      <header className="grid gap-1">
-        <h2 id="skill" ref={heading} className="scroll-mt-24 text-title">
-          {row.name}
-        </h2>
-        <p>
-          <span className="font-semibold tabular-nums">
-            {row.level} of 100, {band.toLowerCase()}.
-          </span>{' '}
-          <span className="text-muted">
-            {meaning}
-            {row.gained > 0 && ` Up ${row.gained} in the last 30 days.`}
-          </span>
-        </p>
+    <section aria-labelledby="skill" className="reveal relative grid grid-cols-1 gap-8 rounded-lg border border-line bg-card p-4 md:p-6">
+      <header className="sky still -mx-4 -mt-4 flex flex-wrap items-center gap-6 rounded-t-lg border-b border-line p-4 md:-mx-6 md:-mt-6 md:p-6">
+        <Ring part={row.level / 100} className="size-28 text-accent-text">
+          <SkillIcon id={row.id} />
+        </Ring>
+        <div className="grid min-w-[min(14rem,100%)] flex-1 gap-1">
+          <h2 id="skill" ref={heading} className="scroll-mt-24 text-title">
+            {row.name}
+          </h2>
+          <p>
+            <span className="font-semibold tabular-nums">
+              {row.level} of 100, {band.toLowerCase()}.
+            </span>{' '}
+            <span className="text-muted">
+              {meaning}
+              {row.gained > 0 && ` Up ${row.gained} in the last 30 days.`}
+            </span>
+          </p>
+        </div>
       </header>
 
       <section className="grid gap-4">
@@ -167,7 +189,8 @@ function SkillDetail({ row, chosen, now }: { row: SkillProgress; chosen: boolean
           <ul className="grid grid-cols-1">
             {raise.map(({ id, title, difficulty, playable }) => (
               <li key={id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line py-3 first:pt-0 last:border-b-0 last:pb-0">
-                <span className="min-w-[min(12rem,100%)] flex-1 font-medium">{title}</span>
+                {isScene(id) && <SceneThumb name={id} />}
+                <span className="min-w-[min(9rem,60%)] flex-1 font-medium">{title}</span>
                 <div className="flex w-full flex-wrap items-center gap-2 md:w-auto md:gap-4">
                   <DifficultyBadge level={difficulty} />
                   {!playable && <Badge>Preview</Badge>}

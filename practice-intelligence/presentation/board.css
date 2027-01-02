@@ -10,7 +10,28 @@ h3 { font: 600 1.125rem/1.4 var(--font-display); }
 .shot { display: block; width: 100%; border: 1px solid var(--color-line); border-radius: 0.5rem; }
 
 /* One page of the PDF */
-.page { position: relative; width: 1600px; height: 900px; padding: 64px 80px 72px; display: flex; flex-direction: column; gap: 1.6rem; break-after: page; overflow: hidden; background: var(--color-canvas); }
+/* Print has no viewport to come into. */
+.still { content-visibility: visible !important; }
+.page { --color-line: #2b3644; position: relative; width: 1600px; height: 900px; padding: 64px 80px 72px; display: flex; flex-direction: column; gap: 1.6rem; break-after: page; overflow: hidden; }
+.page.sky { background: radial-gradient(60% 80% at 0% 0%, rgb(18 216 250 / 0.13), transparent), radial-gradient(60% 80% at 100% 100%, rgb(175 103 246 / 0.17), transparent), var(--color-canvas); }
+.page.first { justify-content: space-between; gap: 0.8rem; }
+.cover { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); margin-bottom: 1.5rem; }
+.cover .scene { width: 100%; height: 100%; min-height: 0; }
+.page .loop { zoom: 1 !important; font-size: 1.1rem; }
+.page .loop .window { aspect-ratio: 1.75; }
+.page .flow { zoom: 1.12; }
+.side .score > div { display: grid; gap: 0.6rem; }
+.side .score p { grid-template-columns: 3rem 3.5rem 1fr; column-gap: 1rem; padding: 1.1rem; }
+.side .score span { grid-column: 3; }
+.side .score :is(strong, .icon) { grid-row: 1 / 3; align-self: center; margin: 0; }
+.opener { display: grid; grid-template-columns: 1fr 17rem; gap: 2rem; align-items: center; margin-block: -1.5rem -0.5rem; }
+.opener .scene { height: 11.5rem; }
+.small .scene { height: 9.5rem; width: 100%; }
+.persona { display: flex; align-items: center; gap: 1rem; color: var(--color-ink); font: 600 1.05rem var(--font-display); }
+.persona .window { width: 8rem; }
+.page .gallery { zoom: 1 !important; grid-template-columns: repeat(6, 1fr); gap: 1.4rem 1rem; }
+.last { grid-template-columns: 1fr 1.1fr; gap: 3rem; }
+.page > .fill.last > * { zoom: 1 !important; }
 .page > .fill { flex: 1; display: grid; align-items: center; min-height: 0; }
 .page > .fill > :not(.sitemap, .row, .flow) { zoom: 1.2; }
 .page .foot { position: absolute; inset: auto 80px 26px; display: flex; justify-content: space-between; color: var(--color-muted); font-size: 0.65rem; }

@@ -4,6 +4,7 @@
 @import '@fontsource/poppins/latin-600.css';
 @import './tokens.css';
 @import './motion.css';
+@import './art.css';
 
 /* Hover that ignores disabled buttons but still works on links. */
 @custom-variant enabled-hover (&:hover:not(:disabled, [aria-disabled='true']));
@@ -77,6 +78,7 @@
   :root[data-reduce-motion] *::before,
   :root[data-reduce-motion] *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
@@ -85,6 +87,7 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }

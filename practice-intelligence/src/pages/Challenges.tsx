@@ -13,6 +13,7 @@ export function Challenges() {
     <>
       <PageHeader
         title="Challenges"
+        art="arena"
         description="Realistic problems with a clear goal. Solve them any way you like; the result is what gets checked and scored."
       />
       <div className="grid grid-cols-1 gap-6">
