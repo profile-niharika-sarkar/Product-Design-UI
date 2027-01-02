@@ -1,3 +1,4 @@
+import type { SystemView } from '@/services/systemView';
 import type { AssistantMessage } from './assistant';
 import type { ChallengeSession, HintUse } from './challenge';
 import type { Learner, PersonaId, SkillId } from './learning';
@@ -34,6 +35,8 @@ export interface Attempt {
   /** Built-in faults whose evidence was looked at before fixing them. Absent from demo history. */
   diagnosed?: string[];
   score: ScoreBreakdown;
+  /** The system as the learner left it. Absent from demo history. */
+  system?: SystemView;
 }
 
 /**

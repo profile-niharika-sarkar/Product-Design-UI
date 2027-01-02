@@ -1,7 +1,9 @@
-import { ArrowLeft, Eraser, RotateCcw, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Eraser, RotateCcw, TriangleAlert } from 'lucide-react';
 import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Link, useLocation } from 'react-router';
 import { usePageTitle } from '@/components/layout/PageHeader';
+import { MapCaption } from '@/components/maps/MapCaption';
+import { SystemMap } from '@/components/maps/SystemMap';
 import { Terminal, type TerminalHandle, type TerminalNote } from '@/components/terminal/Terminal';
 import { ConfirmDialog, IconButton, TabList, useToast } from '@/components/ui';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -10,6 +12,7 @@ import { useLearner } from '@/hooks/useStore';
 import { buildContext } from '@/services/assistant/context';
 import { seemsStuck } from '@/services/hints';
 import { phases } from '@/services/phases';
+import { systemView } from '@/services/systemView';
 import type { Criterion, Scenario } from '@/types';
 import { cx } from '@/utils/cx';
 import { FileEditor } from './FileEditor';
@@ -70,6 +73,8 @@ export function Workspace({ title, back, status, play, brief, conceptIds, scenar
     () => buildContext({ title, session, scenario, challenge }),
     [title, session, scenario, challenge],
   );
+  const view = systemView(session.environment, fault !== undefined);
+  const [mapped, setMapped] = useState(true);
   const offered = proactiveHints && fault !== undefined && seemsStuck(session, fault);
 
   // Marks the latest output that shows the current problem, with a way to its explanation.
@@ -154,7 +159,7 @@ export function Workspace({ title, back, status, play, brief, conceptIds, scenar
           {brief.content}
         </section>
 
-        <div {...panel('terminal', 'Terminal and editor')} className={cx('relative min-h-0 flex-3 flex-col p-2 stacked:order-1 stacked:p-4 xl:order-none xl:col-start-2 xl:row-start-1 xl:p-3', shown('terminal') ? 'flex' : 'hidden')} role={wide || medium ? 'region' : 'tabpanel'}>
+        <div {...panel('terminal', 'Terminal and editor')} className={cx('relative min-h-0 flex-3 flex-col p-2 stacked:order-1 stacked:flex-4 stacked:p-4 xl:order-none xl:col-start-2 xl:row-start-1 xl:p-3', shown('terminal') ? 'flex' : 'hidden')} role={wide || medium ? 'region' : 'tabpanel'}>
           {!wide && fault && active !== 'assistant' && (
             <div className="mb-2 flex shrink-0 items-center gap-3 rounded-md bg-warning/12 py-1 pr-1 pl-3 text-warning-text">
               <TriangleAlert aria-hidden size={16} className="shrink-0" />
@@ -164,7 +169,14 @@ export function Workspace({ title, back, status, play, brief, conceptIds, scenar
               </button>
             </div>
           )}
-          <div className="relative min-h-0 flex-1">
+          <div className="map-room relative min-h-0 flex-1">
+           <section aria-label="Live map" className="map-slot sky mb-2 shrink-0 rounded-lg border border-line xl:mb-3">
+            <MapCaption view={view} className="pr-1 pl-4">
+              <IconButton icon={ChevronDown} label={mapped ? 'Hide the map' : 'Show the map'} size="sm" aria-expanded={mapped} className={cx('transition-transform', mapped && 'rotate-180')} onClick={() => setMapped(!mapped)} />
+            </MapCaption>
+            {mapped && <SystemMap view={view} onInspect={(command) => toTerminal((handle) => handle.insert(command))} className="map-stage" />}
+           </section>
+           <div className="relative min-h-0 flex-1">
             <div className="h-full" inert={editing !== null}>
               <Terminal
                 ref={terminal}
@@ -198,6 +210,7 @@ export function Workspace({ title, back, status, play, brief, conceptIds, scenar
                 }}
               />
             )}
+           </div>
           </div>
         </div>
 

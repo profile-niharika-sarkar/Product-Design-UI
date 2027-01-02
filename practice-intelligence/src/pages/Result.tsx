@@ -1,6 +1,7 @@
 import { ArrowRight, Award, CircleCheck, RotateCcw, TrendingUp } from 'lucide-react';
 import { Navigate, useParams } from 'react-router';
 import { ScoreBreakdown } from '@/components/challenges/ScoreBreakdown';
+import { Triumph } from '@/components/challenges/Triumph';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge, ButtonLink, Card, ProgressBar, RichText } from '@/components/ui';
 import { briefings } from '@/data/briefings';
@@ -49,18 +50,12 @@ function ResultView({ attempt, challenge, scenario }: { attempt: Attempt; challe
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_352px]">
         <div className="grid grid-cols-1 gap-6 lg:row-span-2">
           {solved ? (
-            <Card>
-              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
-                <div>
-                  <h2 className="font-medium text-muted">Your score</h2>
-                  <p className="tabular-nums">
-                    <span className="text-display">{total}</span> <span className="text-muted">out of 100</span>
-                  </p>
-                </div>
-                {compared && <p className="text-muted">{compared}</p>}
-              </div>
-              <ScoreBreakdown parts={explainScore(attempt, challenge, scenario?.planted.length)} />
-            </Card>
+            <>
+              <Triumph total={total} compared={compared} system={attempt.system} fresh={now.getTime() - Date.parse(attempt.finishedAt) < 15_000} />
+              <Card title="Where the points came from">
+                <ScoreBreakdown parts={explainScore(attempt, challenge, scenario?.planted.length)} />
+              </Card>
+            </>
           ) : (
             <Card title="No score this time">
               <p className="max-w-[60ch] text-muted">Only a working result is scored. Leaving doesn’t lower any skill, and what you learned still counts next time.</p>

@@ -6,6 +6,7 @@ import { metCriteria } from './playground';
 import { usedSolution } from './progress';
 import { paceScore, scoring } from './scoring';
 import { attemptId } from './sessions';
+import { systemView } from './systemView';
 
 /** The built-in faults whose evidence was seen while they were still there. */
 const diagnosedIn = ({ evidence }: OpenSession, { planted }: Scenario) => planted.filter((id) => evidence.some((item) => item.startsWith(`${id}:`)));
@@ -33,6 +34,7 @@ export function buildAttempt(session: OpenSession, scenario: Scenario, challenge
     hintsUsed: session.hintsUsed,
     completedTaskIds: [...met],
     diagnosed,
+    system: systemView(session.environment, false),
     score: { ...parts, total: Object.values(parts).reduce((sum, points) => sum + points, 0) },
   };
 }

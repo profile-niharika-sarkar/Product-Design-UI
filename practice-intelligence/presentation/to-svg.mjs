@@ -103,14 +103,15 @@ export function toSvg(target) {
       const tag = node.tagName;
       if (tag === 'clipPath' || tag === 'title' || tag === 'desc') return '';
       const style = getComputedStyle(node);
+      if (style.display === 'none' && !/^(defs|linearGradient|stop)$/.test(tag)) return '';
       let attributes = node.id && /Gradient/.test(tag) ? ` id="${id(node.id)}"` : '';
       for (const name of shapes) if (node.hasAttribute(name)) attributes += ` ${name}="${escape(node.getAttribute(name))}"`;
       if (tag === 'stop') attributes += paint('stop-color', style.stopColor);
       else if (!/^(g|defs|linearGradient)$/.test(tag)) {
         const fill = style.fill.match(/url\("?#(.*?)"?\)/);
         attributes += fill ? ` fill="url(#${id(fill[1])})"` : style.fill === 'none' ? ' fill="none"' : paint('fill', style.fill) || ' fill="none"';
-        if (style.stroke !== 'none') attributes += `${paint('stroke', style.stroke)} stroke-width="${parseFloat(style.strokeWidth)}" stroke-linecap="${style.strokeLinecap}" stroke-linejoin="${style.strokeLinejoin}"`;
-        if (style.strokeDasharray !== 'none') attributes += ` stroke-dasharray="${style.strokeDasharray.replace(/px/g, '')}"`;
+        if (style.stroke !== 'none') attributes += `${/url\(/.test(style.stroke) ? ` stroke="url(#${id(style.stroke.match(/#(.*?)"?\)/)[1])})"` : paint('stroke', style.stroke)}${style.opacity === '1' ? '' : ` opacity="${style.opacity}"`} stroke-width="${parseFloat(style.strokeWidth)}" stroke-linecap="${style.strokeLinecap}" stroke-linejoin="${style.strokeLinejoin}"`;
+        if (style.strokeDasharray !== 'none' && !node.hasAttribute('pathLength')) attributes += ` stroke-dasharray="${style.strokeDasharray.replace(/px/g, '')}"`;
         if (tag === 'text' || tag === 'tspan') attributes += ` font-family="${family(style)}" font-size="${parseFloat(style.fontSize)}" font-weight="${style.fontWeight}"`;
       }
       return `<${tag}${attributes}>${[...node.childNodes].map(copy).join('')}</${tag}>`;

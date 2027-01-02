@@ -1,0 +1,217 @@
+/*
+ * The moving parts of the two maps. Movement always means something: light on a line is traffic or a
+ * download, a pulse is “alive” or “you are here”, a shake is a failure. With reduced motion the lines,
+ * colours and icons say the same thing on their own.
+ */
+@layer components {
+  /* A quiet night sky behind a map: a dot grid, and two slow lights. */
+  .sky {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: radial-gradient(circle at center, rgb(155 168 185 / 0.16) 1px, transparent 1.5px) 0 0 / 24px 24px, linear-gradient(160deg, var(--color-sky-dawn), var(--color-sky-night) 45%, var(--color-sky-dusk)) var(--color-sky-night);
+  }
+  .sky::before,
+  .sky::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 60%;
+    aspect-ratio: 1.6;
+    border-radius: 50%;
+    filter: blur(60px);
+    pointer-events: none;
+  }
+  .sky::before {
+    left: -12%;
+    top: -30%;
+    background: rgb(18 216 250 / 0.2);
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+  .sky::after {
+    right: -14%;
+    bottom: -40%;
+    background: rgb(175 103 246 / 0.24);
+    animation: drift 23s ease-in-out infinite alternate-reverse;
+  }
+
+  /* The live map shares its panel with the terminal, and gives way when there isn't room for both. */
+  .map-room {
+    display: flex;
+    flex-direction: column;
+    container-type: size;
+  }
+  .map-slot {
+    display: none;
+  }
+  .map-stage {
+    height: clamp(7.5rem, 27cqh, 15rem);
+  }
+  @container (min-height: 24rem) {
+    .map-slot {
+      display: block;
+    }
+  }
+
+  /* Light travelling along a line. The line itself is set as `offset-path` on each one. */
+  .packet {
+    offset-rotate: 0deg;
+    animation: travel var(--time, 2s) linear var(--delay, 0s) infinite backwards;
+    filter: drop-shadow(0 0 5px currentColor);
+  }
+  .packet-refused {
+    animation-name: refused;
+    animation-timing-function: ease-in-out;
+  }
+  .line-moving {
+    animation: dashes 1.2s linear infinite;
+  }
+  .line-drawn {
+    stroke-dasharray: 1;
+    animation: draw 1.8s var(--ease-out) backwards;
+  }
+
+  .halo {
+    animation: halo 2.6s ease-out var(--delay, 0s) infinite backwards;
+  }
+  .arrive {
+    animation: arrive 0.55s var(--ease-out) var(--delay, 0s) backwards;
+  }
+  .beat {
+    animation: beat 2.4s ease-in-out var(--delay, 0s) infinite;
+  }
+  .shake {
+    animation: shake 2.8s ease-in-out var(--delay, 0s) infinite;
+  }
+  .turn {
+    animation: turn 5s linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .ring-fill {
+    animation: ring 1.4s var(--ease-out) backwards;
+  }
+  .burst {
+    animation: burst 1.5s var(--ease-out) var(--delay, 0s) both;
+  }
+
+  :root[data-reduce-motion] :is(.packet, .halo, .burst) {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .packet,
+    .halo,
+    .burst {
+      display: none;
+    }
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(18%, 14%) scale(1.15);
+  }
+}
+@keyframes travel {
+  from {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  to {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes refused {
+  from {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  45%,
+  55% {
+    offset-distance: 48%;
+    opacity: 1;
+  }
+  to {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+}
+@keyframes dashes {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes halo {
+  from {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    transform: scale(0.2);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+}
+@keyframes beat {
+  50% {
+    transform: scale(1.06);
+  }
+}
+@keyframes shake {
+  0%,
+  78%,
+  100% {
+    transform: none;
+  }
+  82%,
+  90% {
+    transform: translateX(-3px) rotate(-3deg);
+  }
+  86%,
+  94% {
+    transform: translateX(3px) rotate(3deg);
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ring {
+  from {
+    stroke-dashoffset: var(--part);
+  }
+}
+@keyframes burst {
+  from {
+    transform: translate(0, 0) rotate(0) scale(0.4);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--x), var(--y)) rotate(200deg) scale(1);
+    opacity: 0;
+  }
+}

@@ -1,7 +1,7 @@
 import { CompetencyMap } from '@/components/dashboard/CompetencyMap';
 import { Highlights } from '@/components/dashboard/Highlights';
+import { NextStep } from '@/components/dashboard/NextStep';
 import { PendingChallenges } from '@/components/dashboard/PendingChallenges';
-import { PracticeLoop } from '@/components/dashboard/PracticeLoop';
 import { RecentAchievements } from '@/components/dashboard/RecentAchievements';
 import { RecommendedChallenge } from '@/components/dashboard/RecommendedChallenge';
 import { RecentActivity } from '@/components/dashboard/RecentActivity';
@@ -27,7 +27,7 @@ export function Dashboard() {
         actions={<Highlights state={state} now={now} />}
       />
       <div className="layout-grid">
-        <PracticeLoop state={state} recommended={recommended} />
+        <NextStep state={state} recommended={recommended} />
         <CompetencyMap state={state} now={now} />
         <RecommendedChallenge recommendation={recommended} />
         <WeeklyActivity state={state} now={now} />

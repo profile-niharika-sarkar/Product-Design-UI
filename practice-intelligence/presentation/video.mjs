@@ -91,11 +91,11 @@ await serve('dev', 5204, async (url, browser) => {
   await card('');
   await say('The overview starts with one next step.');
   await until(8);
-  await say('It shows where that step leads: learn, practise, prove.');
-  await look(1.35, 850, 380);
+  await say('The whole road to her goal: walked, ready to try, still ahead.');
+  await look(1.25, 850, 560);
   await until(13);
-  await look(1.5, 620, 620);
-  await app.locator('html').evaluate((html) => html.ownerDocument.defaultView.scrollTo({ top: 330, behavior: 'smooth' }));
+  await look(1.5, 620, 520);
+  await app.locator('html').evaluate((html) => html.ownerDocument.defaultView.scrollTo({ top: 640, behavior: 'smooth' }));
   await say('Amber: ideas Maya has learned, but never proven.');
   await until(18);
   await say('A short lesson leads straight to a system that needs it.');
@@ -115,9 +115,9 @@ await serve('dev', 5204, async (url, browser) => {
   await page.waitForTimeout(700);
   await type('kubectl rollout status deployment/web-frontend --timeout=10s', 16);
   await until(34);
-  await look(1.4, 700, 380);
+  await look(1.3, 720, 420);
   await type('kubectl get pods');
-  await say('The terminal marks the command that showed the problem.');
+  await say('The map shows what broke. The terminal marks where.');
   await until(40);
   await look(1.4, 1300, 420);
   await click(app.getByRole('button', { name: 'See why' }).last());
@@ -154,8 +154,8 @@ await serve('dev', 5204, async (url, browser) => {
   await until(80);
   await click(app.getByRole('link', { name: 'Overview' }).first());
   await app.getByRole('heading', { level: 1, name: /Maya/ }).waitFor();
-  await app.locator('html').evaluate((html) => html.ownerDocument.defaultView.scrollTo({ top: 330, behavior: 'smooth' }));
-  await look(1.5, 620, 560);
+  await app.locator('html').evaluate((html) => html.ownerDocument.defaultView.scrollTo({ top: 640, behavior: 'smooth' }));
+  await look(1.5, 620, 520);
   await say('What she learned is now proven.');
   await until(85.5);
   await card('Learn it. Break it. Prove it.', 'practice-intelligence.vercel.app. An independent concept, not a KodeKloud product. The cluster and the assistant are simulated.');
